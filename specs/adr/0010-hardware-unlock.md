@@ -1,0 +1,88 @@
+# Hardware credential unlock and the multi-slot envelope
+
+Status: Accepted
+Date: 2026-12-10
+Issue: [#15](https://github.com/vixygrey/ruskey/issues/15)
+Requirements: 12, 2.1, 2.2, 2.4, 1.7
+Amends: [ADR 0001](0001-encrypted-vault-format.md) (envelope layout) and [ADR 0002](0002-password-key-wrapping.md) (wrapping layout and associated data). Everything else in those ADRs stands.
+
+## Context
+
+The vision promises unlock with a hardware credential such as a YubiKey. ADR 0002 gave version 1 a single password wrapping slot and said a hardware method needs a decided protocol, extra slots, factor-loss handling, and a format change. Format version 1 is still open: it freezes at the beta tag (ADR 0005), and no user data exists yet. Putting multiple slots into version 1 now means hardware unlock never needs a version 2 or a user migration.
+
+Losing a hardware key must not lock the user out, and removing the last unlock method must be refused (Requirement 12.4).
+
+## Options considered
+
+**Protocol**
+
+1. **FIDO2/CTAP2 `hmac-secret`.** The authenticator returns 32 deterministic bytes for a credential and a salt Ruskey supplies. Works with many FIDO2 keys, usually with touch and PIN. Needs a CTAP2 library and USB HID access. The secret reaches host memory, like the master password does.
+2. **YubiKey HMAC-SHA1 challenge-response.** Simple, but specific to one vendor's OTP slot.
+3. **PIV or OpenPGP card keys.** Heavier setup and more interface.
+4. **Hardware as a second factor combined with the password into one key.** The key alone cannot unlock, and losing it loses the vault.
+
+**Format**
+
+A. Keep the single-slot envelope, and add version 2 plus a migration later.
+B. Define a slot list in version 1 now. _(chosen)_
+
+## Decision
+
+Use protocol 1 as an additional wrapping slot, and format B.
+
+### Envelope (version 1, replaces the ADR 0001 table)
+
+Fixed-width little-endian integers, in this exact order:
+
+| Field                     |            Size | Purpose                                             |
+| ------------------------- | --------------: | --------------------------------------------------- |
+| Magic `RUSKEY\0`          |         7 bytes | File identification                                 |
+| Format version            |   2 bytes (`1`) | Parsing and migration boundary                      |
+| Vault ID                  |        16 bytes | Random identifier                                   |
+| Slot count                | 1 byte (1 to 8) | Number of wrapping slots                            |
+| Slots                     |        variable | Each is: type (1 byte), body length (2 bytes), body |
+| Payload nonce             |        24 bytes | Independent random XChaCha20-Poly1305 nonce         |
+| Payload ciphertext length |         8 bytes | Including the 16-byte tag                           |
+| Payload ciphertext        | declared length | Encrypted JSON snapshot and tag                     |
+
+Rules:
+
+- Exactly one password slot (type 1), and it is slot index 0. Zero to seven hardware slots (type 2) follow, in enrollment order. Any other count, order, or unknown type is a format error.
+- The whole header before the payload ciphertext (everything through the payload length) must be at most 16 KiB, and is bounded before allocation, as in ADR 0001.
+- Every byte of the header through the payload ciphertext length is associated data of the payload, with the prefix `ruskey-vault-v1` (unchanged from ADR 0002). A tampered slot that is never used still fails authentication.
+
+**Password slot (type 1, body exactly 100 bytes):** Argon2id salt (16), memory KiB (4), iterations (4), lanes (4), wrap nonce (24), wrapped DEK (48). Key derivation, parameter bounds, and the XChaCha20-Poly1305 wrapping are as in ADR 0002.
+
+**Hardware slot (type 2, body 107 bytes plus the credential ID length):** flags (1; bit 0 means user verification required), credential ID length (2), credential ID (1 to 1,024 bytes), hmac-secret salt (32), wrap nonce (24), wrapped DEK (48).
+
+**Wrap associated data (every slot):** ASCII `ruskey-wrap-v1`, format version, vault ID, slot type, and all slot body bytes that precede the wrap nonce.
+
+**Hardware key-encryption key:** HKDF-SHA256 over the 32-byte hmac-secret output, with the vault ID as salt and the info string `ruskey-fido2-kek-v1` followed by the credential ID. The result wraps the same DEK with XChaCha20-Poly1305 under a fresh nonce. Adding HKDF is a dependency that handles key material and is subject to ADR 0004's rule.
+
+### Behavior
+
+- All slots wrap the same DEK. The payload encryption is unchanged.
+- **Enrollment** requires a successful unlock and device touch, plus PIN where the device or the flag requires user verification. Ruskey creates a non-resident credential, draws a random 32-byte salt, obtains the hmac-secret output, wraps the DEK, adds the slot, and publishes through ADR 0003 with a fresh payload nonce. Enrolling never changes the DEK.
+- **Unlock** by hardware finds the matching slot, asks the device for the hmac-secret, derives the key, and unwraps the DEK. Any failure after the slot is chosen returns the same `UnlockFailure` as other causes. A missing device reports that the device is unavailable and offers the password (Requirement 12.6).
+- **Removal** deletes one hardware slot. The password slot cannot be removed, so the vault always has an unlock method (Requirement 12.4). There is no hardware-only vault.
+- **Password change** rewraps only the password slot (new salt, new nonce) and rewrites the payload under a fresh nonce because the header changed. Hardware slots are untouched.
+- **Lost key:** unlock with the password, remove the lost slot, and enroll a replacement. Removing a slot changes only newer generations. Someone holding the lost key, its PIN, and an older snapshot or backup can still unwrap that old data. If a key is stolen, create a new vault and replace the secrets, as with an old password (ADR 0002).
+- **No recovery key** exists in the MLP, and the documentation must not suggest one.
+- **Slot limits:** at most 8 slots in total.
+- Slot types beyond 1 and 2 need a new ADR before the beta tag, or a new format version after it.
+
+### Confirmation by prototype (task 8.1, [#31](https://github.com/vixygrey/ruskey/issues/31))
+
+The slot structure and the password slot are fixed now so the envelope codec can be written. Details of type 2 that depend on real devices are provisional and are confirmed by a prototype before task 8.2: the relying-party ID string, the credential type and user-verification handling, the maximum credential ID size, and the choice of CTAP library (`ctap-hid-fido2` is the first candidate and is subject to ADR 0004's dependency rules). If the prototype changes any of these, amend this ADR in a pull request before the beta tag. Only the type 2 body may change. The slot list, the password slot, and the rules above do not depend on the prototype.
+
+## Consequences
+
+The envelope codec and golden vectors are written for the slot list from the start, so there is no later migration for hardware unlock. The header is variable length, so the decoder bounds and walks it with care and is fuzzed. Hardware unlock puts the key vendor's properties and PIN policy inside Ruskey's trust, which the threat model records. The hmac-secret output exists in host memory while unlocking.
+
+## Verification
+
+- Property 2 (envelope round trip) and Property 4 (structural rejection) cover slot counts, ordering, and length bounds.
+- Property 3 (authenticated header) includes tampering with an unused hardware slot.
+- Property 22: the password slot is never removable and the DEK never changes through enrollment and removal.
+- An emulator-based integration test in CI for enroll, unlock, and removal.
+- A manual checklist with at least one physical YubiKey on Linux and macOS.

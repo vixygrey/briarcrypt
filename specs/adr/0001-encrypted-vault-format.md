@@ -1,6 +1,6 @@
 # Encrypted vault format and metadata boundary
 
-Status: Accepted for issue #9. See [requirements](../requirements.md) and [design](../design.md). Cryptographic details are in [ADR 0002](0002-password-key-wrapping.md); durable writes are in [ADR 0003](0003-atomic-vault-updates.md).
+Status: Accepted for issue #9. The envelope layout table is replaced by the multi-slot layout of [ADR 0010](0010-hardware-unlock.md). Extended by [ADR 0005](0005-record-schema.md) (record schema, authenticated `revision`, and the rule that version 1 stays open until the beta tag) and [ADR 0013](0013-git-sync.md) (sync). See [requirements](../requirements.md) and [design](../design.md). Cryptographic details are in [ADR 0002](0002-password-key-wrapping.md); durable writes are in [ADR 0003](0003-atomic-vault-updates.md).
 
 ## Decision
 
@@ -8,18 +8,18 @@ Version 1 is one opaque, encrypted snapshot per vault. The file is a strict bina
 
 The v1 envelope uses the following exact order and fixed-width little-endian integers:
 
-| Field | Size | Purpose |
-| --- | ---: | --- |
-| Magic `RUSKEY\0` | 7 bytes | File identification |
-| Format version | 2 bytes (`1`) | Parsing and migration boundary |
-| Vault ID | 16 bytes | Random identifier, not a user-supplied name |
-| Argon2id salt | 16 bytes | Unique random salt per password-wrapping operation |
-| Argon2id memory KiB, iterations, lanes | 3 × 4 bytes | Parameters for deriving the password wrapping key |
-| Key-wrap nonce | 24 bytes | Random nonce for XChaCha20-Poly1305 |
-| Wrapped data-encryption key | 48 bytes | 32-byte key plus 16-byte authentication tag |
-| Payload nonce | 24 bytes | Independent random XChaCha20-Poly1305 nonce |
-| Payload ciphertext length | 8 bytes | Length including 16-byte authentication tag |
-| Payload ciphertext | Declared length | Encrypted JSON snapshot and tag |
+| Field                                  |            Size | Purpose                                            |
+| -------------------------------------- | --------------: | -------------------------------------------------- |
+| Magic `RUSKEY\0`                       |         7 bytes | File identification                                |
+| Format version                         |   2 bytes (`1`) | Parsing and migration boundary                     |
+| Vault ID                               |        16 bytes | Random identifier, not a user-supplied name        |
+| Argon2id salt                          |        16 bytes | Unique random salt per password-wrapping operation |
+| Argon2id memory KiB, iterations, lanes |     3 × 4 bytes | Parameters for deriving the password wrapping key  |
+| Key-wrap nonce                         |        24 bytes | Random nonce for XChaCha20-Poly1305                |
+| Wrapped data-encryption key            |        48 bytes | 32-byte key plus 16-byte authentication tag        |
+| Payload nonce                          |        24 bytes | Independent random XChaCha20-Poly1305 nonce        |
+| Payload ciphertext length              |         8 bytes | Length including 16-byte authentication tag        |
+| Payload ciphertext                     | Declared length | Encrypted JSON snapshot and tag                    |
 
 No trailing bytes, truncated fields, unexpected versions, or lengths beyond the documented vault size limit are accepted. Implementations must bound both file size and Argon2id parameters before allocating or deriving; the initial maximum plaintext snapshot size is 64 MiB. All envelope bytes preceding the payload ciphertext are authenticated as payload associated data, including length and wrapped-key bytes. Key wrapping separately authenticates its version, vault ID, salt, and Argon2id parameters as associated data (ADR 0002). An authenticated but unsupported version is still rejected. Rewrapping the key changes the envelope, so v1 rewrites the payload with a fresh nonce and reauthenticates the complete header.
 
