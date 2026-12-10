@@ -11,6 +11,12 @@
       "group_kind": "ticket",
       "task_name": "Define encrypted vault architecture ADRs (#9)",
       "verify_command": "cargo fmt --all -- --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked"
+    },
+    {
+      "group_id": "30",
+      "group_kind": "ticket",
+      "task_name": "Revise project specifications, accept architecture decisions, and add repository policy files (#30)",
+      "verify_command": "cargo fmt --all -- --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked"
     }
   ]
 }
