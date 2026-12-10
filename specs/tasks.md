@@ -27,3 +27,6 @@ This is a planning outline, not a second task tracker. GitHub Issues own actiona
 14. Review secret exposure and document import-file and clipboard limitations.
 15. Benchmark representative local operations and document supported platforms and recovery.
 16. Prepare a beta release.
+
+## After the minimum lovable product
+17. [Assess FIPS-approved cryptography support](https://github.com/vixygrey/ruskey/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in an ADR, and scope implementation and verification. This does not change the v1 design or block the MLP.
