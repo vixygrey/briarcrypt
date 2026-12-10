@@ -10,6 +10,9 @@ labels: bug
 
 ## Expected behavior
 
+## Requirements affected
+List the criteria from `specs/requirements.md` that the behavior violates, or state that none apply.
+
 ## Scope and acceptance criteria
 - [ ]
 
