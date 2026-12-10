@@ -4,7 +4,9 @@
 set -eu
 
 TRUNK="main"
-BRANCH_PATTERN='^(feat|fix|chore)/'   # from the profile (Requirement 7.7)
+# Widened from the generated profile pattern '^(feat|fix|chore)/' to every Conventional
+# Commits type that the commit-msg hook accepts. Keep the two lists in sync.
+BRANCH_PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/'
 
 current=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
 # Detached HEAD or an undeterminable branch: exit 0, delete nothing (Requirement 7.3).
