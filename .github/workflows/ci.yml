@@ -20,6 +20,9 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          components: clippy, rustfmt
       - name: Lint GitHub Actions workflows
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/*.yml
       - run: npm ci
@@ -27,7 +30,7 @@ jobs:
         run: npm audit --audit-level=high
       - name: Validate TrueNorth workspace and spec layout
         env:
-          TRUENORTH_VERIFY_CMD: npm audit --audit-level=high
+          TRUENORTH_VERIFY_CMD: cargo test --locked
         run: |
           npx truenorth-mcp --check-config --strict > config.json
           jq -e '.repository_root.status == "ok" and .layout.status == "ok" and .backlog.status == "ok" and .features.status == "ok"' config.json
@@ -35,3 +38,11 @@ jobs:
           test -f specs/design.md
           test -f specs/requirements.md
           test -f specs/tasks.md
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Lint Rust
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Test Rust
+        run: cargo test --locked
+      - name: Build Rust executable
+        run: cargo build --locked

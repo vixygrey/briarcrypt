@@ -1,0 +1,10 @@
+{
+  "tasks": [
+    {
+      "group_id": "8",
+      "group_kind": "ticket",
+      "task_name": "Initialize Rust application and focused verification (#8)",
+      "verify_command": "cargo fmt --all -- --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && cargo build --locked"
+    }
+  ]
+}
