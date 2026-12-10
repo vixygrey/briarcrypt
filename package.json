@@ -1,0 +1,7 @@
+{
+  "name": "ruskey-development",
+  "private": true,
+  "devDependencies": {
+    "truenorth-mcp": "2.0.1"
+  }
+}

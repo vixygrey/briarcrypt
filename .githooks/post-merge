@@ -1,0 +1,29 @@
+#!/bin/sh
+# post-merge hook, emitted by truenorth-mcp for the `generic` profile.
+# Deletes only local topic branches provably present on the trunk (Requirement 7).
+set -eu
+
+TRUNK="main"
+BRANCH_PATTERN='^(feat|fix|chore)/'   # from the profile (Requirement 7.7)
+
+current=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+# Detached HEAD or an undeterminable branch: exit 0, delete nothing (Requirement 7.3).
+[ -z "$current" ] && exit 0
+# Sweep only while on the trunk (Requirement 7.2).
+[ "$current" != "$TRUNK" ] && exit 0
+
+git for-each-ref --format='%(refname:short)' refs/heads | while read -r b; do
+  # Never the current branch or the trunk (Requirement 7.6).
+  [ "$b" = "$current" ] && continue
+  [ "$b" = "$TRUNK" ] && continue
+  # Match the profile branch pattern (Requirement 7.7).
+  printf '%s' "$b" | grep -Eq "$BRANCH_PATTERN" || continue
+  # Provably present: ancestor of trunk OR empty diff trunk..branch (Requirement 7.4).
+  if git merge-base --is-ancestor "$b" "$TRUNK" 2>/dev/null \
+     || [ -z "$(git diff "$TRUNK".."$b")" ]; then
+    git branch -D "$b"          # delete only the provably-merged branch (Requirement 7.5)
+  fi
+  # Otherwise retain the branch (Requirement 7.8).
+done
+
+exit 0
