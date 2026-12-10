@@ -10,6 +10,9 @@ labels: enhancement
 
 ## Scope
 
+## Requirements
+List the criteria from `specs/requirements.md` that this issue satisfies, for example `3.6` and `3.7`.
+
 ## Acceptance criteria
 - [ ]
 

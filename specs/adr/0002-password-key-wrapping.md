@@ -1,6 +1,6 @@
 # Password key wrapping and authenticated encryption
 
-Status: Accepted for issue #9. This decision specifies v1 password unlock for [ADR 0001](0001-encrypted-vault-format.md); hardware unlock requires a separate decision in issue #15 before changing the format.
+Status: Accepted for issue #9. Amended by [ADR 0010](0010-hardware-unlock.md), which replaces the single wrapping slot with a slot list in version 1 and defines the slot associated data; password key derivation and bounds stand. This decision specifies v1 password unlock for [ADR 0001](0001-encrypted-vault-format.md); hardware unlock requires a separate decision in issue #15 before changing the format.
 
 ## Decision
 
@@ -14,7 +14,7 @@ The random DEK is never stored in plaintext; its authenticated wrapper is persis
 
 ## Rotation, recovery, and compatibility
 
-Master password change requires successful unlock with the old method. Derive a new KEK with a new salt, wrap the *same* DEK with a fresh wrap nonce, and reencrypt the snapshot with a fresh payload nonce because its authenticated header changed. Publish atomically under ADR 0003. Changing the password does not erase old encrypted generations, including local backups or Git history: someone with an old password and an old snapshot may still read that old data. Compromise recovery requires replacing affected secrets and considering a new vault and Git history, not just rotating the wrapping password.
+Master password change requires successful unlock with the old method. Derive a new KEK with a new salt, wrap the _same_ DEK with a fresh wrap nonce, and reencrypt the snapshot with a fresh payload nonce because its authenticated header changed. Publish atomically under ADR 0003. Changing the password does not erase old encrypted generations, including local backups or Git history: someone with an old password and an old snapshot may still read that old data. Compromise recovery requires replacing affected secrets and considering a new vault and Git history, not just rotating the wrapping password.
 
 V1 contains one password-based wrapping slot. A compatible YubiKey unlock method cannot be specified by a generic hardware prompt alone; issue #15 must decide the actual protocol, additional wrapped-key slots, factor-loss handling, and migration to a new format version before enabling it. Until then, there is no passwordless recovery or reset: losing the master password loses access to the v1 vault. Never store an unencrypted recovery key or imply that a Git remote can recover it.
 

@@ -1,20 +1,107 @@
 # Project Vision: Ruskey
 
 ## Overview
-Ruskey is a local-first Rust CLI and TUI for managing passwords, API keys, secret notes, one-time codes, and passkeys. Users control their vault and encryption keys. Optional Git synchronization moves only encrypted vault data, not plaintext secrets or keys.
+
+Ruskey is a local-first Rust CLI and TUI for managing passwords, API keys, secret notes, one-time codes, and passkeys. The user owns the vault file and the keys. The vault is one encrypted file on the user's disk. Optional Git synchronization moves only that encrypted file between machines and treats the remote as untrusted.
+
+Ruskey is for people who live in a terminal and want a password manager that fits there, without an account, a cloud service, or a browser extension, and whose security claims they can read and check.
+
+## The problem
+
+Mainstream password managers assume a browser, a hosted account, and trust in the vendor's servers. Terminal-centered people end up with plaintext dotfiles, environment variables, or shell history for API keys and tokens, and a separate app for passwords and authenticator codes. Existing terminal tools usually cover one kind of secret, or leave sync, clipboard handling, and migration to the user.
 
 ## Principles
-- **Security first**: Protect secrets at rest and minimize plaintext exposure during use.
-- **User control**: Keep the vault usable offline; make encrypted Git sync optional.
-- **Terminal workflows**: Provide fast keyboard-driven access through a CLI and TUI.
-- **Interoperability**: Support established credential standards and migration from popular password managers.
+
+- **Security first.** Protect secrets at rest and minimize plaintext exposure during use. Prefer a simple design whose properties can be stated and tested over a clever one.
+- **User control.** The vault works offline and without an account. Git sync is opt-in and moves only encrypted data. There is no hidden network call.
+- **Terminal workflows.** Fast, keyboard-driven access in a CLI that works in scripts and a TUI that works interactively. Both use the same Core.
+- **Stated limits.** Document what Ruskey does not protect against. Do not imply that Git can recover a lost password, that clipboard clearing is guaranteed, or that the tool is FIPS-validated.
+- **Interoperability.** Use established standards (RFC 4226, RFC 6238, FIDO2) and migrate from popular password managers.
+- **Small trusted surface.** Use maintained cryptographic libraries, not custom primitives. Keep development tooling out of the shipped program.
 
 ## Audience
-Developers, administrators, and privacy-conscious people who prefer local, terminal-based secret management.
 
-## Success Criteria
-- Secrets remain confidential and tampering is detectable in local storage and during Git sync.
-- Users can manage and import their credentials through a usable CLI and TUI.
-- Users can unlock with a master password or supported hardware credential and copy secrets with time-limited clipboard exposure.
+| Who                     | What they need                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Developers              | API keys and tokens usable from scripts without plaintext files; TOTP codes at the prompt                        |
+| Administrators          | A vault they can sync between machines through infrastructure they already run; reproducible, auditable behavior |
+| Privacy-conscious users | A local vault with no vendor account; a clear threat model                                                       |
+| Migrating users         | An import from 1Password, Bitwarden, LastPass, or Apple Keychain that does not leave plaintext copies behind     |
 
-TrueNorth-MCP is a development tool for this repository, not part of the Ruskey product.
+## Minimum lovable product
+
+The minimum lovable product (MLP) is the first beta release (issue #23). It includes:
+
+- Encrypted vault creation, password unlock, atomic saves, and backup recovery.
+- Password logins, API keys and tokens, secret notes, OTP credentials, and passkey records, with names, tags, descriptions, and optional expiration.
+- Add, view, edit, delete, search, and generation of random passwords and passphrases.
+- A scriptable CLI and a keyboard-driven TUI.
+- Clipboard copy with automatic clearing (default 45 seconds) that does not clear a newer value.
+- TOTP and HOTP codes.
+- Unlock with a supported hardware credential in addition to the master password.
+- Import from 1Password, Bitwarden, LastPass, and Apple Keychain exports.
+- Opt-in encrypted Git sync with conflict reporting and a rollback warning.
+- Published threat model, supported platforms (Linux and macOS), and benchmarks.
+
+The MLP manages passkey records but does not sign in with them ([ADR 0011](adr/0011-passkey-scope.md)). Hardware unlock uses additional wrapping slots in format version 1 ([ADR 0010](adr/0010-hardware-unlock.md)), so it needs no later migration. The password slot is always present.
+
+## Non-goals
+
+- Browser autofill, browser extensions, and mobile apps.
+- A hosted service, accounts, or a Ruskey-operated sync server.
+- Team features such as shared vaults, roles, or audit logs.
+- Protection against a compromised host, a keylogger, or an attacker who can read the unlocked process.
+- Custom cryptographic primitives, or password recovery that bypasses the master password.
+- Windows support in the first release.
+- FIPS-validated cryptography in the first release (assessed after the MLP in [#28](https://github.com/vixygrey/ruskey/issues/28)).
+- Acting as a passkey authenticator for browsers in the MLP (planned after it, ADR 0011).
+- A background agent that holds unlocked keys in the MLP. An opt-in agent is planned after the beta (ADR 0014).
+
+## Success criteria
+
+Each criterion maps to requirements that make it testable.
+
+| Outcome                           | Measure                                                                                                                         | Requirements |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Secrets stay confidential at rest | The vault file contains no plaintext secret, name, or note; the header reveals only version, random ID, KDF cost, and size      | 2, 15        |
+| Tampering is detected             | Any change to an authenticated byte fails unlock with one indistinguishable error                                               | 1.5, 2.4     |
+| Saves survive interruption        | After a crash at any step, a complete earlier or later generation authenticates                                                 | 3            |
+| A user can do daily work          | Add, find, copy, and use a secret from either interface without reading the manual twice                                        | 5, 7, 8, 9   |
+| Migration is safe                 | An import is all or nothing and leaves no plaintext copy                                                                        | 13           |
+| Sync does not trust the remote    | A tampered, rolled-back, or divergent remote never overwrites local data silently                                               | 14           |
+| Limits are visible                | Every limit listed in the threat model is stated in the README                                                                  | 19           |
+| Routine use is quick              | Local list, search, add, and save times are measured at 100, 1,000, and 10,000 records, with key derivation reported separately | 16           |
+
+## Constraints
+
+- Rust for the application. Maintained cryptographic libraries only.
+- Linux and macOS first.
+- Everything works with no network.
+- TrueNorth-MCP is a development tool for this repository, not part of Ruskey, and the shipped program does not use it.
+
+## Risks
+
+| Risk                                   | Effect                                                     | Mitigation                                                                                |
+| -------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| A weak master password                 | Offline guessing of a stolen vault file                    | Argon2id at the ADR 0002 cost; document the limit; do not over-claim                      |
+| Clipboard exposure                     | Another process or a history manager reads a copied secret | Time-limited clearing, ownership check, visible warning (ADR 0007)                        |
+| Rollback to an older valid vault       | An attacker with write access restores old data            | Local revision checkpoint and warning; documented as not fully preventable                |
+| Import export files remain on disk     | Plaintext copies of every credential                       | Memory-only processing, a disposal reminder, documentation                                |
+| Hardware-key protocol churn            | Lockout or a format change after release                   | Multi-slot envelope fixed in version 1 (ADR 0010); a prototype confirms device details before the beta tag; the password slot cannot be removed |
+| Provider export formats change         | Imports break                                              | Synthetic fixtures, small adapters, fuzzing                                               |
+| Scope growth (autofill, agent, mobile) | The core promise is diluted                                | Non-goals above; each addition needs an ADR                                               |
+
+## Open questions
+
+- Should Ruskey offer a plaintext export for portability, and with what warnings? Current position: not in the MLP. The vault file plus the master password is the portable form.
+
+## After the MLP
+
+- Opt-in unlock agent ([ADR 0014](adr/0014-unlock-agent.md), Requirement 21).
+- Passkey authenticator bridge (ADR 0011).
+- Replace the `git` executable with gitoxide for sync once it meets the criteria in ADR 0013 (reviewed at least every six months).
+- FIPS-approved cryptography assessment ([#28](https://github.com/vixygrey/ruskey/issues/28)).
+
+## Related documents
+
+[Requirements](requirements.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [ADR index](adr/README.md).

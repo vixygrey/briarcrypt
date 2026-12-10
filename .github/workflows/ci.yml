@@ -38,6 +38,11 @@ jobs:
           test -f specs/design.md
           test -f specs/requirements.md
           test -f specs/tasks.md
+          test -f specs/threat-model.md
+          test -f specs/adr/README.md
+          for adr in specs/adr/[0-9][0-9][0-9][0-9]-*.md; do
+            grep -q "$(basename "$adr")" specs/adr/README.md || { echo "ADR missing from index: $adr"; exit 1; }
+          done
       - name: Check Rust formatting
         run: cargo fmt --all -- --check
       - name: Lint Rust

@@ -1,6 +1,6 @@
 # Atomic vault updates and local recovery
 
-Status: Accepted for issue #9. Applies to the encrypted snapshots of [ADR 0001](0001-encrypted-vault-format.md) and the key lifecycle of [ADR 0002](0002-password-key-wrapping.md).
+Status: Accepted for issue #9. Extended by [ADR 0013](0013-git-sync.md), which adds the local-only encrypted `vault.rsk.base` (written under the same lock and atomic path, mode 0600, never pushed). Applies to the encrypted snapshots of [ADR 0001](0001-encrypted-vault-format.md) and the key lifecycle of [ADR 0002](0002-password-key-wrapping.md).
 
 ## Decision
 
