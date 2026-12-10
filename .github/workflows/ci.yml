@@ -26,6 +26,8 @@ jobs:
       - name: Check development dependencies
         run: npm audit --audit-level=high
       - name: Validate TrueNorth workspace and spec layout
+        env:
+          TRUENORTH_VERIFY_CMD: npm audit --audit-level=high
         run: |
           npx truenorth-mcp --check-config --strict > config.json
           jq -e '.repository_root.status == "ok" and .layout.status == "ok" and .backlog.status == "ok" and .features.status == "ok"' config.json
