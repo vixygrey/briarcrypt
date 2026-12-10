@@ -35,3 +35,6 @@ task, document scope and acceptance criteria in its issue, and reference its iss
 number in commits and pull requests. Keep `.agent/tasks/release-plan.json` as
 TrueNorth's execution record, not a competing backlog. Record architecture
 decisions in `specs/adr/` and link relevant decisions from issues.
+
+Push only topic branches. Open a PR for every change, wait for required CI to
+pass, and squash merge through GitHub. Never push directly to `main`.
