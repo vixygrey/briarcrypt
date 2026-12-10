@@ -38,3 +38,7 @@ decisions in `specs/adr/` and link relevant decisions from issues.
 
 Push only topic branches. Open a PR for every change, wait for required CI to
 pass, and squash merge through GitHub. Never push directly to `main`.
+
+Use trunk-based development: branch briefly from current `main`, commit one
+coherent verifiable change at a time, and keep each PR small and single-purpose.
+Squash merge yields one atomic trunk commit; avoid long-lived branches.
