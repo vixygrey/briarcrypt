@@ -63,6 +63,18 @@ If a feature needs several changes, merge slices that are valid on their own. Do
 
 Write documents and code comments in plain, direct prose. Do not use em dashes, filler praise, or sales language. State uncertainty plainly. Name the mechanism, the number, and the source.
 
+## Keeping issues in step with the plan
+
+The checklists in the group issues (#10 to #23 and #31 to #35) are generated from [`specs/tasks.md`](specs/tasks.md), so the issues and the plan do not drift. The hand-written parts of each issue live in [`scripts/issues.json`](scripts/issues.json). The script needs Python 3 and the GitHub CLI, and it is a maintainer tool, not part of Ruskey.
+
+```sh
+python3 scripts/sync-issues.py validate   # offline: every task has an issue, every ADR exists
+python3 scripts/sync-issues.py check      # read-only: compare with the live issues
+python3 scripts/sync-issues.py apply      # update issues that have drifted
+```
+
+When you add or renumber a task in `specs/tasks.md`, update `scripts/issues.json` in the same pull request and run `validate`. After the pull request merges, a maintainer runs `apply`. The script never creates or closes issues and never changes labels.
+
 ## Using AI tools
 
 You may use AI tools. You remain responsible for every line you submit: you must understand it, test it, and be able to explain it. Say so in the pull request when an AI tool helped. [AI-DECLARATION.md](AI-DECLARATION.md) explains how this project uses AI and what it expects from contributors.

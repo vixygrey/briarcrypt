@@ -1,0 +1,509 @@
+{
+  "comment": "Source of the hand-written parts of the GitHub issue bodies. Slice checklists come from specs/tasks.md. Edit this file and run scripts/sync-issues.py.",
+  "ignore": [
+    "1.1",
+    "1.2",
+    "1.3"
+  ],
+  "ignore_note": "Tasks 1.1 and 1.2 are done and 1.3 is issue #30, which is written by hand.",
+  "issues": [
+    {
+      "number": 10,
+      "managed": true,
+      "title": "Implement vault creation, password unlock, persistence, and recovery",
+      "group": "2 (Vault core)",
+      "slices": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5"
+      ],
+      "adrs": [
+        "0001",
+        "0002",
+        "0003",
+        "0004",
+        "0010"
+      ],
+      "scope": "Create the `ruskey-core` and `ruskey` workspace and the test seams, then implement the strict envelope codec (slot list and password slot), key derivation and wrapping, vault creation, unlock, password change, and the store: permissions, lock, encrypted backup, atomic publication, and explicit recovery. The hardware slot body is added by the hardware unlock issue.",
+      "acceptance": [
+        "A new vault unlocks with its password. A wrong password, corrupted wrapping, and a failed payload tag all return the same Unlock_Failure (1.4, 1.5).",
+        "The decoder rejects malformed, oversized, or out-of-bounds input before allocating memory or deriving a key (2.2, 2.3, 12.8).",
+        "A crash or injected failure at any step of a save leaves a complete authenticated generation, and a failure is never reported as saved (3.5 to 3.8).",
+        "No plaintext secret or password appears in any vault directory file at any point of a save (1.6, 2.6, 3.13).",
+        "`ruskey-core` builds without terminal dependencies, and CI runs `cargo deny` (8.6, 17.4)."
+      ],
+      "verification": "Run Properties 2 to 9 and the example and golden vector tests, the fault-injection tests for every step of the publication sequence, `cargo deny check`, and a build of `ruskey-core` alone.",
+      "depends_on": [
+        30
+      ]
+    },
+    {
+      "number": 11,
+      "managed": true,
+      "title": "Implement secret records, CRUD, search, and password and passphrase generation",
+      "group": "3 (Records, search, and password generation)",
+      "slices": [
+        "3.1",
+        "3.2",
+        "3.3",
+        "3.4"
+      ],
+      "adrs": [
+        "0005",
+        "0008"
+      ],
+      "scope": "Implement the five record kinds with validation and the strict snapshot schema (including the authenticated `revision`), `apply` for add, edit, and delete, in-memory search, and the password and passphrase generator with the vendored EFF word list.",
+      "acceptance": [
+        "All five record kinds validate and survive an encrypted save and reload with exact secret bytes (4.1 to 4.6, 5.1, 5.2).",
+        "Edit and delete affect only the selected record, and an unknown ID returns not-found without modifying the vault (5.3 to 5.5).",
+        "Search matches name, tags, and description by decrypting in memory, with no plaintext index on disk (5.6, 5.7).",
+        "Generated passwords and passphrases satisfy their request, and invalid requests are rejected (6.1 to 6.9)."
+      ],
+      "verification": "Run Properties 1, 10, 11, 12, and 23, the golden vectors for each record kind, and the word list integrity test.",
+      "depends_on": [
+        10
+      ]
+    },
+    {
+      "number": 12,
+      "managed": true,
+      "title": "Provide scriptable CLI with safe secret input and output",
+      "group": "4 (Scriptable CLI)",
+      "slices": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5"
+      ],
+      "adrs": [
+        "0006"
+      ],
+      "scope": "Resolve configuration with the documented precedence, then expose vault and record operations through the CLI with secure input, distinct exit codes, versioned JSON output, redacted secret types, shell completions, and a manual page.",
+      "acceptance": [
+        "No command accepts a password or secret value as an argument, and scripted input works through stdin or a file descriptor (7.2).",
+        "Stdout carries only the requested value, diagnostics go to stderr, and each failure category has its own exit code (7.3, 7.5).",
+        "Errors and debug output never contain a secret (7.6, 15.4).",
+        "Configuration follows command line, environment, Config file, then defaults (18.1)."
+      ],
+      "verification": "Run Properties 17, 18, and 19 and `assert_cmd` integration tests for every command, wrong credentials, and missing records.",
+      "depends_on": [
+        11
+      ]
+    },
+    {
+      "number": 13,
+      "managed": true,
+      "title": "Build keyboard-driven TUI for vault management",
+      "group": "6 (Keyboard-driven TUI)",
+      "slices": [
+        "6.1",
+        "6.2",
+        "6.3"
+      ],
+      "adrs": [
+        "0006"
+      ],
+      "scope": "Implement the unlock screen, the record list with search, the detail view with masking, add, edit, and delete, an auto-lock timer, clipboard copy through the shared service, and resize-safe drafts.",
+      "acceptance": [
+        "List, search, view, add, edit, and delete work by keyboard (8.2).",
+        "Secret values are masked until the user reveals them (8.3).",
+        "The terminal is restored after a normal exit and after a panic (8.5).",
+        "The vault locks and discards keys after the auto-lock timeout (8.4)."
+      ],
+      "verification": "Run TUI tests with the `ratatui` test backend and drive the interface in a PTY.",
+      "depends_on": [
+        11,
+        14
+      ]
+    },
+    {
+      "number": 14,
+      "managed": true,
+      "title": "Implement configurable time-limited clipboard copying",
+      "group": "5 (Clipboard)",
+      "slices": [
+        "5.1",
+        "5.2",
+        "5.3"
+      ],
+      "adrs": [
+        "0007"
+      ],
+      "scope": "Implement the shared Clipboard_Service and backend trait, the macOS and Linux backends, the detached clear watcher for the CLI, and `ruskey copy`. The default interval is 45 seconds and configurable.",
+      "acceptance": [
+        "The copied value is cleared at the deadline only if the clipboard still holds it, and a newer value is never cleared (9.2, 9.3).",
+        "A CLI copy is still cleared after the process exits, or the CLI says it cannot and refuses in non-interactive mode without `--allow-no-clear` (9.4, 9.9).",
+        "Frontends show the deadline and the clipboard-history limitation (9.5).",
+        "Per-platform limits are recorded for the README (17.2)."
+      ],
+      "verification": "Run Properties 15 and 16 with a fake backend, and platform integration tests on Linux and macOS for copy, clear, and external overwrite.",
+      "depends_on": [
+        11,
+        12
+      ]
+    },
+    {
+      "number": 15,
+      "managed": true,
+      "title": "Implement hardware credential unlock",
+      "group": "8 (Hardware credential unlock)",
+      "slices": [
+        "8.2",
+        "8.3"
+      ],
+      "adrs": [
+        "0010",
+        "0002"
+      ],
+      "scope": "Implement the hardware slot type, enrollment, hardware unlock, and removal rules on top of the multi-slot envelope, with an emulator for CI and a manual checklist for physical devices.",
+      "acceptance": [
+        "An enrolled device unlocks the vault, and the DEK and format version do not change through enrollment or removal (12.1, 12.3, 12.7).",
+        "The password slot cannot be removed, so the vault always has an unlock method (12.4).",
+        "A lost device is handled by unlocking with the password and enrolling a replacement (12.5).",
+        "An absent device is reported and the password is offered (12.6)."
+      ],
+      "verification": "Run Property 22, the emulator integration tests, and the manual hardware checklist on Linux and macOS.",
+      "depends_on": [
+        10,
+        31
+      ]
+    },
+    {
+      "number": 16,
+      "managed": true,
+      "title": "Add OTP and TOTP credential support",
+      "group": "7 (OTP and TOTP)",
+      "slices": [
+        "7.1",
+        "7.2"
+      ],
+      "adrs": [
+        "0009"
+      ],
+      "scope": "Implement HOTP and TOTP per RFC 4226 and RFC 6238 with SHA-1, SHA-256, and SHA-512, `otpauth://` parsing and serialization, HOTP counter persistence before display, and remaining-time display in both frontends.",
+      "acceptance": [
+        "Seeds are stored only inside the encrypted snapshot (10.1).",
+        "Published test vectors match for TOTP and HOTP (10.2, 10.3).",
+        "Time-step boundaries and remaining seconds are defined and tested (10.7, 10.8).",
+        "Malformed URIs and seeds are rejected without echoing the seed (10.6)."
+      ],
+      "verification": "Run the RFC test vectors, Properties 13 and 14, and the HOTP counter persistence test.",
+      "depends_on": [
+        11,
+        12
+      ]
+    },
+    {
+      "number": 17,
+      "managed": true,
+      "title": "Implement passkey record management",
+      "group": "9 (Passkeys)",
+      "slices": [
+        "9.1",
+        "9.2"
+      ],
+      "adrs": [
+        "0011",
+        "0005"
+      ],
+      "scope": "Validate and store passkey records, add them from a JSON document on a file or standard input, and list and delete them without ever displaying private key material. Ruskey does not sign in with passkeys in the MLP.",
+      "acceptance": [
+        "A passkey record stores the relying party ID, user handle, credential ID, display name, and private key only inside the encrypted snapshot (11.1).",
+        "Listing shows relying party ID, display name, and creation time, and never private key material (11.2, 11.3).",
+        "Incomplete or malformed records are rejected and leave the vault unchanged (11.5, 11.6)."
+      ],
+      "verification": "Run example tests for store, add from JSON, list, delete, and rejection of malformed records.",
+      "depends_on": [
+        11
+      ]
+    },
+    {
+      "number": 18,
+      "managed": true,
+      "title": "Import exports from 1Password, Bitwarden, LastPass, and Apple Passwords",
+      "group": "10 (Import)",
+      "slices": [
+        "10.1",
+        "10.2",
+        "10.3"
+      ],
+      "adrs": [
+        "0012"
+      ],
+      "scope": "Implement the `ImportPlan`, all-or-nothing application, duplicate detection, and dry run, then the adapters for Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and the macOS Passwords app (CSV), with strict CSV parsing and bounded in-memory archive reading.",
+      "acceptance": [
+        "Each supported format imports its supported records, with field mapping documented (13.1).",
+        "An import is all or nothing, and malformed input leaves the vault unchanged (13.2 to 13.4).",
+        "Unsupported fields and items are reported with names and counts but no values, and duplicates are reported without overwriting (13.5, 13.9, 13.12).",
+        "No plaintext intermediate file is created, and the CLI reminds the user to dispose of the export (13.6 to 13.8)."
+      ],
+      "verification": "Run Property 20, fixture tests per provider using synthetic exports, and malformed, duplicate, and dry-run cases.",
+      "depends_on": [
+        11,
+        12
+      ]
+    },
+    {
+      "number": 19,
+      "managed": true,
+      "title": "Define the Git transport interface and the local sync base file",
+      "group": "11 (Encrypted Git sync)",
+      "slices": [
+        "11.1"
+      ],
+      "adrs": [
+        "0013",
+        "0003"
+      ],
+      "scope": "ADR 0013 settled the sync design. This issue implements its foundations: the `GitTransport` trait with the `GitCli` implementation and a test fake, and handling of the local `vault.rsk.base` file under the store lock and atomic path.",
+      "acceptance": [
+        "Git is reached only through the transport trait, with arguments passed directly and no force-push (14.9, 14.11, 14.12).",
+        "Only `vault.rsk` and designated artifacts can be transferred. The Backup_File, lock file, temporary files, the base file, and Config never are (14.2, 14.3).",
+        "`vault.rsk.base` is written under `vault.lock` with mode 0600 and survives password changes."
+      ],
+      "verification": "Run transport trait tests with the fake, `GitCli` tests against a local bare repository, and the base file write tests.",
+      "depends_on": [
+        10
+      ]
+    },
+    {
+      "number": 20,
+      "managed": true,
+      "title": "Implement opt-in encrypted Git synchronization",
+      "group": "11 (Encrypted Git sync)",
+      "slices": [
+        "11.2",
+        "11.3"
+      ],
+      "adrs": [
+        "0013"
+      ],
+      "scope": "Implement `ruskey sync`: authenticate fetched snapshots with the unlocked DEK, three-way merge by record `id` against the base file, merge the wrapping slot list as one unit, report conflicts, warn on rollback, publish through the standard path, and push.",
+      "acceptance": [
+        "While sync is disabled, Ruskey makes no Git or network call (14.1).",
+        "A snapshot that fails authentication is rejected and the local vault is unchanged (14.4, 14.7).",
+        "Divergent edits produce a reported conflict and never a silent winner, including slot list changes (14.5, 14.10).",
+        "A remote with a lower revision than the base file triggers a warning and needs confirmation (14.6)."
+      ],
+      "verification": "Run Property 21 and the two-clone integration tests with local bare repositories for tampering, rollback, divergent edits, remote password change, and the first-sync case with no base.",
+      "depends_on": [
+        19,
+        11
+      ]
+    },
+    {
+      "number": 21,
+      "managed": true,
+      "title": "Review secret exposure and document import and clipboard limitations",
+      "group": "12 (Hardening)",
+      "slices": [
+        "12.1"
+      ],
+      "adrs": [
+        "0004"
+      ],
+      "scope": "Review the implemented code paths for secret disclosure through logs, arguments, terminal state, import exports, memory lifetime, and clipboard history. Publish the limitations in the README and update the threat model.",
+      "acceptance": [
+        "Confirmed leaks are fixed with regression tests (15.1).",
+        "The README states every limitation in Requirement 19, including export disposal and clipboard history.",
+        "Findings and decisions are linked to issues or ADRs, and `specs/threat-model.md` is current."
+      ],
+      "verification": "Run the security regression checks, grep the codebase for `expose()` call sites, and review the README and threat model.",
+      "depends_on": [
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "number": 22,
+      "managed": true,
+      "title": "Benchmark local operations and document platforms and recovery",
+      "group": "12 (Hardening)",
+      "slices": [
+        "12.2"
+      ],
+      "adrs": [
+        "0003"
+      ],
+      "scope": "Benchmark unlock, list, search, add, and save at 100, 1,000, and 10,000 records with key derivation reported separately, publish results and platform support, document recovery procedures, and add macOS to the CI matrix.",
+      "acceptance": [
+        "Benchmarks have reproducible inputs and recorded results with the machine described (16.1 to 16.3).",
+        "Linux and macOS capabilities and limitations are documented (17.1, 17.2).",
+        "CI runs the tests on Linux and macOS (17.6).",
+        "Recovery procedures cover interrupted writes and lost unlock factors."
+      ],
+      "verification": "Run `cargo bench` at a reduced scale and validate the recovery instructions by following them.",
+      "depends_on": [
+        10,
+        11
+      ]
+    },
+    {
+      "number": 23,
+      "managed": true,
+      "title": "Prepare beta release",
+      "group": "13 (Beta release)",
+      "slices": [
+        "13.1",
+        "13.2"
+      ],
+      "adrs": [
+        "0005",
+        "0010"
+      ],
+      "scope": "Freeze format version 1 with golden vector files for every record kind, then package the application and provide installation, supported-platform, migration, and security guidance after the prerequisite features are verified.",
+      "acceptance": [
+        "Format version 1 is frozen after the hardware slot details are confirmed (2.1, 2.9).",
+        "Release artifacts and checksums are produced from CI.",
+        "User documentation covers installation, encrypted sync, import, unlock recovery, and known limitations (19.4).",
+        "The release checklist links to passing verification and open known issues."
+      ],
+      "verification": "Perform a release smoke test on Linux and macOS and review the artifacts.",
+      "depends_on": [
+        15,
+        31,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "number": 28,
+      "managed": false,
+      "note": "Hand-written FIPS planning issue. Listed so that task 14.1 counts as covered.",
+      "slices": [
+        "14.1"
+      ]
+    },
+    {
+      "number": 31,
+      "managed": true,
+      "title": "Prototype FIDO2 hmac-secret wrapping and confirm ADR 0010 hardware slot details",
+      "group": "8 (Hardware credential unlock)",
+      "slices": [
+        "8.1"
+      ],
+      "adrs": [
+        "0010"
+      ],
+      "scope": "Build a throwaway prototype of FIDO2 `hmac-secret` key wrapping on at least one physical YubiKey, on Linux and macOS. Confirm the details that ADR 0010 marks as provisional: the relying-party ID string, credential type and user verification handling, the maximum credential ID size, and the CTAP library (`ctap-hid-fido2` is the first candidate). Amend ADR 0010 in a pull request if anything changes. This must finish before the format version 1 freeze at the beta tag.",
+      "acceptance": [
+        "The provisional hardware slot details in ADR 0010 are confirmed against real devices, or the ADR is amended with the corrected values.",
+        "The chosen CTAP library meets the dependency rules of ADR 0004, with the evaluation recorded in the pull request.",
+        "Findings include the behavior with and without a PIN, and the error cases when the device is absent."
+      ],
+      "verification": "Review the prototype notes and the ADR 0010 diff. The prototype code is not merged.",
+      "depends_on": [
+        11
+      ]
+    },
+    {
+      "number": 32,
+      "managed": true,
+      "title": "Add fuzz targets for untrusted-input parsers",
+      "group": "12 (Hardening)",
+      "slices": [
+        "12.3"
+      ],
+      "adrs": [
+        "0001",
+        "0010",
+        "0012",
+        "0009"
+      ],
+      "scope": "Add `cargo-fuzz` targets for the envelope decoder (including the slot list), the snapshot parser, the `otpauth://` parser, each import parser, and the `.1pux` archive reader. This is optional for the beta and recommended before any wider release.",
+      "acceptance": [
+        "Each listed parser has a fuzz target with a seed corpus of valid and near-valid inputs.",
+        "Targets run in CI for a bounded time or in a documented scheduled job.",
+        "Any crash or unbounded allocation found is fixed with a regression test."
+      ],
+      "verification": "Run each target for a fixed time and confirm no crashes, hangs, or allocations beyond the documented bounds.",
+      "depends_on": [
+        10,
+        16,
+        18
+      ],
+      "optional": true
+    },
+    {
+      "number": 33,
+      "managed": true,
+      "title": "Plan optional post-MLP unlock agent",
+      "group": "15 (Optional unlock agent, post-MLP)",
+      "slices": [
+        "15.1",
+        "15.2",
+        "15.3"
+      ],
+      "adrs": [
+        "0014",
+        "0003"
+      ],
+      "scope": "ADR 0014 specifies an opt-in, off-by-default agent that holds only the DEK for a limited time and performs operations for the CLI. It is specified now and built after the beta. The ADR needs benchmark results and beta feedback before it can be accepted. Requirement 21 is the contract.",
+      "acceptance": [
+        "ADR 0014 is accepted after the benchmark results (#22) and beta feedback, and the threat model lists the agent as an accepted limit.",
+        "The agent holds only the DEK and the vault path, enforces the peer user ID and socket directory rules, and exits at the idle and absolute limits (21.2 to 21.8).",
+        "Changing the password, enrolling or removing a hardware credential, and restoring a backup still require the password (21.12)."
+      ],
+      "verification": "Run the integration tests on Linux and macOS for socket checks, expiry with an injected clock, lock, version mismatch, concurrent CLI and agent writes, and fallback prompting, plus the protocol fuzz target.",
+      "depends_on": [
+        23,
+        22
+      ]
+    },
+    {
+      "number": 34,
+      "managed": true,
+      "title": "Plan post-MLP passkey authenticator bridge",
+      "group": "16 (Passkey authenticator bridge, post-MLP)",
+      "slices": [
+        "16.1"
+      ],
+      "adrs": [
+        "0011"
+      ],
+      "scope": "ADR 0011 keeps passkeys as records in the MLP and plans an authenticator bridge afterward. This issue produces the ADR that scopes the bridge: applicable standards and versions (WebAuthn, CTAP2, and any credential exchange format), the platform or browser integration, and the threat model for a long-lived signing capability.",
+      "acceptance": [
+        "An accepted ADR names the standards and versions, the integration approach, and the platforms.",
+        "The ADR includes a threat model for the signing capability and states what it does not protect.",
+        "Implementation work is split into independently testable issues before any code changes."
+      ],
+      "verification": "Review the ADR against the requirements and the threat model.",
+      "depends_on": [
+        17,
+        23
+      ]
+    },
+    {
+      "number": 35,
+      "managed": true,
+      "title": "Evaluate and adopt gitoxide for the Git sync transport",
+      "group": "17 (Gitoxide transport, post-MLP)",
+      "slices": [
+        "17.1",
+        "17.2"
+      ],
+      "adrs": [
+        "0013",
+        "0004"
+      ],
+      "scope": "The MLP runs the user's `git` executable behind the `GitTransport` trait. Gitoxide is the preferred long-term transport. Review it against the adoption criteria in ADR 0013 at least every six months and before each minor release, and adopt it as a second backend when the criteria are met. When this issue was written, the gitoxide status page listed clone and fetch as supported and push and a self-contained `ssh://` transport as work that still needs plumbing.",
+      "acceptance": [
+        "Each review is recorded in this issue with the date, the gitoxide version, and which criteria are met.",
+        "When all five criteria hold, an ADR records the evaluation and adoption.",
+        "A `gix` backend passes the same sync integration tests as `GitCli` unchanged, then becomes the default (14.12)."
+      ],
+      "verification": "Run the shared sync integration tests against each transport backend, and run `cargo deny` on the new dependency tree.",
+      "depends_on": [
+        20
+      ]
+    }
+  ]
+}
