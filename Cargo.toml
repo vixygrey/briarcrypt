@@ -1,0 +1,8 @@
+[package]
+name = "ruskey"
+version = "0.1.0"
+edition = "2024"
+description = "Local-first terminal credential manager"
+license = "MIT"
+
+[dependencies]
