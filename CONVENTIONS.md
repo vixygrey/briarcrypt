@@ -2,6 +2,9 @@
 
 Methodology profile: `issue-per-task`.
 
+This project uses TrueNorth-MCP's Senior Developer skill by default and has
+not opted out of it.
+
 GitHub Issues own task descriptions and acceptance criteria. Link each implementation
 task and pull request to its issue. Keep commits atomic: each commit represents one
 coherent change that can be verified independently, follows Conventional Commits,
