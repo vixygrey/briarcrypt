@@ -4,7 +4,7 @@
 
 Briarcrypt is a local-first password and secret manager written in Rust. The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own. Work from scripts or a keyboard-driven TUI. If you opt into Git sync, only the encrypted file leaves your machine.
 
-> **Status: early development.** `briarcrypt init`, `add`, `get`, `list`, and `search` work with development vaults. The features below describe the broader design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
+> **Status: early development.** `briarcrypt init`, `add`, `get`, `list`, `search`, `edit`, and `rm` work with development vaults. The features below describe the broader design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
 
 Run `briarcrypt init` from a terminal to enter and confirm a master password without echo. For scripts, pass a UTF-8 password line via `briarcrypt init --password-stdin` or an inherited descriptor via `briarcrypt init --password-fd 3`. Do not put the password in command-line arguments.
 
@@ -13,6 +13,8 @@ Run `briarcrypt init` from a terminal to enter and confirm a master password wit
 `briarcrypt get Entry` writes the default field to a pipe or file. It refuses raw terminal output unless you pass `--reveal`. Use `--field NAME` to select a field or `--no-newline` to write the value exactly. `briarcrypt get --json Entry Other` unlocks once and returns both records in a [versioned JSON document](specs/design.md#cli). JSON omits secret values unless `--reveal` is passed, and never includes passkey private keys or OTP seeds.
 
 `briarcrypt list` lists records, and `briarcrypt search QUERY` filters them by case-insensitive metadata. Both mark expired records and accept `--json` for scripting. Neither displays secret values; use `get` when you need one.
+
+`briarcrypt edit SELECTOR --from-json FILE` replaces a record using the same document shape as `add`. The vault keeps its ID, kind, creation time, and password history. Include all metadata you want to keep. `briarcrypt rm SELECTOR` removes a record from the active vault; earlier backups and Git history can still contain it. Both reject ambiguous selectors and concurrent modifications.
 
 ## Inside the vault
 

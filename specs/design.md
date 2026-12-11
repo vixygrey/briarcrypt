@@ -261,6 +261,8 @@ Raw `get` writes one field followed by a newline, unless `--no-newline` is set. 
 
 `list` and `search QUERY` preserve vault order. Text output has one line per record: full ID, kind, `active` or `expired`, and a quoted name separated by tabs. Passkey rows append the relying party ID, display name, and creation time. `--json` uses the same schema version and redacted record shape as `get --json`, with an additional `expired` boolean per record. Neither command has a reveal mode. A search with no matches succeeds with no text rows or an empty JSON record array.
 
+`edit SELECTOR` accepts the same complete record document and input sources as `add`, using the existing record's kind. It captures the base version before reading the replacement and prints the unchanged ID on success. `rm SELECTOR` publishes a deletion with no stdout and warns on stderr that earlier backups and Git history can still contain the record. Both recheck the captured version under the write lock; an intervening change or deletion is a conflict.
+
 Command surface (ADR 0006 settles input, output, defaults, and exit codes):
 
 | Command                                       | Purpose                                              | Requirements |

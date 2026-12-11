@@ -2,7 +2,6 @@ use std::{
     borrow::Borrow,
     io::{self, Write},
     path::PathBuf,
-    time::{SystemTime, UNIX_EPOCH},
 };
 
 use briarcrypt_core::model::{
@@ -10,7 +9,7 @@ use briarcrypt_core::model::{
     record::{Record, RecordTimestamp},
 };
 
-use super::{Failure, input::PasswordArgs, output, unlock};
+use super::{Failure, input::PasswordArgs, now, output, unlock};
 
 #[derive(clap::Args)]
 pub(super) struct Options {
@@ -28,17 +27,7 @@ impl Options {
         query: Option<&str>,
     ) -> Result<(), Failure> {
         let vault = unlock(vault, self.password)?;
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .ok()
-            .and_then(|duration| i64::try_from(duration.as_secs()).ok())
-            .and_then(|seconds| RecordTimestamp::from_unix_seconds(seconds).ok())
-            .ok_or_else(|| {
-                (
-                    14,
-                    "system clock is outside the supported timestamp range".into(),
-                )
-            })?;
+        let now = now()?;
         let stdout = io::stdout();
         let mut out = stdout.lock();
         match query {

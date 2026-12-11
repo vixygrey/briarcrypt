@@ -3,17 +3,11 @@ use std::{
     io::{self, IsTerminal, Read, Write},
     os::fd::RawFd,
     path::PathBuf,
-    time::{SystemTime, UNIX_EPOCH},
 };
 
-use briarcrypt_core::{
-    config::{Config, Options},
-    model::{
-        change::{Change, ChangeResult, RecordDraft},
-        data::RecordKind,
-        record::RecordTimestamp,
-    },
-    vault::store::VaultStore,
+use briarcrypt_core::model::{
+    change::{Change, ChangeResult, RecordDraft},
+    data::RecordKind,
 };
 use clap::ValueEnum;
 use zeroize::Zeroizing;
@@ -21,24 +15,58 @@ use zeroize::Zeroizing;
 use super::{
     Failure,
     input::{PasswordArgs, duplicate},
-    store_failure,
+    now, open_existing, store_failure,
 };
 
 const MAX_DOCUMENT: usize = 64 * 1024 * 1024;
 
 #[derive(clap::Args)]
-#[group(id = "add_input", required = true, args = ["from_json", "record_fd"], multiple = false)]
 pub(super) struct Args {
     #[arg(long, value_enum)]
     kind: Kind,
+    #[command(flatten)]
+    document: DocumentArgs,
+    #[command(flatten)]
+    password: PasswordArgs,
+}
+
+#[derive(clap::Args)]
+#[group(id = "record_input", required = true, args = ["from_json", "record_fd"], multiple = false)]
+pub(super) struct DocumentArgs {
     /// Read a record document from a file, or use - for piped stdin.
     #[arg(long, value_name = "FILE")]
     from_json: Option<PathBuf>,
     /// Read a record document from an inherited descriptor (3 or higher).
     #[arg(long, value_name = "N", value_parser = clap::value_parser!(i32).range(3..))]
     record_fd: Option<RawFd>,
-    #[command(flatten)]
-    password: PasswordArgs,
+}
+
+impl DocumentArgs {
+    fn uses_stdin(&self) -> bool {
+        self.from_json.as_deref() == Some(std::path::Path::new("-"))
+    }
+
+    pub(super) fn validate(&self, password: &PasswordArgs) -> Result<(), Failure> {
+        password.validate_record_source(self.uses_stdin(), self.record_fd)?;
+        if self.uses_stdin() && io::stdin().is_terminal() {
+            return Err((2, "pipe the record document or use --record-fd N; do not type secrets into echoed stdin".into()));
+        }
+        Ok(())
+    }
+
+    pub(super) fn read(self, kind: RecordKind) -> Result<RecordDraft, Failure> {
+        let document = if self.uses_stdin() {
+            read_document(io::stdin().lock())?
+        } else if let Some(path) = self.from_json {
+            read_document(File::open(path).map_err(record_io)?)?
+        } else {
+            read_document(
+                duplicate(self.record_fd.expect("clap requires one record source"))
+                    .map_err(record_io)?,
+            )?
+        };
+        RecordDraft::from_json(kind, &document).map_err(|error| (2, error.to_string()))
+    }
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -67,44 +95,12 @@ impl From<Kind> for RecordKind {
 
 impl Args {
     pub(super) fn execute(self, vault: Option<PathBuf>) -> Result<(), Failure> {
-        let stdin = self.from_json.as_deref() == Some(std::path::Path::new("-"));
-        self.password
-            .validate_record_source(stdin, self.record_fd)?;
-        if stdin && io::stdin().is_terminal() {
-            return Err((2, "pipe the record document or use --record-fd N; do not type secrets into echoed stdin".into()));
-        }
+        self.document.validate(&self.password)?;
         let source = self.password.source()?;
-        let config = Config::load(Options {
-            vault,
-            ..Options::default()
-        })
-        .map_err(|error| (2, error.to_string()))?;
-        let mut store = VaultStore::open(&config.vault.value, false).map_err(store_failure)?;
-        let document = if stdin {
-            read_document(io::stdin().lock())?
-        } else if let Some(path) = self.from_json {
-            read_document(File::open(path).map_err(record_io)?)?
-        } else {
-            read_document(
-                duplicate(self.record_fd.expect("clap requires one record source"))
-                    .map_err(record_io)?,
-            )?
-        };
-        let draft = RecordDraft::from_json(self.kind.into(), &document)
-            .map_err(|error| (2, error.to_string()))?;
-        drop(document);
+        let mut store = open_existing(vault)?;
+        let draft = self.document.read(self.kind.into())?;
         let password = source.read(false)?;
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .ok()
-            .and_then(|duration| i64::try_from(duration.as_secs()).ok())
-            .and_then(|seconds| RecordTimestamp::from_unix_seconds(seconds).ok())
-            .ok_or_else(|| {
-                (
-                    14,
-                    "system clock is outside the supported timestamp range".into(),
-                )
-            })?;
+        let now = now()?;
         let ChangeResult::Added(id) = store
             .apply(&password, Change::Add(draft), now)
             .map_err(store_failure)?
