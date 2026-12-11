@@ -45,5 +45,6 @@ Do not implement behavior that depends on a Proposed ADR. An implementation issu
 | [0014](0014-unlock-agent.md) | Optional unlock agent (post-MLP) | Proposed | [#33](https://github.com/vixygrey/ruskey/issues/33) | 21 |
 | [0015](0015-vault-rekeying.md) | Vault rekeying and DEK rotation | Accepted | [#10](https://github.com/vixygrey/ruskey/issues/10) | 1, 2, 12, 14, 19 |
 | [0016](0016-kdbx-export-and-sync-target.md) | KDBX export and sync target (post-MLP) | Proposed | [#37](https://github.com/vixygrey/ruskey/issues/37) | 13, 19, 22 |
+| [0017](0017-offline-recovery-key.md) | Opt-in offline recovery key (post-MLP) | Proposed | [#41](https://github.com/vixygrey/ruskey/issues/41) | 1, 12, 19, 23 |
 
 Post-MLP: an ADR that records the gitoxide evaluation and adoption (criteria in ADR 0013), and a FIPS-approved cryptography ADR belongs to [#28](https://github.com/vixygrey/ruskey/issues/28) and gets the next free number when that work starts.

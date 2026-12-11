@@ -13,7 +13,7 @@ Report security problems privately, as described in [SECURITY.md](SECURITY.md). 
 
 ## Setting up
 
-Install a current stable Rust toolchain with `rustfmt` and `clippy`.
+Install a current stable Rust toolchain (1.85 or later, pinned in `rust-toolchain.toml`) with `rustfmt`, `clippy`, and `cargo-deny`.
 
 Name topic branches `<type>/<short-description>`, where the type is one of the commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
 

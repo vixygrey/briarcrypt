@@ -36,7 +36,7 @@ Use option 3.
   1. Requires authenticating with the current Master_Password (even when hardware unlock or the post-MLP unlock agent is active) and reads a new Master_Password (evaluating strength and optional KDF cost overrides under ADR 0002).
   2. Generates a fresh 32-byte DEK from the operating system's cryptographic RNG.
   3. Increments `key_epoch` by 1 (failing if `u32::MAX` would overflow) and increments the snapshot's `revision` by 1.
-  4. Derives a new password slot (fresh 16-byte salt, fresh 24-byte wrap nonce, new 32-byte key commitment) wrapping the new DEK, and removes all hardware wrapping slots so no old hardware slot can unwrap the old or new key.
+  4. Derives a new password slot (fresh 16-byte salt, fresh 24-byte wrap nonce, new 32-byte key commitment) wrapping the new DEK, and removes all hardware wrapping slots (and any post-MLP recovery slot of [ADR 0017](0017-offline-recovery-key.md)) so no old slot can unwrap the old or new key.
   5. Re-encrypts the snapshot under the new DEK with a fresh 24-byte payload nonce and publishes atomically under [ADR 0003](0003-atomic-vault-updates.md).
   6. After the new `vault.rsk` is durably published, overwrites `vault.rsk.bak` with an encrypted copy of the new epoch through the same atomic temporary-file path so the local backup no longer holds a snapshot encrypted under the retired DEK.
   7. Warns the user to rotate secret values that were present in earlier epochs, re-enroll hardware credentials, and purge or replace Git remote history if an old snapshot was exposed.

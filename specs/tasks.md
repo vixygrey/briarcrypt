@@ -7,7 +7,7 @@ This plan orders the work that satisfies the [requirements](requirements.md) fol
 Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 
 - One issue per independently verifiable slice. Each slice becomes one small pull request from a short-lived topic branch. Commits are Conventional Commits and include the issue number.
-- Post-MLP tasks 15 and 18 depend on Proposed ADRs ([ADR 0014](adr/0014-unlock-agent.md) and [ADR 0016](adr/0016-kdbx-export-and-sync-target.md)), which must be Accepted before implementation starts (see the [ADR index](adr/README.md)).
+- Post-MLP tasks 15, 18, and 19 depend on Proposed ADRs ([ADR 0014](adr/0014-unlock-agent.md), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md), and [ADR 0017](adr/0017-offline-recovery-key.md)), which must be Accepted before implementation starts (see the [ADR index](adr/README.md)).
 - Where a slice is larger than one pull request, file child issues and keep each pull request single-purpose.
 - Property tests use `proptest` with at least 100 cases. Each carries the comment `Feature: ruskey, Property N: <title>`.
 
@@ -175,6 +175,11 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9_
   - [ ] 18.3 Stage 2: implement reading changes back from a KDBX 4 file (`ruskey import kdbx`) with three-way merge against `KDBX_Base`, conflict reporting, preservation of unrepresentable KDBX data, interoperability tests, and a KDBX reader fuzz target
     - _Requirements: 22.10, 22.11, 22.12, 22.13, 22.14, 22.15_
+- [ ] 19. Opt-in offline recovery key *(post-MLP, #41)*
+  - [ ] 19.1 Accept ADR 0017 for the opt-in offline recovery key: human-readable encoding and checksum, single-use reset vs. auto-rotation behavior, and threat model updates
+    - _Requirements: 1.9, 19.1, 19.4, 23.1_
+  - [ ] 19.2 Implement type 3 recovery slot enrollment, password reset via recovery key, revocation, `rekey` clearing, and sync slot-change notifications in `ruskey-core` and the CLI (`ruskey recovery enable`, `reset-password`, `disable`)
+    - _Requirements: 12.8, 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9_
 
 ## Notes
 
@@ -203,8 +208,8 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     { "id": 13, "tasks": ["12.1", "12.2", "12.3"] },
     { "id": 14, "tasks": ["13.1"] },
     { "id": 15, "tasks": ["13.2"] },
-    { "id": 16, "tasks": ["14.1", "15.1", "16.1", "17.1", "18.1"] },
-    { "id": 17, "tasks": ["15.2", "17.2", "18.2"] },
+    { "id": 16, "tasks": ["14.1", "15.1", "16.1", "17.1", "18.1", "19.1"] },
+    { "id": 17, "tasks": ["15.2", "17.2", "18.2", "19.2"] },
     { "id": 18, "tasks": ["15.3", "18.3"] }
   ]
 }

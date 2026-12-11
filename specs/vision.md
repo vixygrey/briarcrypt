@@ -51,7 +51,7 @@ The MLP manages passkey records but does not sign in with them ([ADR 0011](adr/0
 - A hosted service, accounts, or a Ruskey-operated sync server.
 - Team features such as shared vaults, roles, or audit logs.
 - Protection against a compromised host, a keylogger, or an attacker who can read the unlocked process.
-- Custom cryptographic primitives, or password recovery that bypasses the master password.
+- Custom cryptographic primitives, or unauthenticated password recovery that bypasses the vault's cryptographic keys. An opt-in offline 256-bit recovery key is planned after the beta ([ADR 0017](adr/0017-offline-recovery-key.md), [#41](https://github.com/vixygrey/ruskey/issues/41)).
 - Windows support in the first release.
 - FIPS-validated cryptography in the first release (assessed after the MLP in [#28](https://github.com/vixygrey/ruskey/issues/28)).
 - Acting as a passkey authenticator for browsers in the MLP (planned after it, ADR 0011).
@@ -98,6 +98,7 @@ Each criterion maps to requirements that make it testable.
 
 - Opt-in unlock agent ([ADR 0014](adr/0014-unlock-agent.md), Requirement 21, [#33](https://github.com/vixygrey/ruskey/issues/33)).
 - KDBX 4 export and sync target, so KeePass clients on phones and desktops can use Ruskey secrets ([ADR 0016](adr/0016-kdbx-export-and-sync-target.md), Requirement 22, [#37](https://github.com/vixygrey/ruskey/issues/37)).
+- Opt-in offline recovery key ([ADR 0017](adr/0017-offline-recovery-key.md), Requirement 23, [#41](https://github.com/vixygrey/ruskey/issues/41)).
 - Passkey authenticator bridge (ADR 0011, [#34](https://github.com/vixygrey/ruskey/issues/34)).
 - Replace the `git` executable with gitoxide for sync once it meets the criteria in ADR 0013 (reviewed at least every six months, [#35](https://github.com/vixygrey/ruskey/issues/35)).
 - FIPS-approved cryptography assessment ([#28](https://github.com/vixygrey/ruskey/issues/28)).
