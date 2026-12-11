@@ -1,0 +1,271 @@
+use super::*;
+
+#[test]
+fn production_unlock_normalizes_and_supports_rotation() {
+    let mut vault = VaultCrypto::default();
+    let initial = vault.create("cafe\u{301}", WeakPassword::Allow).unwrap();
+    assert_eq!(initial.warning, PASSWORD_LOSS_WARNING);
+    let decoded = envelope::decode(&initial.bytes).unwrap();
+    assert_eq!(
+        KdfParams::from(&decoded.envelope.password),
+        KdfParams::default()
+    );
+    assert_eq!(
+        vault
+            .unlock(&initial.bytes, "caf\u{e9}")
+            .unwrap()
+            .snapshot(),
+        EMPTY_SNAPSHOT
+    );
+    assert_eq!(
+        vault.unlock(&initial.bytes, "other").err(),
+        Some(VaultError::UnlockFailure)
+    );
+    let changed = vault
+        .change_password(
+            &initial.bytes,
+            "caf\u{e9}",
+            "second",
+            None,
+            WeakPassword::Allow,
+        )
+        .unwrap();
+    assert_eq!(
+        vault.unlock(&changed, "second").unwrap().snapshot(),
+        br#"{"revision":1,"records":[]}"#
+    );
+    let rotated = vault
+        .rekey(&changed, "second", "third", None, WeakPassword::Allow)
+        .unwrap();
+    assert_eq!(envelope::decode(&rotated).unwrap().envelope.key_epoch, 2);
+    assert_eq!(
+        vault.unlock(&rotated, "third").unwrap().snapshot(),
+        br#"{"revision":2,"records":[]}"#
+    );
+}
+
+#[test]
+fn weak_password_requires_explicit_approval() {
+    let mut vault = VaultCrypto::default();
+    assert_eq!(
+        vault.create("password", WeakPassword::Reject).err(),
+        Some(VaultError::WeakPassword)
+    );
+    let created = vault
+        .create("purple chalk humid crane orchard", WeakPassword::Reject)
+        .unwrap();
+    assert_eq!(
+        vault.change_password(
+            &created.bytes,
+            "purple chalk humid crane orchard",
+            "123456",
+            None,
+            WeakPassword::Reject
+        ),
+        Err(VaultError::WeakPassword),
+    );
+    assert_eq!(
+        vault.rekey(
+            &created.bytes,
+            "purple chalk humid crane orchard",
+            "123456",
+            None,
+            WeakPassword::Reject
+        ),
+        Err(VaultError::WeakPassword),
+    );
+}
+
+#[test]
+fn rng_failure_never_produces_a_vault() {
+    struct Broken;
+    impl CryptoRng for Broken {
+        type Error = ();
+        fn fill(&mut self, bytes: &mut [u8]) -> Result<(), Self::Error> {
+            bytes[0] = 1;
+            Err(())
+        }
+    }
+    let mut vault = VaultCrypto::with_rng(Broken);
+    assert_eq!(
+        vault.create("password", WeakPassword::Allow).err(),
+        Some(VaultError::RandomnessUnavailable)
+    );
+}
+
+#[cfg(feature = "test-kdf")]
+mod fast {
+    use super::*;
+    use proptest::prelude::*;
+
+    struct Seeded(u64);
+
+    impl CryptoRng for Seeded {
+        type Error = std::convert::Infallible;
+        fn fill(&mut self, bytes: &mut [u8]) -> Result<(), Self::Error> {
+            for byte in bytes {
+                self.0 ^= self.0 << 13;
+                self.0 ^= self.0 >> 7;
+                self.0 ^= self.0 << 17;
+                *byte = self.0 as u8;
+            }
+            Ok(())
+        }
+    }
+
+    fn vault(seed: u64) -> VaultCrypto<Seeded> {
+        VaultCrypto {
+            rng: Seeded(seed),
+            policy: KdfPolicy::Test,
+        }
+    }
+
+    fn file(
+        vault: &mut VaultCrypto<Seeded>,
+        epoch: u32,
+        snapshot: &[u8],
+    ) -> (Vec<u8>, Zeroizing<[u8; 32]>) {
+        let id = vault.random().unwrap();
+        let dek = vault.data_key().unwrap();
+        let context = SlotContext {
+            vault_id: &id,
+            epoch,
+        };
+        let slot = vault
+            .password_slot(&context, KdfParams::default(), "old", &dek)
+            .unwrap();
+        let bytes = vault
+            .seal(&context, &slot, Some(&[9; 120]), &dek, snapshot)
+            .unwrap();
+        (bytes, dek)
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(128))]
+
+        // Feature: ruskey, Property 3: Authenticated header, key commitment, and payload
+        #[test]
+        fn authentication_does_not_reveal_failure_stage(seed in 1..=u64::MAX, offset in any::<usize>(), mask in 1..=255u8) {
+            let mut vault = vault(seed);
+            let (bytes, _) = file(&mut vault, 1, EMPTY_SNAPSHOT);
+            prop_assert_eq!(vault.unlock(&bytes, "other").err(), Some(VaultError::UnlockFailure));
+            let mut tampered = bytes.clone();
+            let candidates: Vec<_> = [9..25, 33..49, 61..165, 168..288, 288..312, 320..bytes.len()]
+                .into_iter().flatten().collect();
+            tampered[candidates[offset % candidates.len()]] ^= mask;
+            prop_assert_eq!(vault.unlock(&tampered, "old").err(), Some(VaultError::UnlockFailure));
+        }
+
+        // Feature: ruskey, Property 4: Structural rejection before key derivation
+        #[test]
+        fn nul_rejected_even_before_envelope_parsing(prefix in "[a-z]{0,16}", suffix in "[a-z]{0,16}") {
+            let bad = format!("{prefix}\0{suffix}");
+            let mut vault = vault(1);
+            prop_assert_eq!(vault.unlock(&[], &bad).err(), Some(VaultError::InvalidPassword));
+            prop_assert_eq!(vault.create(&bad, WeakPassword::Allow).err(), Some(VaultError::InvalidPassword));
+            prop_assert_eq!(vault.rekey(&[], "old", &bad, None, WeakPassword::Allow), Err(VaultError::InvalidPassword));
+        }
+
+        // Feature: ruskey, Property 5: Fresh nonces on every write
+        #[test]
+        fn identical_snapshots_use_fresh_nonces(seed in 1..=u64::MAX) {
+            let mut vault = vault(seed);
+            let (bytes, dek) = file(&mut vault, 1, EMPTY_SNAPSHOT);
+            let decoded = envelope::decode(&bytes).unwrap().envelope;
+            let context = SlotContext { vault_id: &decoded.vault_id, epoch: decoded.key_epoch };
+            let second = vault.seal(&context, &decoded.password, decoded.recovery, &dek, EMPTY_SNAPSHOT).unwrap();
+            let second = envelope::decode(&second).unwrap().envelope;
+            prop_assert_ne!(decoded.payload_nonce, second.payload_nonce);
+            prop_assert_ne!(decoded.ciphertext, second.ciphertext);
+        }
+
+        // Feature: ruskey, Property 7: Password change and rekey preserve content
+        #[test]
+        fn rotations_preserve_records_and_apply_key_policy(seed in 1..=u64::MAX, record in any::<u64>(), epoch in 1..u32::MAX) {
+            let mut vault = vault(seed);
+            let snapshot = format!(r#"{{"revision":0,"records":[{{"test":{record}}}]}}"#);
+            let (bytes, dek) = file(&mut vault, epoch, snapshot.as_bytes());
+            let original = envelope::decode(&bytes).unwrap().envelope;
+            let upgrade = KdfParams { iterations: 4, ..KdfParams::default() };
+            let changed = vault.change_password(&bytes, "old", "new", Some(upgrade), WeakPassword::Allow).unwrap();
+            let change = envelope::decode(&changed).unwrap();
+            let opened = vault.authenticate(&change, "new").unwrap();
+            prop_assert_eq!(&*opened.dek, &*dek);
+            prop_assert_eq!(change.envelope.key_epoch, epoch);
+            prop_assert_eq!(change.envelope.recovery, original.recovery);
+            prop_assert_eq!(KdfParams::from(&change.envelope.password), upgrade);
+            prop_assert_ne!(change.envelope.password.salt, original.password.salt);
+            prop_assert_ne!(change.envelope.password.commitment, original.password.commitment);
+            prop_assert_ne!(change.envelope.password.nonce, original.password.nonce);
+            prop_assert_ne!(change.envelope.payload_nonce, original.payload_nonce);
+            prop_assert_eq!(vault.unlock(&changed, "old").err(), Some(VaultError::UnlockFailure));
+
+            let rekeyed = vault.rekey(&changed, "new", "rekey", None, WeakPassword::Allow).unwrap();
+            let rekey = envelope::decode(&rekeyed).unwrap();
+            let final_open = vault.authenticate(&rekey, "rekey").unwrap();
+            prop_assert_ne!(&*final_open.dek, &*dek);
+            prop_assert_eq!(rekey.envelope.key_epoch, epoch + 1);
+            prop_assert!(rekey.envelope.recovery.is_none());
+            prop_assert_eq!(vault.unlock(&rekeyed, "new").err(), Some(VaultError::UnlockFailure));
+            prop_assert!(crypto::decrypt(&rekey, &dek).is_err());
+
+            let original = Snapshot::read(snapshot.as_bytes()).unwrap();
+            for (revision, clear) in [(1, opened.snapshot), (2, final_open.snapshot)] {
+                let updated = Snapshot::read(&clear).unwrap();
+                prop_assert_eq!(updated.revision, revision);
+                prop_assert_eq!(updated.records.get(), original.records.get());
+            }
+        }
+    }
+
+    #[test]
+    fn counters_and_kdf_downgrades_are_rejected() {
+        let mut vault = vault(1);
+        let (bytes, _) = file(&mut vault, u32::MAX, EMPTY_SNAPSHOT);
+        assert_eq!(
+            vault.rekey(&bytes, "old", "new", None, WeakPassword::Allow),
+            Err(VaultError::EpochExhausted)
+        );
+        let (bytes, _) = file(
+            &mut vault,
+            1,
+            br#"{"revision":18446744073709551615,"records":[]}"#,
+        );
+        assert_eq!(
+            vault.change_password(&bytes, "old", "new", None, WeakPassword::Allow),
+            Err(VaultError::RevisionExhausted)
+        );
+        let (bytes, _) = file(&mut vault, 1, EMPTY_SNAPSHOT);
+        let upgrade = KdfParams {
+            iterations: 4,
+            ..KdfParams::default()
+        };
+        let changed = vault
+            .change_password(&bytes, "old", "new", Some(upgrade), WeakPassword::Allow)
+            .unwrap();
+        assert_eq!(
+            vault.rekey(
+                &changed,
+                "new",
+                "more",
+                Some(KdfParams::default()),
+                WeakPassword::Allow
+            ),
+            Err(VaultError::KdfDowngrade)
+        );
+    }
+
+    #[test]
+    fn malformed_json_is_only_reported_after_authentication() {
+        let mut vault = vault(1);
+        let (bytes, _) = file(&mut vault, 1, b"not valid JSON");
+        assert_eq!(
+            vault.unlock(&bytes, "old").err(),
+            Some(VaultError::InvalidSnapshot)
+        );
+        assert_eq!(
+            vault.unlock(&bytes, "wrong").err(),
+            Some(VaultError::UnlockFailure)
+        );
+    }
+}
