@@ -159,8 +159,6 @@ crates/
     tui/
 ```
 
-The workspace is created in task 2.1. Until then the repository stays a single package, and the module names above apply inside `src/`.
-
 ### Vault_Service
 
 ```rust

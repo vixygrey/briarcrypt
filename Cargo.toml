@@ -1,9 +1,9 @@
-[package]
-name = "ruskey"
+[workspace]
+members = ["crates/ruskey", "crates/ruskey-core"]
+resolver = "3"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Local-first terminal credential manager"
 license = "MIT"
-
-[dependencies]
