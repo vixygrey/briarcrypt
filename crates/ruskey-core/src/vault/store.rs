@@ -248,14 +248,21 @@ impl<F: Filesystem> RecoveryPlan<'_, F> {
             unchanged(self.fs, BACKUP, Some(&self.backup))
         };
         verify()?;
-        let preserved_active = if let Some(active) = &self.active {
+        let preserved_active = if self.active.is_some() {
             let name = random_name("vault.rsk.failed")?;
-            publish(self.fs, &name, active, true, verify)?;
+            self.fs.link_noreplace(ACTIVE, &name)?;
+            self.fs.sync_dir()?;
             Some(name)
         } else {
             None
         };
-        publish(self.fs, ACTIVE, &self.backup, self.active.is_none(), verify)?;
+        publish(self.fs, ACTIVE, &self.backup, self.active.is_none(), || {
+            verify()?;
+            if let Some(name) = &preserved_active {
+                unchanged(self.fs, name, self.active.as_deref())?;
+            }
+            Ok(())
+        })?;
         Ok(RecoveryReport { preserved_active })
     }
 }

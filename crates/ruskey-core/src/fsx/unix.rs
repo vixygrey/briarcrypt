@@ -210,6 +210,33 @@ impl Filesystem for OsFilesystem {
         )?)
     }
 
+    fn link_noreplace(&self, source: &str, destination: &str) -> io::Result<()> {
+        let file = self.open_file(source, OFlags::RDWR)?;
+        let original = fs::fstat(&file)?;
+        fs::fsync(&file)?;
+        let destination = component(destination)?;
+        fs::linkat(
+            &self.0,
+            component(source)?,
+            &self.0,
+            destination,
+            AtFlags::empty(),
+        )?;
+        // The source name could have changed since the no-follow open.
+        let verified = (|| {
+            let linked = fs::statat(&self.0, destination, AtFlags::SYMLINK_NOFOLLOW)?;
+            check(&linked, FileType::RegularFile, FILE_MODE)?;
+            if (linked.st_dev, linked.st_ino) != (original.st_dev, original.st_ino) {
+                return Err(io::Error::other("vault file changed during preservation"));
+            }
+            Ok(())
+        })();
+        if verified.is_err() {
+            let _ = self.remove(destination);
+        }
+        verified
+    }
+
     fn remove(&self, name: &str) -> io::Result<()> {
         Ok(fs::unlinkat(&self.0, component(name)?, AtFlags::empty())?)
     }
