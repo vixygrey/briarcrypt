@@ -1,12 +1,14 @@
 use std::{error::Error, fmt, io, mem};
 
+use serde::Deserialize;
+use serde_json::value::RawValue;
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
 
 use crate::vault::crypto::CryptoRng;
 
 use super::{
-    data::{HISTORY_LIMIT, PasswordHistoryEntry, RecordData},
+    data::{HISTORY_LIMIT, Object, PasswordHistoryEntry, RecordData, RecordKind},
     record::{CustomField, Record, RecordError, RecordFields, RecordId, RecordTimestamp},
     secret::SecretText,
     snapshot::{MAX_RECORDS, Snapshot},
@@ -24,6 +26,40 @@ pub struct RecordDraft {
 }
 
 impl RecordDraft {
+    /// Decodes caller-supplied JSON without accepting an ID or modification timestamps.
+    pub fn from_json(kind: RecordKind, bytes: &[u8]) -> Result<Self, RecordError> {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Draft<'a> {
+            name: SecretText,
+            tags: Option<Vec<SecretText>>,
+            description: Option<SecretText>,
+            notes: Option<SecretText>,
+            custom_fields: Option<Vec<CustomField>>,
+            expires_at: Option<RecordTimestamp>,
+            #[serde(borrow)]
+            data: &'a RawValue,
+        }
+
+        let Object(draft) = serde_json::from_slice::<Object<Draft<'_>>>(bytes)
+            .map_err(|_| RecordError::invalid_draft())?;
+        let data =
+            RecordData::decode(kind, draft.data).map_err(|_| RecordError::invalid_draft())?;
+        Ok(Self {
+            name: draft.name,
+            tags: draft.tags.unwrap_or_default(),
+            description: draft
+                .description
+                .unwrap_or_else(|| SecretText::new(String::new())),
+            notes: draft
+                .notes
+                .unwrap_or_else(|| SecretText::new(String::new())),
+            custom_fields: draft.custom_fields.unwrap_or_default(),
+            expires_at: draft.expires_at,
+            data,
+        })
+    }
+
     fn into_record(
         self,
         id: RecordId,
