@@ -2,7 +2,13 @@
 
 use std::{fmt, io};
 
-use crate::fsx::Filesystem;
+use crate::{
+    fsx::Filesystem,
+    model::{
+        change::{Change, ChangeResult},
+        record::RecordTimestamp,
+    },
+};
 
 use super::{
     crypto::{CryptoRng, KdfParams},
@@ -136,6 +142,20 @@ impl<F: Filesystem, R: CryptoRng> VaultStore<F, R> {
         self.crypto
             .unlock(&bytes, password)
             .map_err(|error| StoreError::Open(GenerationError::Vault(error)))
+    }
+
+    /// Applies a change to the latest authenticated snapshot and returns only after publication.
+    pub fn apply(
+        &mut self,
+        password: &str,
+        change: Change,
+        now: RecordTimestamp,
+    ) -> Result<ChangeResult, StoreError> {
+        let _lock = lock(&self.fs)?;
+        let active = read(&self.fs, ACTIVE).map_err(StoreError::Open)?;
+        let (replacement, result) = self.crypto.apply(&active, password, change, now)?;
+        self.replace(&active, &replacement)?;
+        Ok(result)
     }
 
     pub fn change_password(

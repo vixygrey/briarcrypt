@@ -11,7 +11,7 @@ use super::{
 const KIB: usize = 1024;
 const FIELD_LIMIT: usize = 64 * KIB;
 const NOTE_LIMIT: usize = 10 * KIB * KIB;
-const HISTORY_LIMIT: usize = 20;
+pub(super) const HISTORY_LIMIT: usize = 20;
 
 /// The kind discriminator of a record in the snapshot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

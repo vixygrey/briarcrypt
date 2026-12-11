@@ -12,6 +12,8 @@ use crate::{
     vault::store::{StoreError, VaultStore},
 };
 
+mod records;
+
 type Files = BTreeMap<String, Vec<u8>>;
 
 #[derive(Clone, Copy)]

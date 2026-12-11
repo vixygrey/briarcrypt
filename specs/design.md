@@ -167,13 +167,13 @@ pub struct VaultService<F: Filesystem, R: CryptoRng> { /* dir, fs, rng, KdfPolic
 impl VaultService {
     pub fn create(&self, dir: &Path, password: &Secret<String>) -> Result<(), VaultError>;
     pub fn unlock(&self, dir: &Path, password: &Secret<String>) -> Result<UnlockedVault, VaultError>;
+    pub fn apply(&mut self, dir: &Path, password: &Secret<String>, change: Change, now: RecordTimestamp) -> Result<ChangeResult, VaultError>;
     pub fn recover_from_backup(&self, dir: &Path, password: &Secret<String>) -> Result<RecoveryReport, VaultError>;
 }
 
 impl UnlockedVault {
     pub fn records(&self) -> &[SecretRecord];
     pub fn resolve(&self, selector: &str) -> Result<&SecretRecord, VaultError>;   // exact ID, >=4-char hex prefix, or case-insensitive name
-    pub fn apply(&mut self, change: Change) -> Result<(), VaultError>;   // locks, re-reads, checks edit base version, publishes
     pub fn change_password(&mut self, new: &Secret<String>, kdf: Option<KdfParams>) -> Result<(), VaultError>;   // rewraps the password slot only
     pub fn rekey(&mut self, current: &Secret<String>, new: &Secret<String>, kdf: Option<KdfParams>) -> Result<(), VaultError>;   // new DEK, key_epoch + 1, drops hardware slots
     pub fn enroll_hardware(&mut self, device: &dyn HardwareToken) -> Result<SlotId, VaultError>;
@@ -182,7 +182,7 @@ impl UnlockedVault {
 }
 ```
 
-`apply` takes a `Change` (add, edit with expected prior record digest, delete, import batch, OTP counter update) so that one code path handles locking, re-reading the current Snapshot, optimistic concurrency verification, validation, and publication. `UnlockedVault` holds the DEK in a zeroizing container and drops it on `lock()` or drop.
+`apply` accepts add, edit, or delete. The store acquires the lock, authenticates the latest Snapshot, and checks the caller's record version before replacing or deleting a record. The version covers its modification time and serialized contents, so edits in the same second still conflict if the record changed. Password and token history keeps the most recent 20 values. If the local clock moves backward, a new history entry uses at least the newest existing history timestamp to preserve list ordering. The read-only `UnlockedVault` holds the authenticated Snapshot, not the DEK. Import batches and HOTP counter updates use the same publication path when added.
 
 ### Filesystem trait
 

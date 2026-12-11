@@ -290,11 +290,8 @@ mod fast {
         );
     }
 
-    #[test]
-    fn encrypted_rotation_preserves_all_golden_record_kinds() {
-        use serde_json::{Value, from_slice, from_str, json, to_vec};
-
-        let records: Vec<_> = [
+    fn golden_records() -> Vec<serde_json::Value> {
+        [
             include_str!("../../../tests/fixtures/records/login.json"),
             include_str!("../../../tests/fixtures/records/api_key.json"),
             include_str!("../../../tests/fixtures/records/note.json"),
@@ -303,8 +300,74 @@ mod fast {
             include_str!("../../../tests/fixtures/records/ssh_key.json"),
         ]
         .into_iter()
-        .map(|golden| from_str::<Value>(golden).unwrap()["records"][0].take())
-        .collect();
+        .map(|golden| {
+            serde_json::from_str::<serde_json::Value>(golden).unwrap()["records"][0].take()
+        })
+        .collect()
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(128))]
+
+        // Feature: ruskey, Property 1: Vault round trip
+        #[test]
+        fn added_records_round_trip_with_canonically_equivalent_passwords(
+            seed in 1..=u64::MAX,
+            base in "[a-z0-9]{1,16}",
+            secret in proptest::collection::vec(any::<char>(), 0..24).prop_map(String::from_iter),
+            binary in any::<[u8; 16]>(),
+            offset in 0..6usize,
+        ) {
+            use crate::model::{change::RecordDraft, record::CustomField};
+            use base64::{Engine, engine::general_purpose::STANDARD};
+            use serde_json::{Value, from_slice, from_str, json, to_string};
+
+            let mut records = golden_records();
+            records[0]["data"]["password"] = json!(secret);
+            records[1]["data"]["token"] = json!(secret);
+            records[2]["data"]["body"] = json!(secret);
+            records[3]["data"]["seed"] = json!(STANDARD.encode(binary));
+            records[4]["data"]["private_key"] = json!(STANDARD.encode(binary));
+            records[5]["data"]["private_key"] = json!(secret);
+            records.rotate_left(offset);
+            let decomposed = format!("{base}e\u{301}\u{0344}");
+            let composed = format!("{base}\u{e9}\u{0308}\u{0301}");
+            let mut vault = vault(seed);
+            let mut bytes = vault.create(&decomposed, WeakPassword::Allow).unwrap().bytes;
+            let now = RecordTimestamp::from_unix_seconds(1_800_000_000).unwrap();
+
+            for wire in &mut records {
+                let record: Record = from_str(&to_string(wire).unwrap()).unwrap();
+                let fields = record.fields();
+                let draft = RecordDraft {
+                    name: fields.name.clone(),
+                    tags: fields.tags.clone(),
+                    description: fields.description.clone(),
+                    notes: fields.notes.clone(),
+                    custom_fields: fields.custom_fields.iter().map(|field| CustomField {
+                        name: field.name.clone(), value: field.value.clone(), secret: field.secret,
+                    }).collect(),
+                    expires_at: fields.expires_at,
+                    data: record.data().clone(),
+                };
+                let (replacement, result) = vault.apply(&bytes, &composed, Change::Add(draft), now).unwrap();
+                let ChangeResult::Added(id) = result else { unreachable!("add result") };
+                wire["id"] = json!(id);
+                wire["created_at"] = json!(now);
+                wire["updated_at"] = json!(now);
+                bytes = replacement;
+            }
+            let unlocked = vault.unlock(&bytes, &decomposed).unwrap();
+            let actual: Value = from_slice(&unlocked.snapshot().encode().unwrap()).unwrap();
+            prop_assert_eq!(actual, json!({"revision": 6, "records": records}));
+        }
+    }
+
+    #[test]
+    fn encrypted_rotation_preserves_all_golden_record_kinds() {
+        use serde_json::{Value, from_slice, json, to_vec};
+
+        let records = golden_records();
         let mut expected = json!({"revision": 7, "records": records});
         let mut vault = vault(42);
         let (before, _) = file(&mut vault, 1, &to_vec(&expected).unwrap());
