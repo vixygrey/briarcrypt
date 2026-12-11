@@ -107,7 +107,7 @@ pub struct VaultStore<F, R = super::crypto::OsRng> {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 impl VaultStore<crate::fsx::OsFilesystem> {
-    /// Opens a vault directory, optionally creating its final component for initialization.
+    /// Opens a vault directory, creating missing directory components for initialization if requested.
     pub fn open(path: &std::path::Path, create: bool) -> Result<Self, StoreError> {
         Ok(Self::new(
             crate::fsx::OsFilesystem::open(path, create)?,

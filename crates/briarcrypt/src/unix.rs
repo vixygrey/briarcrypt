@@ -1,0 +1,115 @@
+mod input;
+
+use std::{io, path::PathBuf, process::ExitCode};
+
+use briarcrypt_core::{
+    config::{Config, Options},
+    vault::{
+        service::{VaultError, WeakPassword},
+        store::{StoreError, VaultStore},
+    },
+};
+use clap::{Parser, Subcommand, error::ErrorKind};
+
+#[derive(Parser)]
+#[command(version, about)]
+struct Cli {
+    #[arg(long, global = true, value_name = "DIRECTORY")]
+    vault: Option<PathBuf>,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Create an encrypted vault.
+    Init {
+        #[command(flatten)]
+        password: input::PasswordArgs,
+        /// Permit a weak master password when running non-interactively.
+        #[arg(long)]
+        allow_weak_password: bool,
+    },
+}
+
+type Failure = (u8, String);
+
+pub fn run() -> ExitCode {
+    match Cli::try_parse() {
+        Ok(cli) => match execute(cli) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err((code, message)) => {
+                eprintln!("error: {message}");
+                ExitCode::from(code)
+            }
+        },
+        Err(error)
+            if matches!(
+                error.kind(),
+                ErrorKind::DisplayHelp | ErrorKind::DisplayVersion
+            ) =>
+        {
+            match error.print() {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(_) => ExitCode::from(14),
+            }
+        }
+        Err(_) => {
+            // Parser diagnostics can repeat unrecognized arguments verbatim.
+            eprintln!("error: invalid arguments; see briarcrypt --help");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn execute(cli: Cli) -> Result<(), Failure> {
+    let Command::Init {
+        password,
+        allow_weak_password,
+    } = cli.command;
+    let config = Config::load(Options {
+        vault: cli.vault,
+        ..Options::default()
+    })
+    .map_err(|error| (2, error.to_string()))?;
+    let source = password.source()?;
+    let password = source.read_new()?;
+    let mut store = VaultStore::open(&config.vault.value, true).map_err(store_failure)?;
+    let result = store.create(&password, WeakPassword::Reject);
+    let warning = match result {
+        Err(StoreError::Vault(VaultError::WeakPassword)) => {
+            eprintln!("warning: the master password is weak");
+            let confirmed = if source.is_prompt() {
+                input::confirm_weak()?
+            } else {
+                allow_weak_password
+            };
+            if !confirmed {
+                return Err((
+                    2,
+                    if source.is_prompt() {
+                        "vault creation cancelled"
+                    } else {
+                        "choose a stronger password or pass --allow-weak-password"
+                    }
+                    .into(),
+                ));
+            }
+            store.create(&password, WeakPassword::Allow)
+        }
+        result => result,
+    }
+    .map_err(store_failure)?;
+    eprintln!("warning: {warning}");
+    Ok(())
+}
+
+fn store_failure(error: StoreError) -> Failure {
+    let code = match &error {
+        StoreError::Lock(error) if error.kind() == io::ErrorKind::WouldBlock => 12,
+        StoreError::AlreadyExists | StoreError::Changed => 13,
+        StoreError::Vault(VaultError::InvalidPassword) => 2,
+        _ => 14,
+    };
+    (code, error.to_string())
+}

@@ -4,7 +4,9 @@
 
 Briarcrypt is a local-first password and secret manager written in Rust. The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own. Work from scripts or a keyboard-driven TUI. If you opt into Git sync, only the encrypted file leaves your machine.
 
-> **Status: foundation stage.** The executable prints its version and nothing else. The features below describe the planned design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
+> **Status: early development.** `briarcrypt init` can create an encrypted development vault. The features below describe the planned design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
+
+Run `briarcrypt init` from a terminal to enter and confirm a master password without echo. For scripts, pass a UTF-8 password line via `briarcrypt init --password-stdin` or an inherited descriptor via `briarcrypt init --password-fd 3`. Do not put the password in command-line arguments.
 
 ## Inside the vault
 

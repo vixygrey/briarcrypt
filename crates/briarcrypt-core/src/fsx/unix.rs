@@ -27,7 +27,7 @@ const FILE_FLAGS: OFlags = OFlags::NOFOLLOW
 pub struct OsFilesystem(OwnedFd);
 
 impl OsFilesystem {
-    /// Opens an existing vault directory or creates its final component when requested.
+    /// Opens a vault directory, creating missing directory components when requested.
     pub fn open(path: &Path, create: bool) -> io::Result<Self> {
         if path.as_os_str().is_empty() {
             return Err(io::Error::new(
@@ -41,26 +41,25 @@ impl OsFilesystem {
             DIR_FLAGS,
             Mode::empty(),
         )?;
-        let mut components = path.components().peekable();
-        while let Some(component) = components.next() {
+        for component in path.components() {
             let name = match component {
                 Component::RootDir | Component::CurDir => continue,
                 Component::ParentDir => "..".as_ref(),
                 Component::Normal(name) => name,
                 Component::Prefix(_) => unreachable!("Unix paths have no prefix"),
             };
-            let create_here =
-                create && components.peek().is_none() && matches!(component, Component::Normal(_));
-            if create_here {
-                match fs::mkdirat(&dir, name, DIR_MODE) {
-                    Ok(()) | Err(Errno::EXIST) => {}
-                    Err(error) => return Err(error.into()),
+            let child = match fs::openat(&dir, name, DIR_FLAGS, Mode::empty()) {
+                Err(Errno::NOENT) if create && matches!(component, Component::Normal(_)) => {
+                    match fs::mkdirat(&dir, name, DIR_MODE) {
+                        Ok(()) | Err(Errno::EXIST) => {}
+                        Err(error) => return Err(error.into()),
+                    }
+                    let child = fs::openat(&dir, name, DIR_FLAGS, Mode::empty())?;
+                    fs::fsync(&dir)?;
+                    child
                 }
-            }
-            let child = fs::openat(&dir, name, DIR_FLAGS, Mode::empty())?;
-            if create_here {
-                fs::fsync(&dir)?;
-            }
+                result => result?,
+            };
             dir = child;
         }
         check(&fs::fstat(&dir)?, FileType::Directory, DIR_MODE)?;
