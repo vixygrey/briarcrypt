@@ -3,7 +3,7 @@ use chacha20poly1305::{KeyInit, XChaCha20Poly1305, aead::AeadInPlace};
 use hkdf::Hkdf;
 use sha2::Sha256;
 use subtle::ConstantTimeEq;
-use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::{IsNormalized, UnicodeNormalization, is_nfc_quick};
 use zeroize::Zeroizing;
 
 use super::envelope::{Decoded, PASSWORD, PasswordSlot, TAG_LEN, VERSION};
@@ -81,8 +81,16 @@ pub(super) fn normalize(password: &str) -> Option<Zeroizing<String>> {
     if password.as_bytes().contains(&0) {
         return None;
     }
-    let mut normalized = Zeroizing::new(String::with_capacity(password.len()));
-    normalized.extend(password.nfc());
+    if is_nfc_quick(password.chars()) == IsNormalized::Yes {
+        return Some(Zeroizing::new(password.to_owned()));
+    }
+
+    // NFC can expand the input. Size the output before writing any password bytes.
+    let bytes = password.nfc().map(char::len_utf8).sum();
+    let mut normalized = Zeroizing::new(String::with_capacity(bytes));
+    for character in password.nfc() {
+        normalized.push(character);
+    }
     Some(normalized)
 }
 

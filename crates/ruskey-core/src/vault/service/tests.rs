@@ -6,7 +6,9 @@ mod storage;
 #[test]
 fn production_unlock_normalizes_and_supports_rotation() {
     let mut vault = VaultCrypto::default();
-    let initial = vault.create("cafe\u{301}", WeakPassword::Allow).unwrap();
+    let expanding = "\u{0344}x-cafe\u{0301}-".repeat(1024);
+    let canonical = "\u{0308}\u{0301}x-caf\u{00e9}-".repeat(1024);
+    let initial = vault.create(&expanding, WeakPassword::Allow).unwrap();
     assert_eq!(initial.warning, PASSWORD_LOSS_WARNING);
     let decoded = envelope::decode(&initial.bytes).unwrap();
     assert_eq!(
@@ -14,10 +16,7 @@ fn production_unlock_normalizes_and_supports_rotation() {
         KdfParams::default()
     );
     assert_eq!(
-        vault
-            .unlock(&initial.bytes, "caf\u{e9}")
-            .unwrap()
-            .snapshot(),
+        vault.unlock(&initial.bytes, &canonical).unwrap().snapshot(),
         EMPTY_SNAPSHOT
     );
     assert_eq!(
@@ -27,7 +26,7 @@ fn production_unlock_normalizes_and_supports_rotation() {
     let changed = vault
         .change_password(
             &initial.bytes,
-            "caf\u{e9}",
+            &canonical,
             "second",
             None,
             WeakPassword::Allow,
