@@ -1,18 +1,9 @@
 # Conventions
 
-Methodology profile: `issue-per-task`.
-
-This project uses TrueNorth-MCP's Senior Developer skill by default and has
-not opted out of it.
-
 GitHub Issues own task descriptions and acceptance criteria. Link each implementation
 task and pull request to its issue. Keep commits atomic: each commit represents one
 coherent change that can be verified independently, follows Conventional Commits,
-and includes an issue ID. The optional grouping key is a ticket.
-
-Backlog ownership is independent of methodology. `.agent/tasks/backlog.yml`
-must point to the GitHub Issues URL once the repository remote is configured.
-The runtime does not contact GitHub automatically.
+and includes an issue ID.
 
 ## GitHub integration
 

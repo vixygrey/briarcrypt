@@ -1,7 +1,0 @@
-version: 2
-# Runtime configuration.
-# Token estimates use ceil(characters / 4). Oversized tool responses fail without truncation.
-runtime:
-  token_caps:
-    skill_lean_tokens: 1500
-    tool_payload_tokens: 4000

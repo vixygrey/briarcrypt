@@ -15,7 +15,6 @@ This page states how AI tools are used in Ruskey and what is expected of contrib
 | --- | --- |
 | An AI coding assistant in the Kiro IDE | Drafting and revising the documents in `specs/`, and exploring the repository |
 | OMP (Oh My Pi) coding agent | Planning, drafting, and reviewing documents, tests, and code. It runs with local models served through llama.cpp, and with hosted GPT and Anthropic models |
-| [TrueNorth-MCP](https://github.com/vixygrey/truenorth-mcp) and the skills in `skills/` | Development workflow tooling that shapes how agents plan, test, and record work. It is a development dependency and is not part of Ruskey at runtime |
 
 This list changes as tools change. The git history and pull requests are the record of what was done.
 

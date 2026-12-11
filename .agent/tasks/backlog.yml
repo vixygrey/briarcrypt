@@ -1,5 +1,0 @@
-version: '1'
-ownership:
-  mode: external
-  provider: github
-  url: https://github.com/vixygrey/ruskey/issues
