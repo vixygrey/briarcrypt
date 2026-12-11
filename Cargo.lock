@@ -149,6 +149,8 @@ dependencies = [
  "clap",
  "libc",
  "rpassword",
+ "serde",
+ "serde_json",
  "tempfile",
  "zeroize",
 ]

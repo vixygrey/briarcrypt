@@ -255,6 +255,10 @@ The file lives at `$XDG_CONFIG_HOME/briarcrypt/config.toml` (fallback `~/.config
 
 A matching full 32-character hex ID takes precedence. Otherwise the CLI considers ID-prefix and case-insensitive name matches together. One record matching both rules counts once; different matching records produce conflict exit code 13. Use a full ID to disambiguate.
 
+`get --json [--reveal] SELECTOR...` writes `{"schema_version":1,"records":[...]}`. Records appear in selector order, including repeated selectors. The command resolves the entire batch before writing anything; a missing or ambiguous selector fails the batch. Records include IDs, kinds, names, tags, timestamps, custom field labels and nonsecret values, and kind-specific metadata. Descriptions, notes, secret custom field values, and secret payload values (including password history) appear only with `--reveal`. Passkey private keys and OTP seeds are never emitted by `get`.
+
+Raw `get` writes one field followed by a newline, unless `--no-newline` is set. Text fields are unquoted; structured fields such as tags, URLs, and password history use compact JSON. Use `--field custom:NAME` to select a custom field whose name overlaps a built-in field.
+
 Command surface (ADR 0006 settles input, output, defaults, and exit codes):
 
 | Command                                       | Purpose                                              | Requirements |
