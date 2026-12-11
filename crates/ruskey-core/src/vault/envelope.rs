@@ -13,6 +13,7 @@ const MAX_SLOTS: u8 = 8;
 const MAX_HEADER: usize = 16 * 1024;
 pub(super) const TAG_LEN: usize = 16;
 const MAX_PAYLOAD: usize = 64 * 1024 * 1024 + TAG_LEN;
+pub(super) const MAX_FILE_LEN: usize = MAX_HEADER + MAX_PAYLOAD;
 const FIXED_HEADER_LEN: usize = MAGIC.len() + 2 + 16 + 4 + 1 + 24 + 8;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -141,7 +142,7 @@ pub(super) fn validate_kdf(
 }
 
 pub fn decode(bytes: &[u8]) -> Result<Decoded<'_>, FormatError> {
-    if bytes.len() > MAX_HEADER + MAX_PAYLOAD {
+    if bytes.len() > MAX_FILE_LEN {
         return Err(FormatError::InvalidPayloadLength);
     }
     let mut input = bytes;

@@ -1,0 +1,321 @@
+use std::{cell::RefCell, collections::BTreeMap, io};
+
+use proptest::prelude::*;
+
+use super::{
+    WeakPassword,
+    fast::{file, vault},
+};
+use crate::{
+    fsx::Filesystem,
+    vault::store::{StoreError, VaultStore},
+};
+
+type Files = BTreeMap<String, Vec<u8>>;
+
+#[derive(Clone, Copy)]
+enum Fault {
+    Before,
+    After,
+    Crash,
+}
+
+#[derive(Default)]
+struct State {
+    live: Files,
+    durable: Files,
+    synced: Files,
+    trace: Vec<&'static str>,
+    writes: Vec<Vec<u8>>,
+    fault: Option<(usize, Fault)>,
+    crashed: bool,
+    locked: bool,
+    replaced: bool,
+    external: Option<Vec<u8>>,
+}
+
+struct FakeFs(RefCell<State>);
+
+impl FakeFs {
+    fn new(active: &[u8], fault: Option<(usize, Fault)>) -> Self {
+        let live = Files::from([("vault.rsk".into(), active.to_vec())]);
+        Self(RefCell::new(State {
+            durable: live.clone(),
+            synced: live.clone(),
+            live,
+            fault,
+            ..State::default()
+        }))
+    }
+
+    fn step<T>(
+        &self,
+        op: &'static str,
+        action: impl FnOnce(&mut State) -> io::Result<T>,
+    ) -> io::Result<T> {
+        let mut state = self.0.borrow_mut();
+        if state.crashed {
+            return Err(io::Error::other("process crashed"));
+        }
+        let index = state.trace.len();
+        state.trace.push(op);
+        let fault = state
+            .fault
+            .filter(|(point, _)| *point == index)
+            .map(|(_, fault)| fault);
+        if matches!(fault, Some(Fault::Before)) {
+            return Err(io::Error::other("operation failed"));
+        }
+        let result = action(&mut state)?;
+        match fault {
+            Some(Fault::Crash) => {
+                state.live = state.durable.clone();
+                state.crashed = true;
+                Err(io::Error::other("crash after syscall"))
+            }
+            Some(Fault::After) => Err(io::Error::other("uncertain syscall result")),
+            _ => Ok(result),
+        }
+    }
+
+    fn rename(&self, src: &str, dst: &str, no_replace: bool) -> io::Result<()> {
+        self.step(
+            if dst == "vault.rsk" {
+                "replace active"
+            } else {
+                "rename"
+            },
+            |state| {
+                assert!(state.locked);
+                if no_replace && state.live.contains_key(dst) {
+                    return Err(io::ErrorKind::AlreadyExists.into());
+                }
+                let bytes = state.live.remove(src).ok_or(io::ErrorKind::NotFound)?;
+                assert_eq!(state.synced.get(src), Some(&bytes));
+                let synced = state.synced.remove(src).unwrap();
+                state.synced.insert(dst.into(), synced);
+                state.live.insert(dst.into(), bytes);
+                state.replaced |= dst == "vault.rsk";
+                Ok(())
+            },
+        )
+    }
+}
+
+struct Guard<'a>(&'a FakeFs);
+
+impl Drop for Guard<'_> {
+    fn drop(&mut self) {
+        self.0.0.borrow_mut().locked = false;
+    }
+}
+
+impl<'a> Filesystem for &'a FakeFs {
+    type File = String;
+    type LockGuard = Guard<'a>;
+
+    fn exists(&self, name: &str) -> io::Result<bool> {
+        self.step("exists", |state| Ok(state.live.contains_key(name)))
+    }
+
+    fn read(&self, name: &str, limit: usize) -> io::Result<Vec<u8>> {
+        self.step("read", |state| {
+            assert!(state.locked);
+            let value = state.live.get(name).ok_or(io::ErrorKind::NotFound)?;
+            assert!(value.len() <= limit);
+            Ok(value.clone())
+        })
+    }
+
+    fn matches(&self, name: &str, expected: Option<&[u8]>) -> io::Result<bool> {
+        self.step("compare source", |state| {
+            if name == "vault.rsk"
+                && let Some(bytes) = state.external.take()
+            {
+                state.live.insert(name.into(), bytes);
+            }
+            Ok(state.live.get(name).map(Vec::as_slice) == expected)
+        })
+    }
+
+    fn open_exclusive(&self, name: &str) -> io::Result<String> {
+        self.step("exclusive open", |state| {
+            assert!(state.locked);
+            if state.live.contains_key(name) {
+                return Err(io::ErrorKind::AlreadyExists.into());
+            }
+            state.live.insert(name.into(), Vec::new());
+            Ok(name.into())
+        })
+    }
+
+    fn write(&self, file: &mut String, bytes: &[u8]) -> io::Result<()> {
+        self.step("write", |state| {
+            assert!(state.locked);
+            state.writes.push(bytes.to_vec());
+            state.live.get_mut(file).unwrap().extend_from_slice(bytes);
+            Ok(())
+        })
+    }
+
+    fn sync_file(&self, file: &String) -> io::Result<()> {
+        self.step("sync file", |state| {
+            state.synced.insert(file.clone(), state.live[file].clone());
+            Ok(())
+        })
+    }
+
+    fn close(&self, _: String) -> io::Result<()> {
+        self.step("close", |_| Ok(()))
+    }
+
+    fn rename(&self, source: &str, destination: &str) -> io::Result<()> {
+        FakeFs::rename(self, source, destination, false)
+    }
+
+    fn rename_noreplace(&self, source: &str, destination: &str) -> io::Result<()> {
+        FakeFs::rename(self, source, destination, true)
+    }
+
+    fn remove(&self, name: &str) -> io::Result<()> {
+        self.step("remove", |state| {
+            state.live.remove(name);
+            state.synced.remove(name);
+            Ok(())
+        })
+    }
+
+    fn sync_dir(&self) -> io::Result<()> {
+        self.step("sync directory", |state| {
+            state.durable = state.synced.clone();
+            Ok(())
+        })
+    }
+
+    fn lock(&self, _: &str) -> io::Result<Guard<'a>> {
+        self.step("lock", |state| {
+            if state.locked {
+                Err(io::ErrorKind::WouldBlock.into())
+            } else {
+                Ok(())
+            }
+        })?;
+        self.0.borrow_mut().locked = true;
+        Ok(Guard(self))
+    }
+}
+
+fn update(fs: &FakeFs, seed: u64, password: &str, rekey: bool) -> Result<(), StoreError> {
+    let mut store = VaultStore::new(fs, vault(seed));
+    if rekey {
+        store
+            .rekey("old", password, None, WeakPassword::Allow)
+            .map(|_| ())
+    } else {
+        store.change_password("old", password, None, WeakPassword::Allow)
+    }
+}
+
+fn assert_generation(fs: &FakeFs, previous: &[u8], before: &str, after: &str, new_password: &str) {
+    let state = fs.0.borrow();
+    if !state.replaced {
+        assert_eq!(state.live["vault.rsk"], previous);
+    }
+    let verifier = vault(1);
+    for bytes in state
+        .live
+        .iter()
+        .filter(|(name, _)| name.as_str() == "vault.rsk" || name.as_str() == "vault.rsk.bak")
+        .map(|(_, bytes)| bytes)
+    {
+        if bytes == previous {
+            assert_eq!(
+                verifier.unlock(bytes, "old").unwrap().snapshot(),
+                before.as_bytes()
+            );
+        } else {
+            assert_eq!(
+                verifier.unlock(bytes, new_password).unwrap().snapshot(),
+                after.as_bytes()
+            );
+        }
+    }
+    assert!(state.live.contains_key("vault.rsk") || state.live.contains_key("vault.rsk.bak"));
+}
+
+#[test]
+fn every_publication_step_handles_errors_and_crashes() {
+    let before = r#"{"revision":0,"records":[{"test":"some confidential bytes"}]}"#;
+    let after = before.replacen("0", "1", 1);
+    let (previous, _) = file(&mut vault(9), 1, before.as_bytes());
+    let password = "next password";
+    for rekey in [false, true] {
+        let complete = FakeFs::new(&previous, None);
+        update(&complete, 10, password, rekey).unwrap();
+        let state = complete.0.into_inner();
+        let backup = &state.live["vault.rsk.bak"];
+        assert_eq!(
+            backup,
+            if rekey {
+                &state.live["vault.rsk"]
+            } else {
+                &previous
+            }
+        );
+        for (index, op) in state.trace.into_iter().enumerate() {
+            for fault in [Fault::Before, Fault::After, Fault::Crash] {
+                let fs = FakeFs::new(&previous, Some((index, fault)));
+                assert!(
+                    update(&fs, 10, password, rekey).is_err(),
+                    "reported success at {op}"
+                );
+                assert_generation(&fs, &previous, before, &after, password);
+            }
+        }
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(128))]
+
+    // Feature: ruskey, Property 6: Plaintext does not appear in the file
+    // Feature: ruskey, Property 8: Crash safety of publication
+    // Feature: ruskey, Property 9: Failures are never reported as success
+    #[test]
+    fn encrypted_generations_survive_injected_failures(
+        seed in 1..=u64::MAX,
+        secret in "[a-z0-9]{16,32}",
+        next in "[a-z0-9]{16,32}",
+        point in 0..16usize,
+        crash in any::<bool>(),
+    ) {
+        let before = format!(r#"{{"revision":0,"records":[{{"test":"{secret}"}}]}}"#);
+        let after = format!(r#"{{"revision":1,"records":[{{"test":"{secret}"}}]}}"#);
+        let (previous, _) = file(&mut vault(seed), 1, before.as_bytes());
+        let fs = FakeFs::new(&previous, Some((point, if crash { Fault::Crash } else { Fault::Before })));
+        prop_assert!(update(&fs, seed.wrapping_add(1).max(1), &next, false).is_err());
+        assert_generation(&fs, &previous, &before, &after, &next);
+        let state = fs.0.borrow();
+        for bytes in state.writes.iter().chain(state.live.values()) {
+            for value in [secret.as_bytes(), next.as_bytes()] {
+                prop_assert!(!bytes.windows(value.len()).any(|window| window == value));
+            }
+        }
+    }
+}
+
+#[test]
+fn refuses_to_back_up_or_overwrite_an_externally_changed_generation() {
+    let (previous, _) = file(&mut vault(9), 1, super::super::EMPTY_SNAPSHOT);
+    let (external, _) = file(&mut vault(10), 1, super::super::EMPTY_SNAPSHOT);
+    let fs = FakeFs::new(&previous, None);
+    fs.0.borrow_mut().external = Some(external.clone());
+    assert!(matches!(
+        update(&fs, 11, "new", false),
+        Err(StoreError::Changed)
+    ));
+    let state = fs.0.borrow();
+    assert_eq!(state.live["vault.rsk"], external);
+    assert!(!state.live.contains_key("vault.rsk.bak"));
+    assert!(state.writes.is_empty());
+}

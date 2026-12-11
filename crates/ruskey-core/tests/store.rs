@@ -1,0 +1,172 @@
+#![cfg(any(target_os = "linux", target_os = "macos"))]
+
+use std::{
+    fs, io,
+    os::unix::fs::{PermissionsExt, symlink},
+    path::{Path, PathBuf},
+};
+
+use ruskey_core::{
+    fsx::{Filesystem, OsFilesystem},
+    vault::{
+        service::{PASSWORD_LOSS_WARNING, WeakPassword},
+        store::{GenerationError, StoreError, VaultStore},
+    },
+};
+
+fn directory() -> (tempfile::TempDir, PathBuf) {
+    let parent = tempfile::tempdir().unwrap();
+    let path = fs::canonicalize(parent.path()).unwrap().join("vault");
+    (parent, path)
+}
+
+fn mode(path: &Path) -> u32 {
+    fs::symlink_metadata(path).unwrap().permissions().mode() & 0o7777
+}
+
+#[test]
+fn first_creation_is_private_and_cannot_replace_a_generation() {
+    let (_parent, path) = directory();
+    let mut store = VaultStore::open(&path, true).unwrap();
+    assert_eq!(
+        store.create("first", WeakPassword::Allow).unwrap(),
+        PASSWORD_LOSS_WARNING
+    );
+    let primary = path.join("vault.rsk");
+    let initial = fs::read(&primary).unwrap();
+    assert_eq!(mode(&path), 0o700);
+    assert_eq!(mode(&primary), 0o600);
+    assert_eq!(mode(&path.join("vault.lock")), 0o600);
+    assert!(!path.join("vault.rsk.bak").exists());
+    assert!(matches!(
+        store.create("second", WeakPassword::Allow),
+        Err(StoreError::AlreadyExists)
+    ));
+
+    let fs = OsFilesystem::open(&path, false).unwrap();
+    let mut staged = fs.open_exclusive("staged").unwrap();
+    assert_eq!(mode(&path.join("staged")), 0o600);
+    fs.write(&mut staged, b"competing creation").unwrap();
+    fs.sync_file(&staged).unwrap();
+    fs.close(staged).unwrap();
+    assert_eq!(
+        fs.rename_noreplace("staged", "vault.rsk")
+            .unwrap_err()
+            .kind(),
+        io::ErrorKind::AlreadyExists
+    );
+    assert_eq!(std::fs::read(&primary).unwrap(), initial);
+
+    let _guard = fs.lock("vault.lock").unwrap();
+    assert!(
+        matches!(store.change_password("first", "second", None, WeakPassword::Allow), Err(StoreError::Lock(error)) if error.kind() == io::ErrorKind::WouldBlock)
+    );
+    assert_eq!(std::fs::read(&primary).unwrap(), initial);
+    assert!(!path.join("vault.rsk.bak").exists());
+}
+
+#[test]
+fn rejects_symlink_components_and_unexpected_directory_entries() {
+    let (_parent, path) = directory();
+    let mut store = VaultStore::open(&path, true).unwrap();
+    let link = path.with_file_name("link");
+    symlink(&path, &link).unwrap();
+    assert!(VaultStore::open(&link, false).is_err());
+    assert!(VaultStore::open(&link.join("child"), true).is_err());
+    assert!(!path.join("child").exists());
+
+    let outside = path.with_file_name("outside");
+    fs::write(&outside, b"untouched").unwrap();
+    let lock = path.join("vault.lock");
+    symlink(&outside, &lock).unwrap();
+    assert!(matches!(
+        store.create("first", WeakPassword::Allow),
+        Err(StoreError::Lock(_))
+    ));
+    fs::remove_file(&lock).unwrap();
+    let primary = path.join("vault.rsk");
+    symlink(&outside, &primary).unwrap();
+    assert!(matches!(
+        store.create("first", WeakPassword::Allow),
+        Err(StoreError::Io(_))
+    ));
+    assert!(matches!(
+        store.unlock("first"),
+        Err(StoreError::Open(GenerationError::Io(_)))
+    ));
+    fs::remove_file(&primary).unwrap();
+    fs::create_dir(&primary).unwrap();
+    assert!(matches!(
+        store.unlock("first"),
+        Err(StoreError::Open(GenerationError::Io(_)))
+    ));
+    assert_eq!(fs::read(&outside).unwrap(), b"untouched");
+
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(
+        matches!(VaultStore::open(&path, false), Err(StoreError::Io(error)) if error.kind() == io::ErrorKind::PermissionDenied)
+    );
+}
+
+#[test]
+fn recovery_is_explicit_preserves_diagnostics_and_rejects_stale_plans() {
+    let (_parent, path) = directory();
+    let mut store = VaultStore::open(&path, true).unwrap();
+    store.create("first", WeakPassword::Allow).unwrap();
+    let primary = path.join("vault.rsk");
+    let backup = path.join("vault.rsk.bak");
+    let original = fs::read(&primary).unwrap();
+    store
+        .change_password("first", "second", None, WeakPassword::Allow)
+        .unwrap();
+    assert_eq!(fs::read(&backup).unwrap(), original);
+    assert_eq!(mode(&backup), 0o600);
+    let broken = &fs::read(&primary).unwrap()[..20];
+    fs::write(&primary, broken).unwrap();
+    assert!(matches!(store.unlock("first"), Err(StoreError::Open(_))));
+    assert!(
+        store
+            .change_password("first", "third", None, WeakPassword::Allow)
+            .is_err()
+    );
+    assert_eq!(fs::read(&backup).unwrap(), original);
+
+    let plan = store.prepare_recovery("first").unwrap();
+    assert!(plan.warning().contains("lose recent changes"));
+    assert_eq!(fs::read(&primary).unwrap(), broken);
+    fs::write(&primary, &broken[..10]).unwrap();
+    assert!(matches!(plan.restore(), Err(StoreError::Changed)));
+    assert_eq!(fs::read(&primary).unwrap(), &broken[..10]);
+
+    let restored = store.prepare_recovery("first").unwrap().restore().unwrap();
+    let diagnostic = path.join(restored.preserved_active.unwrap());
+    assert_eq!(fs::read(&diagnostic).unwrap(), &broken[..10]);
+    assert_eq!(mode(&diagnostic), 0o600);
+    assert_eq!(fs::read(&primary).unwrap(), original);
+    assert_eq!(fs::read(&backup).unwrap(), original);
+
+    fs::remove_file(&primary).unwrap();
+    assert!(matches!(
+        store.create("third", WeakPassword::Allow),
+        Err(StoreError::AlreadyExists)
+    ));
+    assert!(
+        store
+            .prepare_recovery("first")
+            .unwrap()
+            .restore()
+            .unwrap()
+            .preserved_active
+            .is_none()
+    );
+    assert_eq!(fs::read(&primary).unwrap(), original);
+
+    fs::write(&primary, broken).unwrap();
+    fs::write(&backup, &broken[..10]).unwrap();
+    assert!(matches!(
+        store.prepare_recovery("first"),
+        Err(StoreError::RecoveryUnavailable { .. })
+    ));
+    assert_eq!(fs::read(&primary).unwrap(), broken);
+    assert_eq!(fs::read(&backup).unwrap(), &broken[..10]);
+}

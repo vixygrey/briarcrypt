@@ -1,19 +1,30 @@
-use std::{io, path::Path};
+use std::io;
 
-/// Storage operations kept separate so tests can fault each publication step.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod unix;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use unix::OsFilesystem;
+
+/// One open vault directory. Each name is a single component relative to it.
 pub trait Filesystem {
     type File;
     /// Dropping the guard releases the advisory lock.
     type LockGuard;
 
+    fn exists(&self, name: &str) -> io::Result<bool>;
+    fn read(&self, name: &str, limit: usize) -> io::Result<Vec<u8>>;
+    /// Compares file contents without buffering another generation. `None` means absent.
+    fn matches(&self, name: &str, expected: Option<&[u8]>) -> io::Result<bool>;
+
     /// Creates a new owner-only file without following a symlink or replacing a file.
-    fn open_exclusive(&self, path: &Path) -> io::Result<Self::File>;
+    fn open_exclusive(&self, name: &str) -> io::Result<Self::File>;
     fn write(&self, file: &mut Self::File, bytes: &[u8]) -> io::Result<()>;
     fn sync_file(&self, file: &Self::File) -> io::Result<()>;
     fn close(&self, file: Self::File) -> io::Result<()>;
-    fn rename(&self, source: &Path, destination: &Path) -> io::Result<()>;
+    fn rename(&self, source: &str, destination: &str) -> io::Result<()>;
     /// Atomically renames the file only if the destination does not exist.
-    fn rename_noreplace(&self, source: &Path, destination: &Path) -> io::Result<()>;
-    fn sync_dir(&self, path: &Path) -> io::Result<()>;
-    fn lock(&self, path: &Path) -> io::Result<Self::LockGuard>;
+    fn rename_noreplace(&self, source: &str, destination: &str) -> io::Result<()>;
+    fn remove(&self, name: &str) -> io::Result<()>;
+    fn sync_dir(&self) -> io::Result<()>;
+    fn lock(&self, name: &str) -> io::Result<Self::LockGuard>;
 }
