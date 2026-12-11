@@ -8,28 +8,28 @@ fn golden_records_project_only_allowed_fields() {
     for (kind, fixture) in [
         (
             "login",
-            include_bytes!("../../../../../briarcrypt-core/tests/fixtures/records/login.json")
+            include_bytes!("../../../../briarcrypt-core/tests/fixtures/records/login.json")
                 .as_slice(),
         ),
         (
             "api_key",
-            include_bytes!("../../../../../briarcrypt-core/tests/fixtures/records/api_key.json"),
+            include_bytes!("../../../../briarcrypt-core/tests/fixtures/records/api_key.json"),
         ),
         (
             "note",
-            include_bytes!("../../../../../briarcrypt-core/tests/fixtures/records/note.json"),
+            include_bytes!("../../../../briarcrypt-core/tests/fixtures/records/note.json"),
         ),
         (
             "otp",
-            include_bytes!("../../../../../briarcrypt-core/tests/fixtures/records/otp.json"),
+            include_bytes!("../../../../briarcrypt-core/tests/fixtures/records/otp.json"),
         ),
         (
             "passkey",
-            include_bytes!("../../../../../briarcrypt-core/tests/fixtures/records/passkey.json"),
+            include_bytes!("../../../../briarcrypt-core/tests/fixtures/records/passkey.json"),
         ),
         (
             "ssh_key",
-            include_bytes!("../../../../../briarcrypt-core/tests/fixtures/records/ssh_key.json"),
+            include_bytes!("../../../../briarcrypt-core/tests/fixtures/records/ssh_key.json"),
         ),
     ] {
         let snapshot = Snapshot::decode(fixture).unwrap();
@@ -83,7 +83,7 @@ fn golden_records_project_only_allowed_fields() {
                 _ => {}
             }
             let mut encoded = Vec::new();
-            batch(&mut encoded, &[record], reveal).unwrap();
+            batch(&mut encoded, &[record], reveal, None).unwrap();
             let actual: Value = serde_json::from_slice(&encoded).unwrap();
             assert_eq!(
                 actual,
