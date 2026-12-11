@@ -540,6 +540,34 @@
         18,
         20
       ]
+    },
+    {
+      "number": 41,
+      "managed": true,
+      "title": "Plan opt-in post-MLP offline recovery key",
+      "group": "19 (Opt-in offline recovery key, post-MLP)",
+      "slices": [
+        "19.1",
+        "19.2"
+      ],
+      "adrs": [
+        "0017",
+        "0010",
+        "0015"
+      ],
+      "scope": "ADR 0017 specifies an opt-in, off-by-default 256-bit offline recovery key for users who want a backup against forgetting the Master_Password without a hardware key. Format version 1 reserves slot type 3 (120-byte body) in ADR 0010 so this feature needs no format version 2 migration. The recovery key is generated from the OS RNG, displayed once with an embedded checksum, wraps the DEK with a 32-byte HKDF key commitment, resets a forgotten Master_Password while consuming the recovery slot, and is cleared on `ruskey rekey`. Requirement 23 is the contract.",
+      "acceptance": [
+        "ADR 0017 is accepted with the chosen human-readable encoding, checksum, and threat model updates (19.1, 23.1).",
+        "Enrolling a recovery key writes a type 3 slot after Master_Password authentication and displays the key only once without persisting it anywhere (23.2, 23.3).",
+        "`recovery reset-password` verifies the checksum and key commitment, replaces the password slot at index 0, removes the consumed recovery slot, and returns Unlock_Failure on a wrong key (23.4, 23.5, 23.6).",
+        "`recovery disable` and `rekey` remove any type 3 recovery slot, and sync notifies the user when a remote slot-list change modifies the recovery slot (23.7, 23.8, 23.9)."
+      ],
+      "verification": "Run the recovery-key property tests (round-trip password reset, single-use slot consumption, wrong-key Unlock_Failure, and `rekey` slot removal) and CLI integration tests.",
+      "depends_on": [
+        23,
+        10,
+        12
+      ]
     }
   ]
 }

@@ -49,7 +49,7 @@ Fixed-width little-endian integers, in this exact order:
 Rules:
 
 - `key_epoch` is `1` at vault creation, increases by 1 on each `rekey` ([ADR 0015](0015-vault-rekeying.md)), and is never `0`.
-- Exactly one password slot (type 1), and it is slot index 0. Zero to seven hardware slots (type 2) follow, in enrollment order. Any other count, order, or unknown type is a format error.
+- Exactly one password slot (type 1), and it is slot index 0. Following slot 0, the list may contain zero to seven additional slots of type 2 (hardware slot, in enrollment order) and at most one reserved type 3 slot (post-MLP offline recovery key, 120-byte body, specified in [ADR 0017](0017-offline-recovery-key.md)), up to 8 slots in total. Any other count, order, duplicate type 1 or type 3, or unknown type is a format error.
 - The whole header before the payload ciphertext (everything through the payload length) must be at most 16 KiB, and is bounded before allocation, as in ADR 0001.
 - Every byte of the header through the payload ciphertext length is associated data of the payload, with the prefix `ruskey-vault-v1` (unchanged from ADR 0002). A tampered slot that is never used still fails authentication.
 
@@ -69,9 +69,9 @@ Rules:
 - **Removal** deletes one hardware slot. The password slot cannot be removed, so the vault always has an unlock method (Requirement 12.4). There is no hardware-only vault.
 - **Password change (`passwd`)** rewraps only the password slot (new salt, new key commitment, new nonce) and rewrites the payload under a fresh nonce because the header changed. Hardware slots and `key_epoch` are untouched.
 - **Lost or stolen key:** unlock with the password and remove the lost slot. Because removing a slot keeps the same DEK, someone who holds the lost key, its PIN, and any older snapshot (from a backup or Git remote) can recover that DEK and read **past and future** snapshots encrypted under that epoch, or forge snapshots. Therefore, whenever a hardware key may have been stolen or exposed alongside any snapshot, run `ruskey rekey` ([ADR 0015](0015-vault-rekeying.md)) to generate a fresh DEK, increment `key_epoch`, and re-enroll remaining hardware keys, and rotate secrets stored in the vault.
-- **No recovery key** exists in the MLP, and the documentation must not suggest one.
+- **No recovery key in the MLP:** version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) so an opt-in offline recovery key ([ADR 0017](0017-offline-recovery-key.md)) can be added after the beta without a format version 2 migration. Nothing in the MLP writes a type 3 slot.
 - **Slot limits:** at most 8 slots in total.
-- Slot types beyond 1 and 2 need a new ADR before the beta tag, or a new format version after it.
+- Slot types beyond 1, 2, and reserved type 3 need a new ADR before the beta tag, or a new format version after it.
 
 ### Confirmation by prototype (task 8.1, [#31](https://github.com/vixygrey/ruskey/issues/31))
 

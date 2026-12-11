@@ -9,13 +9,13 @@ Ruskey keeps passwords, API keys, secret notes, one-time codes, passkey records,
 ## What it is designed to do
 
 - **Store secrets locally.** One encrypted vault file per vault. No account, no hosted service, no network call unless you turn on sync.
-- **Cover the usual secret types.** Password logins (with optional attached OTP and password history), API keys and tokens (with password history), secret notes, TOTP and HOTP credentials, passkey records, and SSH keys, each with names, tags, a description, notes, custom fields, and an optional expiration.
+- **Cover the usual secret types.** Password logins (with optional attached OTP and password history), API keys and tokens (with password history), secret notes, TOTP and HOTP credentials, passkey records (stored and managed in the first release; acting as a browser or OS authenticator is planned after the beta), and SSH keys, each with names, tags, a description, notes, custom fields, and an optional expiration.
 - **Work in scripts and at the prompt.** The CLI never takes a secret as a command-line argument, supports batch JSON fetches (`get --json`), and can inject secrets as environment variables into a single child process (`ruskey exec`). The TUI masks values until you reveal them and locks itself after an idle timeout.
 - **Copy safely.** Copied values are cleared from the clipboard after 45 seconds by default, and only if the clipboard still holds the value Ruskey copied.
 - **Unlock with a master password or a hardware key.** The master password is NFC-normalized and derived with Argon2id, with an HKDF key commitment checked before decryption. A FIDO2 hardware key can be added as a second unlock method, never as the only one.
 - **Generate passwords and passphrases** from the operating system's random number generator.
 - **Import** from 1Password, Bitwarden, LastPass, and Apple Passwords. An import is all or nothing and never writes a plaintext copy to disk.
-- **Sync through Git, optionally.** Only the encrypted vault file travels. The remote is untrusted: Ruskey authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
+- **Sync through Git, optionally.** Only the encrypted vault file travels, using the system `git` executable in the first release. The remote is untrusted: Ruskey authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
 
 The full list of planned behavior, with numbered acceptance criteria, is in the [requirements](specs/requirements.md).
 
@@ -39,7 +39,7 @@ The formats and parameters are fixed in the [architecture decision records](spec
 Ruskey states its limits up front. The [threat model](specs/threat-model.md) has the full list. The short version:
 
 - A weak master password can be guessed offline from a stolen vault file.
-- Losing the master password loses the vault. Version 1 has no recovery key.
+- Losing the master password (when no enrolled hardware key is available) loses the vault in the first release. An opt-in offline recovery key is planned after the beta ([ADR 0017](specs/adr/0017-offline-recovery-key.md)).
 - Authenticated encryption detects changes but not a swap to an older valid vault.
 - A compromised machine, same-user malware, a keylogger, or a clipboard history manager is outside what Ruskey can defend.
 - Deleting a secret does not remove it from earlier backups or Git history. Routine password rotation (`passwd`) and hardware slot removal re-wrap the same data key, so someone with an old password (or a lost key and its PIN) and any old snapshot can decrypt past and future snapshots of that epoch and forge snapshots until you run `ruskey rekey`, rotate affected secrets, and replace exposed Git history.
@@ -64,7 +64,7 @@ Linux and macOS are the first targets. Windows is a later decision. The vault di
 
 ## Development
 
-Install a current stable Rust toolchain with `rustfmt` and `clippy`.
+Install a current stable Rust toolchain (1.85 or later, pinned in `rust-toolchain.toml`) with `rustfmt`, `clippy`, and [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny).
 
 ```sh
 cargo fmt --all -- --check

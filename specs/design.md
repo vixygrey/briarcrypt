@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes how Ruskey satisfies the [requirements](requirements.md). All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](adr/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](adr/0014-unlock-agent.md) and [ADR 0016](adr/0016-kdbx-export-and-sync-target.md) remain Proposed. The threat model is in [threat-model.md](threat-model.md).
+This document describes how Ruskey satisfies the [requirements](requirements.md). All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](adr/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](adr/0014-unlock-agent.md), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md), and [ADR 0017](adr/0017-offline-recovery-key.md) remain Proposed. The threat model is in [threat-model.md](threat-model.md).
 
 ### Key decisions
 
@@ -16,6 +16,7 @@ This document describes how Ruskey satisfies the [requirements](requirements.md)
 | CLI input and session model               | No secrets in argv; single stdin source; name/prefix lookup; TTY guard; batch `get`; `exec`; no agent in MLP | ADR 0006 |
 | Unlock agent (post-MLP)                   | Opt-in, off by default; holds only the DEK                             | ADR 0014 (Proposed) |
 | KDBX 4 export and sync target (post-MLP)  | Encrypted KDBX 4 export and three-way merge against a local `KDBX_Base` | ADR 0016 (Proposed) |
+| Offline recovery key (post-MLP)           | Opt-in 256-bit recovery key in reserved v1 slot type 3; cleared on use or `rekey` | ADR 0017 (Proposed) |
 | Clipboard clearing from a short-lived CLI | Detached watcher: hash comparison on macOS, hardened selection owner on Linux | ADR 0007 |
 | Password generation                       | Rejection sampling over classes; EFF large list for passphrases        | ADR 0008 |
 | OTP                                       | RFC 4226 and RFC 6238, `otpauth://` import, standalone or login-attached | ADR 0009 |
@@ -282,6 +283,10 @@ Specified in ADR 0014 and Requirement 21. It is a third consumer of `Vault_Servi
 
 Specified in [ADR 0016](adr/0016-kdbx-export-and-sync-target.md) and Requirement 22. It lives in `ruskey-core` with no terminal dependency. Stage 1 (`ruskey export kdbx <path>`) writes an encrypted KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) through an exclusive temporary file and atomic rename, using each record's 16-byte `id` as the entry UUID and mapping `group:<path>` tags to KDBX groups. Stage 2 (`ruskey import kdbx <path>`) authenticates the KDBX file with `Export_Password`, performs a three-way merge by entry UUID against a local DEK-encrypted `KDBX_Base` file in `Vault_Directory`, publishes through `Vault_Service::apply`, and rewrites the KDBX file while preserving unrepresentable KDBX data.
 
+### Offline Recovery Key (post-MLP)
+
+Specified in [ADR 0017](adr/0017-offline-recovery-key.md) and Requirement 23. Format version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) in the envelope codec so post-MLP vaults can enroll at most one opt-in 256-bit offline `Recovery_Key` without a format migration. `ruskey recovery enable` authenticates with the Master_Password, generates the key from `CryptoRng`, displays it once with a checksum, and writes the type 3 slot. `ruskey recovery reset-password` verifies the recovery slot's key commitment, unwraps the DEK, replaces the password slot at index 0, removes the consumed type 3 slot, and publishes through `Vault_Service`. `rekey` removes any type 3 slot.
+
 ### TUI
 
 An event loop with three screens: unlock, list (with incremental search), and record detail or edit. Secret values are masked until the user presses a reveal key. A timer locks the vault after the auto-lock timeout. A panic hook and a drop guard restore the terminal. The TUI keeps edits in a draft that survives resize and is committed through `apply` when the user saves.
@@ -338,7 +343,7 @@ An event loop with three screens: unlock, list (with incremental search), and re
 
 ### Envelope
 
-As in ADR 0001 amended by ADR 0010 and ADR 0015: magic (`RUSKEY\0`), format version (`1`), vault ID (16 bytes), `key_epoch` (4 bytes, `>= 1`), slot count (`1..=8`), a slot list (one password slot, then zero to seven hardware slots), payload nonce (24 bytes), payload length (8 bytes), payload ciphertext. Password slot (132 bytes): salt (16), Argon2id parameters (12), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48). Hardware slot (139 bytes + credential ID length): flags (1), credential ID length (2), credential ID (`1..=1024`), hmac-secret salt (32), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48).
+As in ADR 0001 amended by ADR 0010 and ADR 0015 (with slot type 3 reserved for ADR 0017): magic (`RUSKEY\0`), format version (`1`), vault ID (16 bytes), `key_epoch` (4 bytes, `>= 1`), slot count (`1..=8`), a slot list (one password slot at index 0, then zero to seven additional slots of type 2 hardware and at most one reserved type 3 recovery slot), payload nonce (24 bytes), payload length (8 bytes), payload ciphertext. Password slot (132 bytes): salt (16), Argon2id parameters (12), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48). Hardware slot (139 bytes + credential ID length): flags (1), credential ID length (2), credential ID (`1..=1024`), hmac-secret salt (32), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48). Reserved recovery slot (type 3, 120 bytes): salt (16), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48).
 
 ### Error model
 
@@ -411,6 +416,7 @@ Passwords, keys, and decrypted values live in `Secret<T>`, a wrapper that zeroiz
 | 20 Development constraints  | Overview, ADR process                  | Dependency check in CI                             |
 | 21 Unlock agent (post-MLP)  | Unlock_Agent, ADR 0014                 | Example and integration tests; protocol fuzz target |
 | 22 KDBX bridge (post-MLP)   | KDBX_Bridge, ADR 0016                  | Property, `keepassxc-cli` interop, and fuzz tests  |
+| 23 Recovery key (post-MLP)  | Offline Recovery Key, ADR 0017         | Property and CLI integration tests                 |
 
 ## Testing Strategy
 
@@ -587,3 +593,4 @@ These are tracked for post-MLP work and must be closed before the issue that imp
 
 1. Agent unit (per vault or per user), TUI use of the agent, and macOS socket details (ADR 0014, post-MLP).
 2. KDBX vault marker representation, preservation of unrepresentable KDBX entry elements, multi-target `KDBX_Base` support, and tag-filtered export (ADR 0016, post-MLP).
+3. Recovery key human-readable encoding (grouped Base32 vs. 24-word EFF phrase with checksum) and whether `reset-password` rotates or disables the slot by default (ADR 0017, post-MLP).
