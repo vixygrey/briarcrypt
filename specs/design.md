@@ -204,7 +204,7 @@ See [Data models](#data-models). Validation (`SecretRecord::validate`) enforces 
 
 ### Password_Generator
 
-`generate(&GeneratorRequest, &mut impl CryptoRng) -> Result<Secret<String>, GeneratorError>`. It builds the allowed alphabet from the selected classes minus excluded characters. It picks one character from each selected class first, fills the rest from the whole alphabet using rejection sampling to avoid modulo bias, and shuffles with an unbiased Fisher-Yates shuffle. Passphrase mode picks words uniformly from the embedded EFF large list with the same sampling and joins them with a separator. ADR 0008 fixes the length and word-count bounds, class definitions, defaults, and the word list.
+`generate_os(&GeneratorRequest)` returns a redacted secret plus entropy and warning information. `generate` accepts an injected `CryptoRng` for deterministic verification. Password mode samples each selected class after exclusions, fills the remaining positions uniformly from the combined alphabet, and applies a Fisher-Yates shuffle. Its alphabet-space figure is an upper bound because required class coverage changes the distribution. Passphrase mode samples independently from the complete embedded EFF long list and joins the words with the separator verbatim. The original list contains hyphenated words, so splitting on a separator is not always a reliable way to count words. See ADR 0008 for bounds and [third-party notices](../crates/ruskey-core/data/THIRD_PARTY_NOTICES.md) for attribution.
 
 ### OTP_Engine
 
@@ -577,7 +577,7 @@ _For any_ sequence of hardware enrollments and removals on a vault, removing the
 
 ### Property 23: Passphrases satisfy their request
 
-*For any* word count within bounds and any separator, the generated passphrase splits on the separator into exactly that many words, every word is in the embedded list, and *for any* word count outside bounds generation returns an error.
+*For any* valid word count and separator, the output equals the independently selected list words joined with that separator verbatim, including separators that also occur within words. *For any* out-of-bounds word count, generation returns an error.
 
 **Validates: Requirements 6.7, 6.8**
 
