@@ -24,8 +24,8 @@ fn note_snapshot(revision: u64, body: &str) -> String {
 #[test]
 fn production_unlock_normalizes_and_supports_rotation() {
     let mut vault = VaultCrypto::default();
-    let expanding = "\u{0344}x-cafe\u{0301}-".repeat(1024);
-    let canonical = "\u{0308}\u{0301}x-caf\u{00e9}-".repeat(1024);
+    let expanding = "\u{0344}x-cafe\u{0301}-".repeat(256);
+    let canonical = "\u{0308}\u{0301}x-caf\u{00e9}-".repeat(256);
     let initial = vault.create(&expanding, WeakPassword::Allow).unwrap();
     assert_eq!(initial.warning, PASSWORD_LOSS_WARNING);
     let decoded = envelope::decode(&initial.bytes).unwrap();
@@ -135,6 +135,40 @@ mod fast {
             rng: Seeded(seed),
             policy: KdfPolicy::Test,
         }
+    }
+
+    #[test]
+    fn password_byte_limit_precedes_kdf_and_allows_the_exact_boundary() {
+        let mut vault = vault(5);
+        let limit = crypto::MAX_PASSWORD_BYTES;
+        let boundary = "a".repeat(limit);
+        let created = vault.create(&boundary, WeakPassword::Allow).unwrap();
+        assert!(vault.unlock(&created.bytes, &boundary).is_ok());
+        let calls = crypto::KDF_CALLS.get();
+        assert!(calls > 0);
+        for over in ["a".repeat(limit + 1), "\u{0344}".repeat(limit / 4 + 1)] {
+            assert_eq!(
+                vault.create(&over, WeakPassword::Reject).err(),
+                Some(VaultError::PasswordTooLong)
+            );
+            assert_eq!(
+                vault.unlock(&created.bytes, &over).err(),
+                Some(VaultError::PasswordTooLong)
+            );
+            assert_eq!(
+                vault
+                    .change_password(&created.bytes, &boundary, &over, None, WeakPassword::Reject)
+                    .err(),
+                Some(VaultError::PasswordTooLong)
+            );
+            assert_eq!(
+                vault
+                    .rekey(&created.bytes, &over, &boundary, None, WeakPassword::Allow)
+                    .err(),
+                Some(VaultError::PasswordTooLong)
+            );
+        }
+        assert_eq!(crypto::KDF_CALLS.get(), calls);
     }
 
     pub(super) fn file(

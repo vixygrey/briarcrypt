@@ -59,7 +59,7 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - Ask the user if questions arise.
 
 - [ ] 4. Scriptable CLI (#12)
-  - [ ] 4.1 Implement the Config resolver with precedence and bounds
+  - [x] 4.1 Implement the Config resolver with precedence and bounds
     - Write Property 17 (configuration precedence).
     - _Requirements: 7.7, 18.1, 18.2, 18.3, 18.4, 18.5_
   - [ ] 4.2 Implement `init`, `add`, `get` (with TTY guard and multi-record `--json` batch mode), `list`, `search`, `edit`, `rm`, `exec`, `gen`, `passwd`, `rekey`, and `recover` with secure input, single-stdin validation, and distinct exit codes
@@ -183,7 +183,7 @@ The first beta (issue #23) is the first release that holds user data. Format ver
 
 ## Notes
 
-- Slices 4, 5, 7, 9, 10, and 11 can proceed in parallel after checkpoint 3.4 if separate people or agents work in separate Git worktrees, as long as each pull request stays single-purpose.
+- GitHub Issues own the dependencies. After checkpoint 3.4, CLI, passkey storage, hardware prototyping, and Git transport planning can run in parallel in separate worktrees. Complete #12 before starting clipboard (#14), OTP (#16), or import (#18), and finish clipboard before starting the TUI (#13). Integrate OTP into the TUI after its vault screens are ready.
 - Task 8.1 must finish before task 13.1, because the hardware slot body is frozen with format version 1 at the beta tag. The slot list and password slot are fixed by ADR 0010 and do not wait for it.
 - Optional task 12.3 is marked with `*`. Property tests are not optional.
 
@@ -200,17 +200,23 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     { "id": 5, "tasks": ["3.1", "3.3"] },
     { "id": 6, "tasks": ["3.2"] },
     { "id": 7, "tasks": ["3.4"] },
-    { "id": 8, "tasks": ["4.1", "5.1", "7.1", "8.1", "9.1", "10.1", "11.1"] },
-    { "id": 9, "tasks": ["4.2", "5.2", "8.2", "9.2", "10.2", "11.2"] },
-    { "id": 10, "tasks": ["4.3", "5.3", "6.1", "7.2", "8.3", "10.3", "11.3"] },
-    { "id": 11, "tasks": ["4.4", "6.2"] },
-    { "id": 12, "tasks": ["4.5", "6.3"] },
-    { "id": 13, "tasks": ["12.1", "12.2", "12.3"] },
-    { "id": 14, "tasks": ["13.1"] },
-    { "id": 15, "tasks": ["13.2"] },
-    { "id": 16, "tasks": ["14.1", "15.1", "16.1", "17.1", "18.1", "19.1"] },
-    { "id": 17, "tasks": ["15.2", "17.2", "18.2", "19.2"] },
-    { "id": 18, "tasks": ["15.3", "18.3"] }
+    { "id": 8, "tasks": ["4.1", "8.1", "9.1", "11.1", "12.2"] },
+    { "id": 9, "tasks": ["4.2", "8.2", "9.2", "11.2"] },
+    { "id": 10, "tasks": ["4.3", "8.3", "11.3"] },
+    { "id": 11, "tasks": ["4.4"] },
+    { "id": 12, "tasks": ["4.5"] },
+    { "id": 13, "tasks": ["5.1", "7.1", "10.1"] },
+    { "id": 14, "tasks": ["5.2", "10.2"] },
+    { "id": 15, "tasks": ["5.3", "10.3"] },
+    { "id": 16, "tasks": ["6.1"] },
+    { "id": 17, "tasks": ["6.2"] },
+    { "id": 18, "tasks": ["6.3"] },
+    { "id": 19, "tasks": ["7.2", "12.1"] },
+    { "id": 20, "tasks": ["12.3", "13.1"] },
+    { "id": 21, "tasks": ["13.2"] },
+    { "id": 22, "tasks": ["14.1", "15.1", "16.1", "17.1", "18.1", "19.1"] },
+    { "id": 23, "tasks": ["15.2", "17.2", "18.2", "19.2"] },
+    { "id": 24, "tasks": ["15.3", "18.3"] }
   ]
 }
 ```

@@ -206,6 +206,7 @@ impl<F: Filesystem, R: CryptoRng> VaultStore<F, R> {
                 Ok(_) => return Err(StoreError::RecoveryNotNeeded),
                 Err(
                     error @ (VaultError::InvalidPassword
+                    | VaultError::PasswordTooLong
                     | VaultError::Format(
                         FormatError::UnsupportedVersion(_) | FormatError::UnsupportedSlotType(_),
                     )),

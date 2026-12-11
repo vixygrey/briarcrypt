@@ -53,6 +53,14 @@ impl From<&PasswordSlot> for KdfParams {
     }
 }
 
+/// Maximum UTF-8 byte length of a master password, before and after NFC.
+pub const MAX_PASSWORD_BYTES: usize = 4096;
+
+#[cfg(all(test, feature = "test-kdf"))]
+std::thread_local! {
+    pub(super) static KDF_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 #[derive(Clone, Copy)]
 pub(super) enum KdfPolicy {
     Production,
@@ -67,31 +75,42 @@ impl KdfPolicy {
                 Params::new(stored.memory_kib, stored.iterations, stored.lanes, Some(32))
             }
             #[cfg(all(test, feature = "test-kdf"))]
-            Self::Test => Params::new(
-                8 * stored.lanes,
-                stored.iterations - 2,
-                stored.lanes,
-                Some(32),
-            ),
+            Self::Test => {
+                KDF_CALLS.with(|calls| calls.set(calls.get() + 1));
+                Params::new(
+                    8 * stored.lanes,
+                    stored.iterations - 2,
+                    stored.lanes,
+                    Some(32),
+                )
+            }
         }
     }
 }
 
-pub(super) fn normalize(password: &str) -> Option<Zeroizing<String>> {
+pub(super) fn normalize(password: &str) -> Result<Zeroizing<String>, super::service::VaultError> {
+    use super::service::VaultError;
+
+    if password.len() > MAX_PASSWORD_BYTES {
+        return Err(VaultError::PasswordTooLong);
+    }
     if password.as_bytes().contains(&0) {
-        return None;
+        return Err(VaultError::InvalidPassword);
     }
     if is_nfc_quick(password.chars()) == IsNormalized::Yes {
-        return Some(Zeroizing::new(password.to_owned()));
+        return Ok(Zeroizing::new(password.to_owned()));
     }
 
-    // NFC can expand the input. Size the output before writing any password bytes.
+    // Size the normalized buffer before copying any password bytes into it.
     let bytes = password.nfc().map(char::len_utf8).sum();
+    if bytes > MAX_PASSWORD_BYTES {
+        return Err(VaultError::PasswordTooLong);
+    }
     let mut normalized = Zeroizing::new(String::with_capacity(bytes));
     for character in password.nfc() {
         normalized.push(character);
     }
-    Some(normalized)
+    Ok(normalized)
 }
 
 pub(super) struct SlotContext<'a> {

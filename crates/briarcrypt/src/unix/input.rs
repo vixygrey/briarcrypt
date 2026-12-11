@@ -4,12 +4,12 @@ use std::{
     os::fd::{FromRawFd, RawFd},
 };
 
+use briarcrypt_core::vault::crypto::MAX_PASSWORD_BYTES;
 use clap::Args;
 use zeroize::{Zeroize, Zeroizing};
 
 use super::Failure;
 
-const MAX_PASSWORD_BYTES: usize = 4096;
 type Password = Zeroizing<Vec<u8>>;
 
 #[derive(Args)]
