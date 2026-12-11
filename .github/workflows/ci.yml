@@ -49,6 +49,8 @@ jobs:
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Test Rust
         run: cargo test --locked
+      - name: Test vault crypto properties
+        run: cargo test --locked -p ruskey-core --features test-kdf --lib vault::service::tests::fast
       - name: Build Rust executable
         run: cargo build --locked
       - name: Build Rust core without the frontend

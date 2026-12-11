@@ -13,7 +13,7 @@ Report security problems privately, as described in [SECURITY.md](SECURITY.md). 
 
 ## Setting up
 
-Install the development toolchain pinned in `rust-toolchain.toml` with `rustfmt`, `clippy`, and `cargo-deny`. The workspace declares Rust 1.85 as its minimum supported version.
+Install the development toolchain pinned in `rust-toolchain.toml` with `rustfmt`, `clippy`, and `cargo-deny`. The workspace declares Rust 1.88 as its minimum supported version.
 
 Name topic branches `<type>/<short-description>`, where the type is one of the commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
 

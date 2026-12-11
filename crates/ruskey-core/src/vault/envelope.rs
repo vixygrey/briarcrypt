@@ -3,15 +3,15 @@
 use std::fmt;
 
 const MAGIC: &[u8; 7] = b"RUSKEY\0";
-const VERSION: u16 = 1;
-const PASSWORD: u8 = 1;
+pub(super) const VERSION: u16 = 1;
+pub(super) const PASSWORD: u8 = 1;
 const RECOVERY: u8 = 3;
 const SLOT_PREFIX_LEN: usize = 3;
 const PASSWORD_LEN: usize = 132;
 const RECOVERY_LEN: usize = 120;
 const MAX_SLOTS: u8 = 8;
 const MAX_HEADER: usize = 16 * 1024;
-const TAG_LEN: usize = 16;
+pub(super) const TAG_LEN: usize = 16;
 const MAX_PAYLOAD: usize = 64 * 1024 * 1024 + TAG_LEN;
 const FIXED_HEADER_LEN: usize = MAGIC.len() + 2 + 16 + 4 + 1 + 24 + 8;
 
@@ -88,14 +88,18 @@ fn take<'a, const N: usize>(input: &mut &'a [u8]) -> Result<&'a [u8; N], FormatE
 }
 
 impl PasswordSlot {
-    fn validate(&self) -> Result<(), FormatError> {
-        if !(65_536..=1_048_576).contains(&self.memory_kib)
-            || !(3..=10).contains(&self.iterations)
-            || !(1..=4).contains(&self.lanes)
-        {
-            return Err(FormatError::InvalidKdfParameters);
-        }
-        Ok(())
+    pub(super) fn validate(&self) -> Result<(), FormatError> {
+        validate_kdf(self.memory_kib, self.iterations, self.lanes)
+    }
+
+    pub(super) fn metadata(&self) -> [u8; 60] {
+        let mut bytes = [0; 60];
+        bytes[..16].copy_from_slice(&self.salt);
+        bytes[16..20].copy_from_slice(&self.memory_kib.to_le_bytes());
+        bytes[20..24].copy_from_slice(&self.iterations.to_le_bytes());
+        bytes[24..28].copy_from_slice(&self.lanes.to_le_bytes());
+        bytes[28..].copy_from_slice(&self.commitment);
+        bytes
     }
 
     fn decode(body: &[u8; PASSWORD_LEN]) -> Result<Self, FormatError> {
@@ -116,14 +120,24 @@ impl PasswordSlot {
     fn encode(&self, bytes: &mut Vec<u8>) {
         bytes.push(PASSWORD);
         bytes.extend_from_slice(&(PASSWORD_LEN as u16).to_le_bytes());
-        bytes.extend_from_slice(&self.salt);
-        bytes.extend_from_slice(&self.memory_kib.to_le_bytes());
-        bytes.extend_from_slice(&self.iterations.to_le_bytes());
-        bytes.extend_from_slice(&self.lanes.to_le_bytes());
-        bytes.extend_from_slice(&self.commitment);
+        bytes.extend_from_slice(&self.metadata());
         bytes.extend_from_slice(&self.nonce);
         bytes.extend_from_slice(&self.wrapped_dek);
     }
+}
+
+pub(super) fn validate_kdf(
+    memory_kib: u32,
+    iterations: u32,
+    lanes: u32,
+) -> Result<(), FormatError> {
+    if !(65_536..=1_048_576).contains(&memory_kib)
+        || !(3..=10).contains(&iterations)
+        || !(1..=4).contains(&lanes)
+    {
+        return Err(FormatError::InvalidKdfParameters);
+    }
+    Ok(())
 }
 
 pub fn decode(bytes: &[u8]) -> Result<Decoded<'_>, FormatError> {
@@ -191,36 +205,49 @@ pub fn decode(bytes: &[u8]) -> Result<Decoded<'_>, FormatError> {
 }
 
 pub fn encode(envelope: &Envelope<'_>) -> Result<Vec<u8>, FormatError> {
-    if envelope.key_epoch == 0 {
+    let mut bytes = encode_header(
+        &envelope.vault_id,
+        envelope.key_epoch,
+        &envelope.password,
+        envelope.recovery,
+        &envelope.payload_nonce,
+        envelope.ciphertext.len(),
+    )?;
+    bytes.extend_from_slice(envelope.ciphertext);
+    Ok(bytes)
+}
+
+pub(super) fn encode_header(
+    vault_id: &[u8; 16],
+    key_epoch: u32,
+    password: &PasswordSlot,
+    recovery: Option<&[u8; RECOVERY_LEN]>,
+    payload_nonce: &[u8; 24],
+    ciphertext_len: usize,
+) -> Result<Vec<u8>, FormatError> {
+    if key_epoch == 0 {
         return Err(FormatError::InvalidEpoch);
     }
-    envelope.password.validate()?;
-    if !(TAG_LEN..=MAX_PAYLOAD).contains(&envelope.ciphertext.len()) {
+    password.validate()?;
+    if !(TAG_LEN..=MAX_PAYLOAD).contains(&ciphertext_len) {
         return Err(FormatError::InvalidPayloadLength);
     }
-    let recovery_len = envelope
-        .recovery
-        .map_or(0, |_| SLOT_PREFIX_LEN + RECOVERY_LEN);
+    let recovery_len = recovery.map_or(0, |_| SLOT_PREFIX_LEN + RECOVERY_LEN);
     let mut bytes = Vec::with_capacity(
-        FIXED_HEADER_LEN
-            + SLOT_PREFIX_LEN
-            + PASSWORD_LEN
-            + recovery_len
-            + envelope.ciphertext.len(),
+        FIXED_HEADER_LEN + SLOT_PREFIX_LEN + PASSWORD_LEN + recovery_len + ciphertext_len,
     );
     bytes.extend_from_slice(MAGIC);
     bytes.extend_from_slice(&VERSION.to_le_bytes());
-    bytes.extend_from_slice(&envelope.vault_id);
-    bytes.extend_from_slice(&envelope.key_epoch.to_le_bytes());
-    bytes.push(1 + u8::from(envelope.recovery.is_some()));
-    envelope.password.encode(&mut bytes);
-    if let Some(recovery) = envelope.recovery {
+    bytes.extend_from_slice(vault_id);
+    bytes.extend_from_slice(&key_epoch.to_le_bytes());
+    bytes.push(1 + u8::from(recovery.is_some()));
+    password.encode(&mut bytes);
+    if let Some(recovery) = recovery {
         bytes.push(RECOVERY);
         bytes.extend_from_slice(&(RECOVERY_LEN as u16).to_le_bytes());
         bytes.extend_from_slice(recovery);
     }
-    bytes.extend_from_slice(&envelope.payload_nonce);
-    bytes.extend_from_slice(&(envelope.ciphertext.len() as u64).to_le_bytes());
-    bytes.extend_from_slice(envelope.ciphertext);
+    bytes.extend_from_slice(payload_nonce);
+    bytes.extend_from_slice(&(ciphertext_len as u64).to_le_bytes());
     Ok(bytes)
 }

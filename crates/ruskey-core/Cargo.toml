@@ -6,8 +6,21 @@ rust-version.workspace = true
 license.workspace = true
 description = "Core for the Ruskey credential manager"
 
+[features]
+test-kdf = []
+
 [dependencies]
 getrandom = "0.4"
+argon2 = { version = "0.5.3", default-features = false, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.10.1", default-features = false }
+hkdf = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+subtle = "2.6"
+unicode-normalization = "0.1"
+zeroize = "1.8"
+zxcvbn = { version = "3.1", default-features = false }
 
 [dev-dependencies]
 proptest = { version = "1.6", default-features = false, features = ["std"] }
