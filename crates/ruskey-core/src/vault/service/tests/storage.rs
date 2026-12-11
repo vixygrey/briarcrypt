@@ -30,6 +30,7 @@ struct State {
     fault: Option<(usize, Fault)>,
     crashed: bool,
     locked: bool,
+    allow_unlocked_reads: bool,
     replaced: bool,
     external: Option<Vec<u8>>,
 }
@@ -120,7 +121,7 @@ impl<'a> Filesystem for &'a FakeFs {
 
     fn read(&self, name: &str, limit: usize) -> io::Result<Vec<u8>> {
         self.step("read", |state| {
-            assert!(state.locked);
+            assert!(state.locked || state.allow_unlocked_reads);
             let value = state.live.get(name).ok_or(io::ErrorKind::NotFound)?;
             assert!(value.len() <= limit);
             Ok(value.clone())
@@ -175,6 +176,23 @@ impl<'a> Filesystem for &'a FakeFs {
 
     fn rename_noreplace(&self, source: &str, destination: &str) -> io::Result<()> {
         FakeFs::rename(self, source, destination, true)
+    }
+
+    fn link_noreplace(&self, source: &str, destination: &str) -> io::Result<()> {
+        self.step("preserve diagnostic", |state| {
+            assert!(state.locked);
+            if state.live.contains_key(destination) {
+                return Err(io::ErrorKind::AlreadyExists.into());
+            }
+            let bytes = state
+                .live
+                .get(source)
+                .ok_or(io::ErrorKind::NotFound)?
+                .clone();
+            state.synced.insert(destination.into(), bytes.clone());
+            state.live.insert(destination.into(), bytes);
+            Ok(())
+        })
     }
 
     fn remove(&self, name: &str) -> io::Result<()> {
@@ -318,4 +336,50 @@ fn refuses_to_back_up_or_overwrite_an_externally_changed_generation() {
     assert_eq!(state.live["vault.rsk"], external);
     assert!(!state.live.contains_key("vault.rsk.bak"));
     assert!(state.writes.is_empty());
+}
+
+#[test]
+fn recovery_never_stages_foreign_bytes_and_preservation_failure_leaves_active() {
+    let foreign = b"foreign plaintext, not a vault";
+    let (backup, _) = file(&mut vault(5), 1, super::super::EMPTY_SNAPSHOT);
+    let fs_with_backup = || {
+        let fs = FakeFs::new(foreign, None);
+        let mut state = fs.0.borrow_mut();
+        state.allow_unlocked_reads = true;
+        state.live.insert("vault.rsk.bak".into(), backup.clone());
+        state.synced = state.live.clone();
+        state.durable = state.live.clone();
+        drop(state);
+        fs
+    };
+    let complete = fs_with_backup();
+    let store = VaultStore::new(&complete, vault(6));
+    let report = store.prepare_recovery("old").unwrap().restore().unwrap();
+    let state = complete.0.borrow();
+    assert_eq!(state.live[&report.preserved_active.unwrap()], foreign);
+    assert_eq!(state.live["vault.rsk"], backup);
+    assert_eq!(state.writes, std::slice::from_ref(&backup));
+    let link = state
+        .trace
+        .iter()
+        .position(|&op| op == "preserve diagnostic")
+        .unwrap();
+    let sync = state
+        .trace
+        .iter()
+        .position(|&op| op == "sync directory")
+        .unwrap();
+    for index in [link, sync] {
+        for fault in [Fault::Before, Fault::After, Fault::Crash] {
+            let fs = fs_with_backup();
+            fs.0.borrow_mut().fault = Some((index, fault));
+            let store = VaultStore::new(&fs, vault(6));
+            let plan = store.prepare_recovery("old").unwrap();
+            assert!(plan.restore().is_err());
+            let state = fs.0.borrow();
+            assert_eq!(state.live["vault.rsk"], foreign);
+            assert_eq!(state.live["vault.rsk.bak"], backup);
+            assert!(state.writes.is_empty());
+        }
+    }
 }

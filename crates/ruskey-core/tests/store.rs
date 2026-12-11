@@ -2,7 +2,7 @@
 
 use std::{
     fs, io,
-    os::unix::fs::{PermissionsExt, symlink},
+    os::unix::fs::{MetadataExt, PermissionsExt, symlink},
     path::{Path, PathBuf},
 };
 
@@ -56,6 +56,14 @@ fn first_creation_is_private_and_cannot_replace_a_generation() {
         io::ErrorKind::AlreadyExists
     );
     assert_eq!(std::fs::read(&primary).unwrap(), initial);
+    assert_eq!(
+        fs.link_noreplace("vault.rsk", "staged").unwrap_err().kind(),
+        io::ErrorKind::AlreadyExists
+    );
+    assert_eq!(
+        std::fs::read(path.join("staged")).unwrap(),
+        b"competing creation"
+    );
 
     let _guard = fs.lock("vault.lock").unwrap();
     assert!(
@@ -94,6 +102,9 @@ fn rejects_symlink_components_and_unexpected_directory_entries() {
         store.unlock("first"),
         Err(StoreError::Open(GenerationError::Io(_)))
     ));
+    let backend = OsFilesystem::open(&path, false).unwrap();
+    assert!(backend.link_noreplace("vault.rsk", "diagnostic").is_err());
+    assert!(!path.join("diagnostic").exists());
     fs::remove_file(&primary).unwrap();
     fs::create_dir(&primary).unwrap();
     assert!(matches!(
@@ -138,9 +149,18 @@ fn recovery_is_explicit_preserves_diagnostics_and_rejects_stale_plans() {
     assert!(matches!(plan.restore(), Err(StoreError::Changed)));
     assert_eq!(fs::read(&primary).unwrap(), &broken[..10]);
 
+    let foreign = b"foreign plaintext, not a vault";
+    fs::write(&primary, foreign).unwrap();
+    let original_file = fs::metadata(&primary).unwrap();
+
     let restored = store.prepare_recovery("first").unwrap().restore().unwrap();
     let diagnostic = path.join(restored.preserved_active.unwrap());
-    assert_eq!(fs::read(&diagnostic).unwrap(), &broken[..10]);
+    assert_eq!(fs::read(&diagnostic).unwrap(), foreign);
+    let preserved_file = fs::metadata(&diagnostic).unwrap();
+    assert_eq!(
+        (preserved_file.dev(), preserved_file.ino()),
+        (original_file.dev(), original_file.ino())
+    );
     assert_eq!(mode(&diagnostic), 0o600);
     assert_eq!(fs::read(&primary).unwrap(), original);
     assert_eq!(fs::read(&backup).unwrap(), original);

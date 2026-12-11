@@ -24,6 +24,9 @@ pub trait Filesystem {
     fn rename(&self, source: &str, destination: &str) -> io::Result<()>;
     /// Atomically renames the file only if the destination does not exist.
     fn rename_noreplace(&self, source: &str, destination: &str) -> io::Result<()>;
+    /// Synchronizes the private source file and links it without following links or replacing a name.
+    /// The caller must synchronize the directory before relying on the new name.
+    fn link_noreplace(&self, source: &str, destination: &str) -> io::Result<()>;
     fn remove(&self, name: &str) -> io::Result<()>;
     fn sync_dir(&self) -> io::Result<()>;
     fn lock(&self, name: &str) -> io::Result<Self::LockGuard>;
