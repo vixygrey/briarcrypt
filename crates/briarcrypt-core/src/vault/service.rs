@@ -30,6 +30,7 @@ pub enum WeakPassword {
 pub enum VaultError {
     Format(FormatError),
     InvalidPassword,
+    PasswordTooLong,
     WeakPassword,
     UnlockFailure,
     Change(ChangeError),
@@ -47,6 +48,11 @@ impl fmt::Display for VaultError {
         match self {
             Self::Format(error) => error.fmt(f),
             Self::InvalidPassword => f.write_str("master password cannot contain a NUL byte"),
+            Self::PasswordTooLong => write!(
+                f,
+                "master password exceeds {} UTF-8 bytes",
+                crypto::MAX_PASSWORD_BYTES
+            ),
             Self::WeakPassword => {
                 f.write_str("weak master password; explicit confirmation required")
             }
@@ -149,7 +155,7 @@ impl<R: CryptoRng> VaultCrypto<R> {
     }
 
     pub fn unlock(&self, bytes: &[u8], password: &str) -> Result<UnlockedVault, VaultError> {
-        let password = crypto::normalize(password).ok_or(VaultError::InvalidPassword)?;
+        let password = crypto::normalize(password)?;
         let decoded = envelope::decode(bytes)?;
         let opened = self.authenticate(&decoded, &password)?;
         Ok(UnlockedVault(Snapshot::decode(&opened.snapshot)?))
@@ -163,7 +169,7 @@ impl<R: CryptoRng> VaultCrypto<R> {
         change: Change,
         now: RecordTimestamp,
     ) -> Result<(Vec<u8>, ChangeResult), VaultError> {
-        let password = crypto::normalize(password).ok_or(VaultError::InvalidPassword)?;
+        let password = crypto::normalize(password)?;
         let decoded = envelope::decode(bytes)?;
         let Authenticated {
             dek,
@@ -219,7 +225,7 @@ impl<R: CryptoRng> VaultCrypto<R> {
         weak: WeakPassword,
         rekey: bool,
     ) -> Result<Vec<u8>, VaultError> {
-        let current = crypto::normalize(current).ok_or(VaultError::InvalidPassword)?;
+        let current = crypto::normalize(current)?;
         let new = check_new_password(new, weak)?;
         let decoded = envelope::decode(bytes)?;
         let old = &decoded.envelope;
@@ -336,7 +342,7 @@ impl<R: CryptoRng> VaultCrypto<R> {
 }
 
 fn check_new_password(password: &str, weak: WeakPassword) -> Result<Zeroizing<String>, VaultError> {
-    let normalized = crypto::normalize(password).ok_or(VaultError::InvalidPassword)?;
+    let normalized = crypto::normalize(password)?;
     if zxcvbn::zxcvbn(&normalized, &[]).score() < zxcvbn::Score::Three
         && weak == WeakPassword::Reject
     {

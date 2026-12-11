@@ -108,7 +108,7 @@ fn store_failure(error: StoreError) -> Failure {
     let code = match &error {
         StoreError::Lock(error) if error.kind() == io::ErrorKind::WouldBlock => 12,
         StoreError::AlreadyExists | StoreError::Changed => 13,
-        StoreError::Vault(VaultError::InvalidPassword) => 2,
+        StoreError::Vault(VaultError::InvalidPassword | VaultError::PasswordTooLong) => 2,
         _ => 14,
     };
     (code, error.to_string())
