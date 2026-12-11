@@ -48,10 +48,17 @@ jobs:
       - name: Lint Rust
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Test Rust
-        run: cargo test --locked
-      - name: Test vault crypto properties
-        run: cargo test --locked -p ruskey-core --features test-kdf --lib vault::service::tests::fast
+        run: cargo test --locked --features test-kdf
       - name: Build Rust executable
         run: cargo build --locked
       - name: Build Rust core without the frontend
         run: cargo build --locked -p ruskey-core
+
+  store-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      - run: cargo test --locked -p ruskey-core --test store

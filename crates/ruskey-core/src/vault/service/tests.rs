@@ -1,5 +1,8 @@
 use super::*;
 
+#[cfg(feature = "test-kdf")]
+mod storage;
+
 #[test]
 fn production_unlock_normalizes_and_supports_rotation() {
     let mut vault = VaultCrypto::default();
@@ -98,7 +101,7 @@ mod fast {
     use super::*;
     use proptest::prelude::*;
 
-    struct Seeded(u64);
+    pub(super) struct Seeded(u64);
 
     impl CryptoRng for Seeded {
         type Error = std::convert::Infallible;
@@ -113,14 +116,14 @@ mod fast {
         }
     }
 
-    fn vault(seed: u64) -> VaultCrypto<Seeded> {
+    pub(super) fn vault(seed: u64) -> VaultCrypto<Seeded> {
         VaultCrypto {
             rng: Seeded(seed),
             policy: KdfPolicy::Test,
         }
     }
 
-    fn file(
+    pub(super) fn file(
         vault: &mut VaultCrypto<Seeded>,
         epoch: u32,
         snapshot: &[u8],
