@@ -8,3 +8,6 @@ description = "Core for the Ruskey credential manager"
 
 [dependencies]
 getrandom = "0.4"
+
+[dev-dependencies]
+proptest = { version = "1.6", default-features = false, features = ["std"] }
