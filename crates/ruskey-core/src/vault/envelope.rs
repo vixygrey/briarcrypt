@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use crate::model::snapshot::MAX_SNAPSHOT_LEN;
+
 const MAGIC: &[u8; 7] = b"RUSKEY\0";
 pub(super) const VERSION: u16 = 1;
 pub(super) const PASSWORD: u8 = 1;
@@ -12,7 +14,7 @@ const RECOVERY_LEN: usize = 120;
 const MAX_SLOTS: u8 = 8;
 const MAX_HEADER: usize = 16 * 1024;
 pub(super) const TAG_LEN: usize = 16;
-const MAX_PAYLOAD: usize = 64 * 1024 * 1024 + TAG_LEN;
+const MAX_PAYLOAD: usize = MAX_SNAPSHOT_LEN + TAG_LEN;
 pub(super) const MAX_FILE_LEN: usize = MAX_HEADER + MAX_PAYLOAD;
 const FIXED_HEADER_LEN: usize = MAGIC.len() + 2 + 16 + 4 + 1 + 24 + 8;
 

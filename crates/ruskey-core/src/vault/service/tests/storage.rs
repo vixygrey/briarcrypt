@@ -3,8 +3,9 @@ use std::{cell::RefCell, collections::BTreeMap, io};
 use proptest::prelude::*;
 
 use super::{
-    WeakPassword,
+    EMPTY_SNAPSHOT, WeakPassword,
     fast::{file, vault},
+    note_snapshot,
 };
 use crate::{
     fsx::Filesystem,
@@ -246,25 +247,24 @@ fn assert_generation(fs: &FakeFs, previous: &[u8], before: &str, after: &str, ne
         .filter(|(name, _)| name.as_str() == "vault.rsk" || name.as_str() == "vault.rsk.bak")
         .map(|(_, bytes)| bytes)
     {
-        if bytes == previous {
-            assert_eq!(
-                verifier.unlock(bytes, "old").unwrap().snapshot(),
-                before.as_bytes()
-            );
+        let (password, expected) = if bytes == previous {
+            ("old", before)
         } else {
-            assert_eq!(
-                verifier.unlock(bytes, new_password).unwrap().snapshot(),
-                after.as_bytes()
-            );
-        }
+            (new_password, after)
+        };
+        let unlocked = verifier.unlock(bytes, password).unwrap();
+        assert_eq!(
+            unlocked.snapshot().encode().unwrap().as_slice(),
+            expected.as_bytes()
+        );
     }
     assert!(state.live.contains_key("vault.rsk") || state.live.contains_key("vault.rsk.bak"));
 }
 
 #[test]
 fn every_publication_step_handles_errors_and_crashes() {
-    let before = r#"{"revision":0,"records":[{"test":"some confidential bytes"}]}"#;
-    let after = before.replacen("0", "1", 1);
+    let before = note_snapshot(0, "some confidential bytes");
+    let after = note_snapshot(1, "some confidential bytes");
     let (previous, _) = file(&mut vault(9), 1, before.as_bytes());
     let password = "next password";
     for rekey in [false, true] {
@@ -287,7 +287,7 @@ fn every_publication_step_handles_errors_and_crashes() {
                     update(&fs, 10, password, rekey).is_err(),
                     "reported success at {op}"
                 );
-                assert_generation(&fs, &previous, before, &after, password);
+                assert_generation(&fs, &previous, &before, &after, password);
             }
         }
     }
@@ -307,8 +307,8 @@ proptest! {
         point in 0..16usize,
         crash in any::<bool>(),
     ) {
-        let before = format!(r#"{{"revision":0,"records":[{{"test":"{secret}"}}]}}"#);
-        let after = format!(r#"{{"revision":1,"records":[{{"test":"{secret}"}}]}}"#);
+        let before = note_snapshot(0, &secret);
+        let after = note_snapshot(1, &secret);
         let (previous, _) = file(&mut vault(seed), 1, before.as_bytes());
         let fs = FakeFs::new(&previous, Some((point, if crash { Fault::Crash } else { Fault::Before })));
         prop_assert!(update(&fs, seed.wrapping_add(1).max(1), &next, false).is_err());
@@ -320,12 +320,32 @@ proptest! {
             }
         }
     }
+
+    // Feature: ruskey, Property 11: Invalid records change nothing
+    #[test]
+    fn invalid_records_never_publish_a_generation(seed in 1..=u64::MAX, body in "[a-z0-9]{16,32}", invalid in 0..4u8) {
+        let mut wire: serde_json::Value = serde_json::from_str(&note_snapshot(0, &body)).unwrap();
+        let record = &mut wire["records"][0];
+        match invalid {
+            0 => record["name"] = "".into(),
+            1 => record["tags"] = serde_json::json!(["group:one", "group:two"]),
+            2 => record["expires_at"] = "2026-04-31T00:00:00Z".into(),
+            _ => record["notes"] = "not allowed on note records".into(),
+        }
+        let (original, _) = file(&mut vault(seed), 1, &serde_json::to_vec(&wire).unwrap());
+        let fs = FakeFs::new(&original, None);
+        prop_assert!(matches!(update(&fs, seed, "new", false), Err(StoreError::Vault(super::VaultError::InvalidSnapshot))));
+        let state = fs.0.borrow();
+        prop_assert_eq!(&state.live["vault.rsk"], &original);
+        prop_assert!(!state.live.contains_key("vault.rsk.bak"));
+        prop_assert!(state.writes.is_empty());
+    }
 }
 
 #[test]
 fn refuses_to_back_up_or_overwrite_an_externally_changed_generation() {
-    let (previous, _) = file(&mut vault(9), 1, super::super::EMPTY_SNAPSHOT);
-    let (external, _) = file(&mut vault(10), 1, super::super::EMPTY_SNAPSHOT);
+    let (previous, _) = file(&mut vault(9), 1, EMPTY_SNAPSHOT);
+    let (external, _) = file(&mut vault(10), 1, EMPTY_SNAPSHOT);
     let fs = FakeFs::new(&previous, None);
     fs.0.borrow_mut().external = Some(external.clone());
     assert!(matches!(
@@ -341,7 +361,7 @@ fn refuses_to_back_up_or_overwrite_an_externally_changed_generation() {
 #[test]
 fn recovery_never_stages_foreign_bytes_and_preservation_failure_leaves_active() {
     let foreign = b"foreign plaintext, not a vault";
-    let (backup, _) = file(&mut vault(5), 1, super::super::EMPTY_SNAPSHOT);
+    let (backup, _) = file(&mut vault(5), 1, EMPTY_SNAPSHOT);
     let fs_with_backup = || {
         let fs = FakeFs::new(foreign, None);
         let mut state = fs.0.borrow_mut();

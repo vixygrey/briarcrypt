@@ -3,6 +3,24 @@ use super::*;
 #[cfg(feature = "test-kdf")]
 mod storage;
 
+#[cfg(feature = "test-kdf")]
+const EMPTY_SNAPSHOT: &[u8] = br#"{"revision":0,"records":[]}"#;
+
+#[cfg(feature = "test-kdf")]
+fn note_snapshot(revision: u64, body: &str) -> String {
+    let body = serde_json::to_string(body).unwrap();
+    format!(
+        concat!(
+            r#"{{"revision":{revision},"records":[{{"id":"00112233445566778899aabbccddeeff","kind":"note","#,
+            r#""name":"Fixture","tags":[],"description":"","notes":"","custom_fields":[],"#,
+            r#""created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z","expires_at":null,"#,
+            r#""data":{{"body":{body}}}}}]}}"#,
+        ),
+        revision = revision,
+        body = body
+    )
+}
+
 #[test]
 fn production_unlock_normalizes_and_supports_rotation() {
     let mut vault = VaultCrypto::default();
@@ -15,10 +33,9 @@ fn production_unlock_normalizes_and_supports_rotation() {
         KdfParams::from(&decoded.envelope.password),
         KdfParams::default()
     );
-    assert_eq!(
-        vault.unlock(&initial.bytes, &canonical).unwrap().snapshot(),
-        EMPTY_SNAPSHOT
-    );
+    let unlocked = vault.unlock(&initial.bytes, &canonical).unwrap();
+    assert_eq!(unlocked.snapshot().revision(), 0);
+    assert!(unlocked.snapshot().records().is_empty());
     assert_eq!(
         vault.unlock(&initial.bytes, "other").err(),
         Some(VaultError::UnlockFailure)
@@ -32,18 +49,16 @@ fn production_unlock_normalizes_and_supports_rotation() {
             WeakPassword::Allow,
         )
         .unwrap();
-    assert_eq!(
-        vault.unlock(&changed, "second").unwrap().snapshot(),
-        br#"{"revision":1,"records":[]}"#
-    );
+    let unlocked = vault.unlock(&changed, "second").unwrap();
+    assert_eq!(unlocked.snapshot().revision(), 1);
+    assert!(unlocked.snapshot().records().is_empty());
     let rotated = vault
         .rekey(&changed, "second", "third", None, WeakPassword::Allow)
         .unwrap();
     assert_eq!(envelope::decode(&rotated).unwrap().envelope.key_epoch, 2);
-    assert_eq!(
-        vault.unlock(&rotated, "third").unwrap().snapshot(),
-        br#"{"revision":2,"records":[]}"#
-    );
+    let unlocked = vault.unlock(&rotated, "third").unwrap();
+    assert_eq!(unlocked.snapshot().revision(), 2);
+    assert!(unlocked.snapshot().records().is_empty());
 }
 
 #[test]
@@ -185,7 +200,8 @@ mod fast {
         #[test]
         fn rotations_preserve_records_and_apply_key_policy(seed in 1..=u64::MAX, record in any::<u64>(), epoch in 1..u32::MAX) {
             let mut vault = vault(seed);
-            let snapshot = format!(r#"{{"revision":0,"records":[{{"test":{record}}}]}}"#);
+            let body = record.to_string();
+            let snapshot = note_snapshot(0, &body);
             let (bytes, dek) = file(&mut vault, epoch, snapshot.as_bytes());
             let original = envelope::decode(&bytes).unwrap().envelope;
             let upgrade = KdfParams { iterations: 4, ..KdfParams::default() };
@@ -211,11 +227,14 @@ mod fast {
             prop_assert_eq!(vault.unlock(&rekeyed, "new").err(), Some(VaultError::UnlockFailure));
             prop_assert!(crypto::decrypt(&rekey, &dek).is_err());
 
-            let original = Snapshot::read(snapshot.as_bytes()).unwrap();
             for (revision, clear) in [(1, opened.snapshot), (2, final_open.snapshot)] {
-                let updated = Snapshot::read(&clear).unwrap();
-                prop_assert_eq!(updated.revision, revision);
-                prop_assert_eq!(updated.records.get(), original.records.get());
+                let updated = Snapshot::decode(&clear).unwrap();
+                prop_assert_eq!(updated.revision(), revision);
+                prop_assert_eq!(updated.records()[0].id().to_string(), "00112233445566778899aabbccddeeff");
+                let crate::model::data::RecordData::Note(note) = updated.records()[0].data() else {
+                    unreachable!("fixture is a note");
+                };
+                prop_assert_eq!(note.body.expose(), body.as_str());
             }
         }
     }
@@ -268,6 +287,41 @@ mod fast {
         assert_eq!(
             vault.unlock(&bytes, "wrong").err(),
             Some(VaultError::UnlockFailure)
+        );
+    }
+
+    #[test]
+    fn encrypted_rotation_preserves_all_golden_record_kinds() {
+        use serde_json::{Value, from_slice, from_str, json, to_vec};
+
+        let records: Vec<_> = [
+            include_str!("../../../tests/fixtures/records/login.json"),
+            include_str!("../../../tests/fixtures/records/api_key.json"),
+            include_str!("../../../tests/fixtures/records/note.json"),
+            include_str!("../../../tests/fixtures/records/otp.json"),
+            include_str!("../../../tests/fixtures/records/passkey.json"),
+            include_str!("../../../tests/fixtures/records/ssh_key.json"),
+        ]
+        .into_iter()
+        .map(|golden| from_str::<Value>(golden).unwrap()["records"][0].take())
+        .collect();
+        let mut expected = json!({"revision": 7, "records": records});
+        let mut vault = vault(42);
+        let (before, _) = file(&mut vault, 1, &to_vec(&expected).unwrap());
+        let original = vault.unlock(&before, "old").unwrap();
+        assert_eq!(
+            from_slice::<Value>(&original.snapshot().encode().unwrap()).unwrap(),
+            expected
+        );
+
+        let after = vault
+            .change_password(&before, "old", "new", None, WeakPassword::Allow)
+            .unwrap();
+        let rotated = vault.unlock(&after, "new").unwrap();
+        expected["revision"] = 8.into();
+        assert_eq!(
+            from_slice::<Value>(&rotated.snapshot().encode().unwrap()).unwrap(),
+            expected
         );
     }
 }
