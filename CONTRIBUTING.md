@@ -13,16 +13,9 @@ Report security problems privately, as described in [SECURITY.md](SECURITY.md). 
 
 ## Setting up
 
-Install a current stable Rust toolchain with `rustfmt` and `clippy`, and Node.js 22 for the development-only TrueNorth tooling.
+Install a current stable Rust toolchain with `rustfmt` and `clippy`.
 
-```sh
-npm ci
-git config core.hooksPath .githooks
-```
-
-The hooks in `.githooks/` check that commit subjects follow Conventional Commits and delete some local topic branches after they merge.
-
-Name topic branches `<type>/<short-description>`, where the type is one of the commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`. The `post-merge` hook runs when you are on `main` and removes only branches with one of those prefixes that it can prove are merged. After a squash merge it can prove this only while the branch content matches the tip of `main`, so remove leftovers by hand with `git branch -D`.
+Name topic branches `<type>/<short-description>`, where the type is one of the commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
 
 Run these before you push. They are the same checks CI runs.
 
@@ -31,6 +24,7 @@ cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 cargo build --locked
+cargo deny check
 ```
 
 ## How a change is made

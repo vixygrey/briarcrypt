@@ -62,4 +62,4 @@ Ruskey uses maintained libraries for Argon2id and XChaCha20-Poly1305 and does no
 
 ## Dependencies and scanning
 
-Dependabot (npm, Cargo, and GitHub Actions), secret scanning with push protection, CodeQL for Rust and workflows, and `zizmor` run on this repository. CI audits the development dependencies today. A Rust dependency policy check with `cargo deny` is planned with the first Core code ([ADR 0004](specs/adr/0004-crate-structure-and-dependencies.md)).
+Dependabot (Cargo and GitHub Actions), `cargo deny` ([ADR 0004](specs/adr/0004-crate-structure-and-dependencies.md)), secret scanning with push protection, CodeQL for Rust and workflows, and `zizmor` run on this repository.
