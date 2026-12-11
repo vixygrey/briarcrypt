@@ -27,16 +27,16 @@
         "0010",
         "0015"
       ],
-      "scope": "Create the `ruskey-core` and `ruskey` workspace and the test seams, then implement the strict envelope codec (`key_epoch`, slot list, and 132-byte password slot with key commitment), NFC password normalization, key derivation and HKDF key commitment/wrapping, vault creation, unlock, password change (with optional KDF upgrade), `rekey` (DEK rotation), offline password-strength warnings, and the store: permissions, lock, encrypted backup, atomic publication, and explicit recovery. The hardware slot body is added by the hardware unlock issue.",
+      "scope": "Create the `briarcrypt-core` and `briarcrypt` workspace and the test seams, then implement the strict envelope codec (`key_epoch`, slot list, and 132-byte password slot with key commitment), NFC password normalization, key derivation and HKDF key commitment/wrapping, vault creation, unlock, password change (with optional KDF upgrade), `rekey` (DEK rotation), offline password-strength warnings, and the store: permissions, lock, encrypted backup, atomic publication, and explicit recovery. The hardware slot body is added by the hardware unlock issue.",
       "acceptance": [
         "A new vault unlocks with its password (in any canonically equivalent NFC/NFD form). A wrong password, key-commitment mismatch, corrupted wrapping, and a failed payload tag all return the same Unlock_Failure (1.4, 1.5).",
         "`rekey` generates a fresh DEK, increments `key_epoch`, drops hardware slots, and rejects the old password and old DEK (1.10).",
         "The decoder rejects malformed, oversized, `key_epoch == 0`, or out-of-bounds input before allocating memory or deriving a key (1.12, 2.2, 2.3, 12.8).",
         "A crash or injected failure at any step of a save leaves a complete authenticated generation, and a failure is never reported as saved (3.5 to 3.8).",
         "No plaintext secret or password appears in any vault directory file at any point of a save (1.6, 2.6, 3.13).",
-        "`ruskey-core` builds without terminal dependencies, `rust-version` and `rust-toolchain.toml` are pinned, and CI runs `cargo deny` (8.6, 17.4, 17.7)."
+        "`briarcrypt-core` builds without terminal dependencies, `rust-version` and `rust-toolchain.toml` are pinned, and CI runs `cargo deny` (8.6, 17.4, 17.7)."
       ],
-      "verification": "Run Properties 2 to 9 and the example and golden vector tests, the fault-injection tests for every step of the publication sequence, `cargo deny check`, and a build of `ruskey-core` alone.",
+      "verification": "Run Properties 2 to 9 and the example and golden vector tests, the fault-injection tests for every step of the publication sequence, `cargo deny check`, and a build of `briarcrypt-core` alone.",
       "depends_on": [
         30
       ]
@@ -136,7 +136,7 @@
       "adrs": [
         "0007"
       ],
-      "scope": "Implement the shared Clipboard_Service and backend trait, the macOS (hash-only watcher) and Linux X11/Wayland (zeroizing selection-owner watcher) backends, and `ruskey copy`. The default interval is 45 seconds and configurable within 5 to 600 seconds.",
+      "scope": "Implement the shared Clipboard_Service and backend trait, the macOS (hash-only watcher) and Linux X11/Wayland (zeroizing selection-owner watcher) backends, and `briarcrypt copy`. The default interval is 45 seconds and configurable within 5 to 600 seconds.",
       "acceptance": [
         "The copied value is cleared at the deadline only if the clipboard still holds it, and a newer value is never cleared (9.2, 9.3).",
         "A CLI copy is still cleared after the process exits, or the CLI says it cannot and refuses in non-interactive mode without `--allow-no-clear` (9.4, 9.9).",
@@ -213,7 +213,7 @@
         "0011",
         "0005"
       ],
-      "scope": "Validate and store passkey records, add them from a JSON document on a file or standard input, and list and delete them without ever displaying private key material. Ruskey does not sign in with passkeys in the MLP.",
+      "scope": "Validate and store passkey records, add them from a JSON document on a file or standard input, and list and delete them without ever displaying private key material. Briarcrypt does not sign in with passkeys in the MLP.",
       "acceptance": [
         "A passkey record stores the relying party ID, user handle, credential ID, display name, and private key only inside the encrypted snapshot (11.1).",
         "Listing shows relying party ID, display name, and creation time, and never private key material (11.2, 11.3).",
@@ -287,9 +287,9 @@
         "0013",
         "0015"
       ],
-      "scope": "Implement `ruskey sync` and `ruskey sync clone`: authenticate fetched snapshots, verify `key_epoch` and handle rekey transitions across peers, three-way merge by record `id` against the base file (with automatic monotonic HOTP counter merge), merge the wrapping slot list as one unit with a user notice on remote changes, report conflicts, warn on rollback, publish through the standard path, and push.",
+      "scope": "Implement `briarcrypt sync` and `briarcrypt sync clone`: authenticate fetched snapshots, verify `key_epoch` and handle rekey transitions across peers, three-way merge by record `id` against the base file (with automatic monotonic HOTP counter merge), merge the wrapping slot list as one unit with a user notice on remote changes, report conflicts, warn on rollback, publish through the standard path, and push.",
       "acceptance": [
-        "While sync is disabled, Ruskey makes no Git or network call (14.1).",
+        "While sync is disabled, Briarcrypt makes no Git or network call (14.1).",
         "`sync clone` warns about the absence of a local checkpoint and writes `vault.rsk` and `vault.rsk.base` only after authentication succeeds (14.13).",
         "A snapshot at the current epoch that fails authentication or has a lower `key_epoch` is rejected and the local vault is unchanged; a higher `key_epoch` prompts for the new Master_Password and merges unsynced local changes into the new epoch (14.4, 14.6, 14.7, 14.14).",
         "Divergent edits produce a reported conflict and never a silent winner (except HOTP-counter-only advancement), and remote slot-list updates notify the user (14.5, 14.10).",
@@ -528,7 +528,7 @@
         "0005",
         "0003"
       ],
-      "scope": "ADR 0016 specifies a post-MLP KDBX 4 bridge so mobile and desktop KeePass clients (such as KeePassDX, Strongbox, and KeePassXC) can open and edit Ruskey secrets without a Ruskey mobile app. The version 1 record schema in ADR 0005 already includes the fields and immutable 16-byte IDs required for a one-to-one mapping. Stage 1 delivers one-way encrypted KDBX 4 export (`ruskey export kdbx`). Stage 2 reads changes back (`ruskey import kdbx`) with a three-way merge by entry UUID against a local encrypted `KDBX_Base` file. Requirement 22 is the contract.",
+      "scope": "ADR 0016 specifies a post-MLP KDBX 4 bridge so mobile and desktop KeePass clients (such as KeePassDX, Strongbox, and KeePassXC) can open and edit Briarcrypt secrets without a Briarcrypt mobile app. The version 1 record schema in ADR 0005 already includes the fields and immutable 16-byte IDs required for a one-to-one mapping. Stage 1 delivers one-way encrypted KDBX 4 export (`briarcrypt export kdbx`). Stage 2 reads changes back (`briarcrypt import kdbx`) with a three-way merge by entry UUID against a local encrypted `KDBX_Base` file. Requirement 22 is the contract.",
       "acceptance": [
         "ADR 0016 is accepted with confirmed KeePassXC and KeePassDX field mappings, vault marker, and threat model updates (19.1, 22.1).",
         "Stage 1 exports an unlocked vault to a KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) via atomic rename without modifying the vault, using each record ID as the entry UUID (22.1 to 22.9).",
@@ -555,7 +555,7 @@
         "0010",
         "0015"
       ],
-      "scope": "ADR 0017 specifies an opt-in, off-by-default 256-bit offline recovery key for users who want a backup against forgetting the Master_Password without a hardware key. Format version 1 reserves slot type 3 (120-byte body) in ADR 0010 so this feature needs no format version 2 migration. The recovery key is generated from the OS RNG, displayed once with an embedded checksum, wraps the DEK with a 32-byte HKDF key commitment, resets a forgotten Master_Password while consuming the recovery slot, and is cleared on `ruskey rekey`. Requirement 23 is the contract.",
+      "scope": "ADR 0017 specifies an opt-in, off-by-default 256-bit offline recovery key for users who want a backup against forgetting the Master_Password without a hardware key. Format version 1 reserves slot type 3 (120-byte body) in ADR 0010 so this feature needs no format version 2 migration. The recovery key is generated from the OS RNG, displayed once with an embedded checksum, wraps the DEK with a 32-byte HKDF key commitment, resets a forgotten Master_Password while consuming the recovery slot, and is cleared on `briarcrypt rekey`. Requirement 23 is the contract.",
       "acceptance": [
         "ADR 0017 is accepted with the chosen human-readable encoding, checksum, and threat model updates (19.1, 23.1).",
         "Enrolling a recovery key writes a type 3 slot after Master_Password authentication and displays the key only once without persisting it anywhere (23.2, 23.3).",

@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use ruskey_core::{
+use briarcrypt_core::{
     fsx::{Filesystem, OsFilesystem},
     model::{
         change::{Change, ChangeResult, RecordDraft},

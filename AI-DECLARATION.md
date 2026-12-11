@@ -1,6 +1,6 @@
 # AI Declaration
 
-This page states how AI tools are used in Ruskey and what is expected of contributors who use them. The goal is for readers to know what they are looking at and who stands behind it.
+This page states how AI tools are used in Briarcrypt and what is expected of contributors who use them. The goal is for readers to know what they are looking at and who stands behind it.
 
 ## Summary
 

@@ -52,7 +52,7 @@ jobs:
       - name: Build Rust executable
         run: cargo build --locked
       - name: Build Rust core without the frontend
-        run: cargo build --locked -p ruskey-core
+        run: cargo build --locked -p briarcrypt-core
 
   store-macos:
     runs-on: macos-latest
@@ -61,5 +61,5 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
-      - run: cargo test --locked -p ruskey-core --test store
-      - run: cargo test --locked -p ruskey-core --lib config::tests
+      - run: cargo test --locked -p briarcrypt-core --test store
+      - run: cargo test --locked -p briarcrypt-core --lib config::tests

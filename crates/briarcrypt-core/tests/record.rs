@@ -1,8 +1,8 @@
-use proptest::prelude::*;
-use ruskey_core::{
+use briarcrypt_core::{
     model::record::{RecordFieldError, RecordId, RecordTimestamp},
     vault::crypto::CryptoRng,
 };
+use proptest::prelude::*;
 
 #[test]
 fn record_id_keeps_leading_zeroes_and_rejects_noncanonical_text() {

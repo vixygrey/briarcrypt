@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#16](https://github.com/vixygrey/ruskey/issues/16)
+Issue: [#16](https://github.com/vixygrey/briarcrypt/issues/16)
 Requirements: 10
 
 ## Context

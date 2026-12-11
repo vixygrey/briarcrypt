@@ -1,10 +1,10 @@
 # Security Policy
 
-Ruskey is a password manager, so security reports matter more here than in most projects. Thank you for taking the time to report one carefully.
+Briarcrypt is a password manager, so security reports matter more here than in most projects. Thank you for taking the time to report one carefully.
 
 ## Status and supported versions
 
-Ruskey is at the foundation stage. It has no release, and the executable does not yet handle secrets. Until the first beta is tagged, only the current `main` branch is supported. After the beta, this section will list the supported releases.
+Briarcrypt is at the foundation stage. It has no release, and the executable does not yet handle secrets. Until the first beta is tagged, only the current `main` branch is supported. After the beta, this section will list the supported releases.
 
 Do not store real secrets with a pre-release build.
 
@@ -31,7 +31,7 @@ If you used an AI tool to find or write up the issue, confirm the problem yourse
 - A first assessment, and a request for more detail if needed, within 14 days.
 - Coordinated disclosure: the fix is prepared privately, released, and then published as a GitHub security advisory that credits you unless you prefer otherwise.
 
-Ruskey is maintained by one person, so these are targets and not guarantees. If you hear nothing after 7 days, please follow up on the advisory.
+Briarcrypt is maintained by one person, so these are targets and not guarantees. If you hear nothing after 7 days, please follow up on the advisory.
 
 ## Scope
 
@@ -58,7 +58,7 @@ A report that restates a documented limit is still welcome if you think the limi
 
 ## Cryptography
 
-Ruskey uses maintained libraries for Argon2id and XChaCha20-Poly1305 and does not implement its own primitives. The design has not been independently audited. Version 1 does not use a FIPS-validated cryptographic module.
+Briarcrypt uses maintained libraries for Argon2id and XChaCha20-Poly1305 and does not implement its own primitives. The design has not been independently audited. Version 1 does not use a FIPS-validated cryptographic module.
 
 ## Dependencies and scanning
 

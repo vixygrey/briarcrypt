@@ -1,5 +1,5 @@
+use briarcrypt_core::vault::envelope::{Envelope, FormatError, PasswordSlot, decode, encode};
 use proptest::prelude::*;
-use ruskey_core::vault::envelope::{Envelope, FormatError, PasswordSlot, decode, encode};
 
 const PASSWORD: &str = include_str!("fixtures/password.hex");
 const RECOVERY: &str = include_str!("fixtures/reserved-recovery.hex");
@@ -69,7 +69,7 @@ fn slot() -> impl Strategy<Value = PasswordSlot> {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: ruskey, Property 2: Envelope round trip
+    // Feature: briarcrypt, Property 2: Envelope round trip
     #[test]
     fn envelope_round_trip(
         vault_id in any::<[u8; 16]>(),
@@ -91,7 +91,7 @@ proptest! {
         prop_assert_eq!(decode(&encoded).unwrap().envelope, input);
     }
 
-    // Feature: ruskey, Property 4: Structural rejection before key derivation
+    // Feature: briarcrypt, Property 4: Structural rejection before key derivation
     #[test]
     fn malformed_framing_and_kdf_are_rejected(
         cut in 0..214usize,

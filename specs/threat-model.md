@@ -1,6 +1,6 @@
-# Threat Model: Ruskey
+# Threat Model: Briarcrypt
 
-This document states what Ruskey protects, from whom, and what it does not protect. It satisfies [Requirement 19](requirements.md) and is the source for the README's limitations section. It describes version 1 and updates when an ADR changes a protection.
+This document states what Briarcrypt protects, from whom, and what it does not protect. It satisfies [Requirement 19](requirements.md) and is the source for the README's limitations section. It describes version 1 and updates when an ADR changes a protection.
 
 ## Assets
 
@@ -22,11 +22,11 @@ This document states what Ruskey protects, from whom, and what it does not prote
 | A3: Another local user | Can list processes and read world-readable files; cannot read the owner's files or memory |
 | A4: Local attacker with write access to the Vault_Directory | Can replace, truncate, or restore old files |
 | A5: Network observer | Sees Git traffic metadata only |
-| A6: Passive observer of the terminal session or logs | Sees what Ruskey prints or logs |
+| A6: Passive observer of the terminal session or logs | Sees what Briarcrypt prints or logs |
 
 | A7: Author of a crafted import export or `otpauth://` URI | Supplies a malformed, oversized, or deeply nested export file, ZIP archive (`.1pux`), CSV, JSON, or URI to trigger parser crashes, excessive allocation, or path traversal |
 
-Not assumed: an attacker who controls the operating system, the Ruskey binary, the user's terminal, or the unlocked process, or malware running as the same local OS user (which can read the user's files, ptrace or inspect same-user processes unless OS policy blocks it, read the live clipboard, and talk to a same-user unlock agent).
+Not assumed: an attacker who controls the operating system, the Briarcrypt binary, the user's terminal, or the unlocked process, or malware running as the same local OS user (which can read the user's files, ptrace or inspect same-user processes unless OS policy blocks it, read the live clipboard, and talk to a same-user unlock agent).
 
 ## Protections
 
@@ -48,21 +48,21 @@ Not assumed: an attacker who controls the operating system, the Ruskey binary, t
 
 These are documented so users are not misled.
 
-1. **Weak master password.** Argon2id slows guessing but cannot save a guessable password (A1). Ruskey warns when an offline estimator scores a password as weak, but users can override the warning.
-2. **Rollback and first-clone trust.** Authenticated encryption detects modification, not replacement by an older valid snapshot. A4 or A2 can restore an old version. Ruskey rejects a lower `key_epoch` and warns when a remote's `revision` is lower than the one in `vault.rsk.base`, but a machine doing its first `sync clone` has no prior base file and relies on the user verifying the reported epoch and revision.
+1. **Weak master password.** Argon2id slows guessing but cannot save a guessable password (A1). Briarcrypt warns when an offline estimator scores a password as weak, but users can override the warning.
+2. **Rollback and first-clone trust.** Authenticated encryption detects modification, not replacement by an older valid snapshot. A4 or A2 can restore an old version. Briarcrypt rejects a lower `key_epoch` and warns when a remote's `revision` is lower than the one in `vault.rsk.base`, but a machine doing its first `sync clone` has no prior base file and relies on the user verifying the reported epoch and revision.
 3. **Compromised host or same-user malware.** A keylogger, a debugger, a memory dump, root access, or malware running under the same OS user account defeats local protections after unlock.
 4. **Unlocked process.** While the vault is unlocked, the decrypted data is in memory. Zeroizing reduces, but does not eliminate, copies in swap, core dumps, terminal buffers, or reallocated strings. The core clears its owned normalized password buffer, but dependencies such as the password strength estimator may retain temporary copies that the core cannot clear.
 5. **Clipboard.** History managers, other applications, and remote desktop tools can read or retain copied values. On Linux (X11 and Wayland), the detached watcher must hold the copied plaintext in memory while it owns the selection so pastes succeed. Clearing is best effort.
 6. **Terminal capture.** Revealed values appear on screen and in scrollback.
-7. **Deleted data and password rotation vs. rekeying.** Deleting or editing a secret does not remove it from `vault.rsk.bak` or Git history. Routine password change (`ruskey passwd`) re-wraps the existing DEK rather than generating a new one: anyone who holds an old password together with any old snapshot can recover that DEK, decrypt **past and future** snapshots of that key epoch, and forge snapshots (including slot-list updates that sync would accept). Recovering from a suspected password or snapshot compromise requires running `ruskey rekey` ([ADR 0015](adr/0015-vault-rekeying.md)) to rotate the DEK and advance `key_epoch`, changing the affected secrets at their relying services, and replacing exposed Git history.
+7. **Deleted data and password rotation vs. rekeying.** Deleting or editing a secret does not remove it from `vault.rsk.bak` or Git history. Routine password change (`briarcrypt passwd`) re-wraps the existing DEK rather than generating a new one: anyone who holds an old password together with any old snapshot can recover that DEK, decrypt **past and future** snapshots of that key epoch, and forge snapshots (including slot-list updates that sync would accept). Recovering from a suspected password or snapshot compromise requires running `briarcrypt rekey` ([ADR 0015](adr/0015-vault-rekeying.md)) to rotate the DEK and advance `key_epoch`, changing the affected secrets at their relying services, and replacing exposed Git history.
 8. **No recovery in the MLP.** The first release has no recovery key; losing the master password (when no enrolled hardware credential is available) loses the vault. An opt-in offline recovery key is planned after the beta ([ADR 0017](adr/0017-offline-recovery-key.md)).
-9. **Import files.** Provider exports are plaintext. Ruskey reads them in memory and does not delete them. The user must dispose of them securely.
+9. **Import files.** Provider exports are plaintext. Briarcrypt reads them in memory and does not delete them. The user must dispose of them securely.
 10. **Metadata outside the file.** The file path, size, modification times, Git commit metadata, and push timing are visible to whoever can see them.
 11. **Dishonest storage.** Durability depends on the filesystem honoring `fsync` and atomic rename. Network filesystems are unsupported.
 12. **Not FIPS-validated.** Version 1 does not use a validated cryptographic module (post-MLP issue #28).
-13. **Hardware keys.** Hardware unlock ([ADR 0010](adr/0010-hardware-unlock.md)) inherits the key vendor's security properties and PIN policy. The hmac-secret output exists in host memory while unlocking. Removing a lost key's slot keeps the same DEK, so someone who has the lost key, its PIN, and any older snapshot from that epoch can recover the DEK and decrypt **past and future** snapshots of that epoch or forge snapshots. Whenever a hardware key may have been stolen alongside a snapshot, run `ruskey rekey` ([ADR 0015](adr/0015-vault-rekeying.md)), re-enroll remaining keys, and rotate secrets.
-14. **Supply chain.** Ruskey relies on third-party crates. Mitigations are a locked dependency set, advisory scanning (`cargo deny`), and an ADR for key-handling dependencies (ADR 0004). They do not eliminate the risk.
-15. **Child-process environment variables (`ruskey exec`).** `ruskey exec` avoids plaintext `.env` files and shell history by setting secrets in the environment of one spawned child process. While that child runs, any code inside the child process, child processes it spawns that inherit its environment, and same-user tools able to inspect process environments can read those variables.
+13. **Hardware keys.** Hardware unlock ([ADR 0010](adr/0010-hardware-unlock.md)) inherits the key vendor's security properties and PIN policy. The hmac-secret output exists in host memory while unlocking. Removing a lost key's slot keeps the same DEK, so someone who has the lost key, its PIN, and any older snapshot from that epoch can recover the DEK and decrypt **past and future** snapshots of that epoch or forge snapshots. Whenever a hardware key may have been stolen alongside a snapshot, run `briarcrypt rekey` ([ADR 0015](adr/0015-vault-rekeying.md)), re-enroll remaining keys, and rotate secrets.
+14. **Supply chain.** Briarcrypt relies on third-party crates. Mitigations are a locked dependency set, advisory scanning (`cargo deny`), and an ADR for key-handling dependencies (ADR 0004). They do not eliminate the risk.
+15. **Child-process environment variables (`briarcrypt exec`).** `briarcrypt exec` avoids plaintext `.env` files and shell history by setting secrets in the environment of one spawned child process. While that child runs, any code inside the child process, child processes it spawns that inherit its environment, and same-user tools able to inspect process environments can read those variables.
 16. **Unlock agent (post-MLP).** If a user enables the agent ([ADR 0014](adr/0014-unlock-agent.md)), the DEK stays in memory for up to the configured lifetime, and any process running as the same user can ask the agent to decrypt secrets during that time. Peer-credential checks stop other users, not same-user malware. The agent is off by default and does not exist in the MLP.
 
 ## Review

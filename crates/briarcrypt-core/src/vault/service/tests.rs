@@ -160,7 +160,7 @@ mod fast {
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(128))]
 
-        // Feature: ruskey, Property 3: Authenticated header, key commitment, and payload
+        // Feature: briarcrypt, Property 3: Authenticated header, key commitment, and payload
         #[test]
         fn authentication_does_not_reveal_failure_stage(seed in 1..=u64::MAX, offset in any::<usize>(), mask in 1..=255u8) {
             let mut vault = vault(seed);
@@ -173,7 +173,7 @@ mod fast {
             prop_assert_eq!(vault.unlock(&tampered, "old").err(), Some(VaultError::UnlockFailure));
         }
 
-        // Feature: ruskey, Property 4: Structural rejection before key derivation
+        // Feature: briarcrypt, Property 4: Structural rejection before key derivation
         #[test]
         fn nul_rejected_even_before_envelope_parsing(prefix in "[a-z]{0,16}", suffix in "[a-z]{0,16}") {
             let bad = format!("{prefix}\0{suffix}");
@@ -183,7 +183,7 @@ mod fast {
             prop_assert_eq!(vault.rekey(&[], "old", &bad, None, WeakPassword::Allow), Err(VaultError::InvalidPassword));
         }
 
-        // Feature: ruskey, Property 5: Fresh nonces on every write
+        // Feature: briarcrypt, Property 5: Fresh nonces on every write
         #[test]
         fn identical_snapshots_use_fresh_nonces(seed in 1..=u64::MAX) {
             let mut vault = vault(seed);
@@ -196,7 +196,7 @@ mod fast {
             prop_assert_ne!(decoded.ciphertext, second.ciphertext);
         }
 
-        // Feature: ruskey, Property 7: Password change and rekey preserve content
+        // Feature: briarcrypt, Property 7: Password change and rekey preserve content
         #[test]
         fn rotations_preserve_records_and_apply_key_policy(seed in 1..=u64::MAX, record in any::<u64>(), epoch in 1..u32::MAX) {
             let mut vault = vault(seed);
@@ -309,7 +309,7 @@ mod fast {
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(128))]
 
-        // Feature: ruskey, Property 1: Vault round trip
+        // Feature: briarcrypt, Property 1: Vault round trip
         #[test]
         fn added_records_round_trip_with_canonically_equivalent_passwords(
             seed in 1..=u64::MAX,

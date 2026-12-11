@@ -2,12 +2,12 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#14](https://github.com/vixygrey/ruskey/issues/14)
+Issue: [#14](https://github.com/vixygrey/briarcrypt/issues/14)
 Requirements: 9
 
 ## Context
 
-Requirement 9 asks Ruskey to clear a copied secret after 45 seconds by default, and not to clear a newer value that another application placed on the clipboard. The TUI is long-lived and can schedule the clear in-process. A CLI `copy` command exits immediately, so something else must clear the clipboard. Clipboard behavior differs by platform: macOS has a single pasteboard that Ruskey can read and write; X11 has selections owned by a live process; Wayland restricts background clipboard access in many compositors. Clipboard history managers can retain values regardless.
+Requirement 9 asks Briarcrypt to clear a copied secret after 45 seconds by default, and not to clear a newer value that another application placed on the clipboard. The TUI is long-lived and can schedule the clear in-process. A CLI `copy` command exits immediately, so something else must clear the clipboard. Clipboard behavior differs by platform: macOS has a single pasteboard that Briarcrypt can read and write; X11 has selections owned by a live process; Wayland restricts background clipboard access in many compositors. Clipboard history managers can retain values regardless.
 
 ## Options considered
 

@@ -1,4 +1,4 @@
-use ruskey_core::model::{
+use briarcrypt_core::model::{
     data::{Note, RecordData, RecordKind},
     record::{Record, RecordFields, RecordId, RecordTimestamp},
     secret::SecretText,

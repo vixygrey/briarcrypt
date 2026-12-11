@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#15](https://github.com/vixygrey/ruskey/issues/15)
+Issue: [#15](https://github.com/vixygrey/briarcrypt/issues/15)
 Requirements: 12, 2.1, 2.2, 2.4, 1.7
 Amends: [ADR 0001](0001-encrypted-vault-format.md) (envelope layout) and [ADR 0002](0002-password-key-wrapping.md) (wrapping layout, key commitment, and associated data). Amended by [ADR 0015](0015-vault-rekeying.md) (`key_epoch` and DEK rotation). Everything else in those ADRs stands.
 
@@ -16,7 +16,7 @@ Losing a hardware key must not lock the user out, and removing the last unlock m
 
 **Protocol**
 
-1. **FIDO2/CTAP2 `hmac-secret`.** The authenticator returns 32 deterministic bytes for a credential and a salt Ruskey supplies. Works with many FIDO2 keys, usually with touch and PIN. Needs a CTAP2 library and USB HID access. The secret reaches host memory, like the master password does.
+1. **FIDO2/CTAP2 `hmac-secret`.** The authenticator returns 32 deterministic bytes for a credential and a salt Briarcrypt supplies. Works with many FIDO2 keys, usually with touch and PIN. Needs a CTAP2 library and USB HID access. The secret reaches host memory, like the master password does.
 2. **YubiKey HMAC-SHA1 challenge-response.** Simple, but specific to one vendor's OTP slot.
 3. **PIV or OpenPGP card keys.** Heavier setup and more interface.
 4. **Hardware as a second factor combined with the password into one key.** The key alone cannot unlock, and losing it loses the vault.
@@ -64,22 +64,22 @@ Rules:
 ### Behavior
 
 - All slots wrap the same DEK. The payload encryption is unchanged.
-- **Enrollment** requires a successful unlock and device touch, plus PIN where the device or the flag requires user verification. Ruskey creates a non-resident credential, draws a random 32-byte salt, obtains the hmac-secret output, wraps the DEK, adds the slot, and publishes through ADR 0003 with a fresh payload nonce. Enrolling never changes the DEK.
+- **Enrollment** requires a successful unlock and device touch, plus PIN where the device or the flag requires user verification. Briarcrypt creates a non-resident credential, draws a random 32-byte salt, obtains the hmac-secret output, wraps the DEK, adds the slot, and publishes through ADR 0003 with a fresh payload nonce. Enrolling never changes the DEK.
 - **Unlock** by hardware finds the matching slot, asks the device for the hmac-secret, derives the key, and unwraps the DEK. Any failure after the slot is chosen returns the same `UnlockFailure` as other causes. A missing device reports that the device is unavailable and offers the password (Requirement 12.6).
 - **Removal** deletes one hardware slot. The password slot cannot be removed, so the vault always has an unlock method (Requirement 12.4). There is no hardware-only vault.
 - **Password change (`passwd`)** rewraps only the password slot (new salt, new key commitment, new nonce) and rewrites the payload under a fresh nonce because the header changed. Hardware slots and `key_epoch` are untouched.
-- **Lost or stolen key:** unlock with the password and remove the lost slot. Because removing a slot keeps the same DEK, someone who holds the lost key, its PIN, and any older snapshot (from a backup or Git remote) can recover that DEK and read **past and future** snapshots encrypted under that epoch, or forge snapshots. Therefore, whenever a hardware key may have been stolen or exposed alongside any snapshot, run `ruskey rekey` ([ADR 0015](0015-vault-rekeying.md)) to generate a fresh DEK, increment `key_epoch`, and re-enroll remaining hardware keys, and rotate secrets stored in the vault.
+- **Lost or stolen key:** unlock with the password and remove the lost slot. Because removing a slot keeps the same DEK, someone who holds the lost key, its PIN, and any older snapshot (from a backup or Git remote) can recover that DEK and read **past and future** snapshots encrypted under that epoch, or forge snapshots. Therefore, whenever a hardware key may have been stolen or exposed alongside any snapshot, run `briarcrypt rekey` ([ADR 0015](0015-vault-rekeying.md)) to generate a fresh DEK, increment `key_epoch`, and re-enroll remaining hardware keys, and rotate secrets stored in the vault.
 - **No recovery key in the MLP:** version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) so an opt-in offline recovery key ([ADR 0017](0017-offline-recovery-key.md)) can be added after the beta without a format version 2 migration. Nothing in the MLP writes a type 3 slot.
 - **Slot limits:** at most 8 slots in total.
 - Slot types beyond 1, 2, and reserved type 3 need a new ADR before the beta tag, or a new format version after it.
 
-### Confirmation by prototype (task 8.1, [#31](https://github.com/vixygrey/ruskey/issues/31))
+### Confirmation by prototype (task 8.1, [#31](https://github.com/vixygrey/briarcrypt/issues/31))
 
 The slot structure and the password slot are fixed now so the envelope codec can be written. Details of type 2 that depend on real devices are provisional and are confirmed by a prototype before task 8.2: the relying-party ID string, the credential type and user-verification handling, the maximum credential ID size, and the choice of CTAP library (`ctap-hid-fido2` is the first candidate and is subject to ADR 0004's dependency rules). If the prototype changes any of these, amend this ADR in a pull request before the beta tag. Only the type 2 body may change. The slot list, the password slot, and the rules above do not depend on the prototype.
 
 ## Consequences
 
-The envelope codec and golden vectors are written for the slot list from the start, so there is no later migration for hardware unlock. The header is variable length, so the decoder bounds and walks it with care and is fuzzed. Hardware unlock puts the key vendor's properties and PIN policy inside Ruskey's trust, which the threat model records. The hmac-secret output exists in host memory while unlocking.
+The envelope codec and golden vectors are written for the slot list from the start, so there is no later migration for hardware unlock. The header is variable length, so the decoder bounds and walks it with care and is fuzzed. Hardware unlock puts the key vendor's properties and PIN policy inside Briarcrypt's trust, which the threat model records. The hmac-secret output exists in host memory while unlocking.
 
 ## Verification
 

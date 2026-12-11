@@ -2,7 +2,7 @@
 
 Status: Proposed | Accepted | Superseded by NNNN | Rejected
 Date: YYYY-MM-DD (set when Accepted)
-Issue: [#N](https://github.com/vixygrey/ruskey/issues/N)
+Issue: [#N](https://github.com/vixygrey/briarcrypt/issues/N)
 Requirements: list the requirement numbers or criteria this decision settles
 Supersedes: NNNN (omit if none)
 

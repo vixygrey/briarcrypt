@@ -1,8 +1,8 @@
-# Design Document: Ruskey
+# Design Document: Briarcrypt
 
 ## Overview
 
-This document describes how Ruskey satisfies the [requirements](requirements.md). All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](adr/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](adr/0014-unlock-agent.md), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md), and [ADR 0017](adr/0017-offline-recovery-key.md) remain Proposed. The threat model is in [threat-model.md](threat-model.md).
+This document describes how Briarcrypt satisfies the [requirements](requirements.md). All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](adr/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](adr/0014-unlock-agent.md), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md), and [ADR 0017](adr/0017-offline-recovery-key.md) remain Proposed. The threat model is in [threat-model.md](threat-model.md).
 
 ### Key decisions
 
@@ -36,12 +36,12 @@ This document describes how Ruskey satisfies the [requirements](requirements.md)
 
 ```mermaid
 flowchart TD
-    subgraph Binary["ruskey binary"]
+    subgraph Binary["briarcrypt binary"]
         CLI["CLI (clap)"]
         TUI["TUI (ratatui)"]
         CFG["Config resolver"]
     end
-    subgraph Core["ruskey-core (no terminal dependency)"]
+    subgraph Core["briarcrypt-core (no terminal dependency)"]
         VS["Vault_Service"]
         ST["Store: lock, backup, atomic publish, recovery"]
         CR["Crypto: Argon2id, XChaCha20-Poly1305, RNG"]
@@ -83,7 +83,7 @@ The Core owns every rule that affects secrets. The Frontends parse input, render
 
 | Boundary                      | Trusted                     | Untrusted                                   |
 | ----------------------------- | --------------------------- | ------------------------------------------- |
-| Process memory while unlocked | Ruskey process              | Other processes, swap, core dumps           |
+| Process memory while unlocked | Briarcrypt process              | Other processes, swap, core dumps           |
 | Vault_Directory               | Owner of the directory      | Other local users, symlinks, stale files    |
 | Vault_File bytes              | Nothing until authenticated | Any reader, any Git remote                  |
 | Import file                   | Nothing until validated     | Provider export formats                     |
@@ -133,7 +133,7 @@ The signatures below are design-level Rust and show shape, not final code.
 
 ```text
 crates/
-  ruskey-core/src/
+  briarcrypt-core/src/
     lib.rs
     error.rs            # VaultError and its categories
     secret.rs           # Secret<T>, redacting Debug/Display, zeroize
@@ -153,7 +153,7 @@ crates/
     import/             # one module per provider
     sync/
     config.rs
-  ruskey/src/
+  briarcrypt/src/
     main.rs
     cli/
     tui/
@@ -204,7 +204,7 @@ See [Data models](#data-models). Validation (`SecretRecord::validate`) enforces 
 
 ### Password_Generator
 
-`generate_os(&GeneratorRequest)` returns a redacted secret plus entropy and warning information. `generate` accepts an injected `CryptoRng` for deterministic verification. Password mode samples each selected class after exclusions, fills the remaining positions uniformly from the combined alphabet, and applies a Fisher-Yates shuffle. Its alphabet-space figure is an upper bound because required class coverage changes the distribution. Passphrase mode samples independently from the complete embedded EFF long list and joins the words with the separator verbatim. The original list contains hyphenated words, so splitting on a separator is not always a reliable way to count words. See ADR 0008 for bounds and [third-party notices](../crates/ruskey-core/data/THIRD_PARTY_NOTICES.md) for attribution.
+`generate_os(&GeneratorRequest)` returns a redacted secret plus entropy and warning information. `generate` accepts an injected `CryptoRng` for deterministic verification. Password mode samples each selected class after exclusions, fills the remaining positions uniformly from the combined alphabet, and applies a Fisher-Yates shuffle. Its alphabet-space figure is an upper bound because required class coverage changes the distribution. Passphrase mode samples independently from the complete embedded EFF long list and joins the words with the separator verbatim. The original list contains hyphenated words, so splitting on a separator is not always a reliable way to count words. See ADR 0008 for bounds and [third-party notices](../crates/briarcrypt-core/data/THIRD_PARTY_NOTICES.md) for attribution.
 
 ### OTP_Engine
 
@@ -212,7 +212,7 @@ HOTP follows RFC 4226 and TOTP follows RFC 6238 with SHA-1, SHA-256, and SHA-512
 
 ### Passkey_Manager
 
-Stores and lists passkey records and deletes them through `apply`. It exposes no accessor that returns private key bytes to a Frontend. Whether Ruskey also acts as an authenticator is decided in ADR 0011 and is outside the MLP.
+Stores and lists passkey records and deletes them through `apply`. It exposes no accessor that returns private key bytes to a Frontend. Whether Briarcrypt also acts as an authenticator is decided in ADR 0011 and is outside the MLP.
 
 ### Clipboard_Service
 
@@ -228,7 +228,7 @@ Each adapter implements `parse(reader) -> Result<ImportPlan, ImportError>`. `Imp
 
 ### Sync_Engine
 
-Opt-in and explicit (`ruskey sync`), with no daemon. It never reads the Master_Password and works with the DEK of the unlocked vault.
+Opt-in and explicit (`briarcrypt sync`), with no daemon. It never reads the Master_Password and works with the DEK of the unlocked vault.
 
 ```rust
 pub trait GitTransport {
@@ -241,7 +241,7 @@ pub trait GitTransport {
 
 The MLP has one implementation, `GitCli`, which runs the user's `git` executable with arguments passed directly (never through a shell) and never force-pushes. A fake implementation serves tests. A `gix` implementation can be added behind a Cargo feature when ADR 0013's adoption criteria are met.
 
-Second-machine setup (`ruskey sync clone <remote>`) refuses if a local `vault.rsk` already exists, warns that no prior local checkpoint exists, fetches `vault.rsk` into memory, authenticates it with the user's Master_Password or enrolled hardware credential, reports `key_epoch` and `revision`, and writes both `vault.rsk` and `vault.rsk.base` atomically under `vault.lock`.
+Second-machine setup (`briarcrypt sync clone <remote>`) refuses if a local `vault.rsk` already exists, warns that no prior local checkpoint exists, fetches `vault.rsk` into memory, authenticates it with the user's Master_Password or enrolled hardware credential, reports `key_epoch` and `revision`, and writes both `vault.rsk` and `vault.rsk.base` atomically under `vault.lock`.
 
 Pull flow: fetch, check `remote.key_epoch` against `local.key_epoch` (reject if lower; prompt for the new Master_Password and transition epochs under ADR 0015 if higher; authenticate with the unlocked DEK if equal and reject on failure), compare the remote `revision` with the one in `vault.rsk.base` (warn and confirm if lower), three-way merge by record `id` against the base (merging HOTP-counter-only differences to `max(local, remote)`), merge the wrapping slot list as one unit (notifying the user when a remote slot-list change is adopted), return remaining conflicts as data for the user to resolve, publish through the standard path with `revision` above both sides, then write the new `vault.rsk.base` and push. Without a base file there is no ancestor: records on one side only are kept, differing records are conflicts, and deletions are not detected.
 
@@ -249,7 +249,7 @@ Pull flow: fetch, check `remote.key_epoch` against `local.key_epoch` (reject if 
 
 `Config::load` resolves each setting independently from command-line options, environment variables, the TOML file, then built-in defaults. The resolved value records its source. The supported TOML keys are `vault`, `clipboard_seconds`, and `autolock_seconds`; unknown keys are rejected and error messages do not print supplied values. Relative vault overrides are relative to the process's working directory.
 
-The file lives at `$XDG_CONFIG_HOME/ruskey/config.toml` (fallback `~/.config/ruskey/config.toml`) on Linux and `~/Library/Application Support/ruskey/config.toml` on macOS. Relative XDG base paths are ignored. A missing file contributes no settings, and reading configuration never creates a file. Explicit creation writes mode 0600 without replacing an existing file. See ADR 0006 for the vault path and timeout defaults.
+The file lives at `$XDG_CONFIG_HOME/briarcrypt/config.toml` (fallback `~/.config/briarcrypt/config.toml`) on Linux and `~/Library/Application Support/briarcrypt/config.toml` on macOS. Relative XDG base paths are ignored. A missing file contributes no settings, and reading configuration never creates a file. Explicit creation writes mode 0600 without replacing an existing file. See ADR 0006 for the vault path and timeout defaults.
 
 ### CLI
 
@@ -257,35 +257,35 @@ Command surface (ADR 0006 settles input, output, defaults, and exit codes):
 
 | Command                                       | Purpose                                              | Requirements |
 | --------------------------------------------- | ---------------------------------------------------- | ------------ |
-| `ruskey init`                                 | Create a vault, check password strength, warn about password loss | 1.1, 1.8, 1.11 |
-| `ruskey add`                                  | Add a record; secret value from prompt, stdin, or fd | 5.1, 7.2     |
-| `ruskey get <record>...`                      | Print one field (TTY-guarded unless `--reveal`) or batch `--json` | 5.2, 7.3, 7.4 |
-| `ruskey list`, `ruskey search <q>`            | Show records without secret values                   | 5.6, 5.8     |
-| `ruskey edit <record>`, `ruskey rm <record>`  | Change (with concurrency check) or delete by ID, prefix, or name | 5.3, 5.4     |
-| `ruskey exec --env VAR=REC[:FIELD] -- <cmd>`  | Run one child process with secrets in its environment | 7.9          |
-| `ruskey gen`                                  | Generate a password or passphrase                    | 6            |
-| `ruskey passwd`                               | Change the Master_Password (and optionally raise KDF cost) | 1.7, 1.11    |
-| `ruskey rekey`                                | Rotate the DEK, increment `key_epoch`, drop hardware slots | 1.10, 1.11   |
-| `ruskey recover`                              | Restore from the Backup_File                         | 3.10, 3.11   |
-| `ruskey copy <record>`                        | Copy with clearing                                   | 9            |
-| `ruskey otp <record>`                         | Show a code (standalone `otp` or `login` with `otp`) | 10           |
-| `ruskey import <provider>`                    | Import from 1Password, Bitwarden, LastPass, or Apple Passwords | 13           |
-| `ruskey sync`, `ruskey sync clone <remote>`   | Git sync or second-machine clone setup               | 14           |
-| `ruskey tui` (or no subcommand on a terminal) | Start the TUI                                        | 8            |
+| `briarcrypt init`                                 | Create a vault, check password strength, warn about password loss | 1.1, 1.8, 1.11 |
+| `briarcrypt add`                                  | Add a record; secret value from prompt, stdin, or fd | 5.1, 7.2     |
+| `briarcrypt get <record>...`                      | Print one field (TTY-guarded unless `--reveal`) or batch `--json` | 5.2, 7.3, 7.4 |
+| `briarcrypt list`, `briarcrypt search <q>`            | Show records without secret values                   | 5.6, 5.8     |
+| `briarcrypt edit <record>`, `briarcrypt rm <record>`  | Change (with concurrency check) or delete by ID, prefix, or name | 5.3, 5.4     |
+| `briarcrypt exec --env VAR=REC[:FIELD] -- <cmd>`  | Run one child process with secrets in its environment | 7.9          |
+| `briarcrypt gen`                                  | Generate a password or passphrase                    | 6            |
+| `briarcrypt passwd`                               | Change the Master_Password (and optionally raise KDF cost) | 1.7, 1.11    |
+| `briarcrypt rekey`                                | Rotate the DEK, increment `key_epoch`, drop hardware slots | 1.10, 1.11   |
+| `briarcrypt recover`                              | Restore from the Backup_File                         | 3.10, 3.11   |
+| `briarcrypt copy <record>`                        | Copy with clearing                                   | 9            |
+| `briarcrypt otp <record>`                         | Show a code (standalone `otp` or `login` with `otp`) | 10           |
+| `briarcrypt import <provider>`                    | Import from 1Password, Bitwarden, LastPass, or Apple Passwords | 13           |
+| `briarcrypt sync`, `briarcrypt sync clone <remote>`   | Git sync or second-machine clone setup               | 14           |
+| `briarcrypt tui` (or no subcommand on a terminal) | Start the TUI                                        | 8            |
 
 Exit codes: 0 success, 2 usage error, 10 Unlock_Failure, 11 not found, 12 lock contention, 13 conflict, 14 input or output error, 15 corrupt or unsupported vault. A command that needs the password but has no terminal, no stdin, and no file descriptor fails with a usage error instead of hanging.
 
 ### Unlock_Agent (post-MLP)
 
-Specified in ADR 0014 and Requirement 21. It is a third consumer of `Vault_Service`, not a new storage path: the agent holds the DEK, and each request reads, authenticates, decrypts, answers, and zeroizes the snapshot under the same `vault.lock`. The CLI gains `ruskey unlock` and `ruskey lock`. The agent code lives in the `ruskey` binary crate so that Core stays free of sockets and `unsafe`.
+Specified in ADR 0014 and Requirement 21. It is a third consumer of `Vault_Service`, not a new storage path: the agent holds the DEK, and each request reads, authenticates, decrypts, answers, and zeroizes the snapshot under the same `vault.lock`. The CLI gains `briarcrypt unlock` and `briarcrypt lock`. The agent code lives in the `briarcrypt` binary crate so that Core stays free of sockets and `unsafe`.
 
 ### KDBX_Bridge (post-MLP)
 
-Specified in [ADR 0016](adr/0016-kdbx-export-and-sync-target.md) and Requirement 22. It lives in `ruskey-core` with no terminal dependency. Stage 1 (`ruskey export kdbx <path>`) writes an encrypted KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) through an exclusive temporary file and atomic rename, using each record's 16-byte `id` as the entry UUID and mapping `group:<path>` tags to KDBX groups. Stage 2 (`ruskey import kdbx <path>`) authenticates the KDBX file with `Export_Password`, performs a three-way merge by entry UUID against a local DEK-encrypted `KDBX_Base` file in `Vault_Directory`, publishes through `Vault_Service::apply`, and rewrites the KDBX file while preserving unrepresentable KDBX data.
+Specified in [ADR 0016](adr/0016-kdbx-export-and-sync-target.md) and Requirement 22. It lives in `briarcrypt-core` with no terminal dependency. Stage 1 (`briarcrypt export kdbx <path>`) writes an encrypted KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) through an exclusive temporary file and atomic rename, using each record's 16-byte `id` as the entry UUID and mapping `group:<path>` tags to KDBX groups. Stage 2 (`briarcrypt import kdbx <path>`) authenticates the KDBX file with `Export_Password`, performs a three-way merge by entry UUID against a local DEK-encrypted `KDBX_Base` file in `Vault_Directory`, publishes through `Vault_Service::apply`, and rewrites the KDBX file while preserving unrepresentable KDBX data.
 
 ### Offline Recovery Key (post-MLP)
 
-Specified in [ADR 0017](adr/0017-offline-recovery-key.md) and Requirement 23. Format version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) in the envelope codec so post-MLP vaults can enroll at most one opt-in 256-bit offline `Recovery_Key` without a format migration. `ruskey recovery enable` authenticates with the Master_Password, generates the key from `CryptoRng`, displays it once with a checksum, and writes the type 3 slot. `ruskey recovery reset-password` verifies the recovery slot's key commitment, unwraps the DEK, replaces the password slot at index 0, removes the consumed type 3 slot, and publishes through `Vault_Service`. `rekey` removes any type 3 slot.
+Specified in [ADR 0017](adr/0017-offline-recovery-key.md) and Requirement 23. Format version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) in the envelope codec so post-MLP vaults can enroll at most one opt-in 256-bit offline `Recovery_Key` without a format migration. `briarcrypt recovery enable` authenticates with the Master_Password, generates the key from `CryptoRng`, displays it once with a checksum, and writes the type 3 slot. `briarcrypt recovery reset-password` verifies the recovery slot's key commitment, unwraps the DEK, replaces the password slot at index 0, removes the consumed type 3 slot, and publishes through `Vault_Service`. `rekey` removes any type 3 slot.
 
 ### TUI
 
@@ -435,7 +435,7 @@ Passwords, keys, and decrypted values live in `Secret<T>`, a wrapper that zeroiz
 | Benchmarks      | `criterion`                                                           | Requirement 16                                                       |
 | Fuzz            | `cargo-fuzz` on `envelope::decode`, import parsers, `otpauth` parsing | Crash and allocation bugs on untrusted input                         |
 
-Property tests use the cheap `test-kdf` policy for speed. A small set of tests uses the production policy. Each property test carries a comment `Feature: ruskey, Property N: <title>`.
+Property tests use the cheap `test-kdf` policy for speed. A small set of tests uses the production policy. Each property test carries a comment `Feature: briarcrypt, Property N: <title>`.
 
 ### Configuration, documentation, and workflow requirements
 
@@ -531,7 +531,7 @@ _For any_ valid OTP credential, parsing the serialized `otpauth://` URI returns 
 
 ### Property 15: Clipboard clears only what it copied
 
-_For any_ sequence of external clipboard writes between a copy and its deadline, the Clipboard_Service clears the clipboard if and only if its content at the deadline equals the value Ruskey copied.
+_For any_ sequence of external clipboard writes between a copy and its deadline, the Clipboard_Service clears the clipboard if and only if its content at the deadline equals the value Briarcrypt copied.
 
 **Validates: Requirements 9.2, 9.3**
 

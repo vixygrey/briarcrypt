@@ -1,4 +1,4 @@
-# Implementation Plan: Ruskey
+# Implementation Plan: Briarcrypt
 
 ## Overview
 
@@ -9,7 +9,7 @@ Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 - One issue per independently verifiable slice. Each slice becomes one small pull request from a short-lived topic branch. Commits are Conventional Commits and include the issue number.
 - Post-MLP tasks 15, 18, and 19 depend on Proposed ADRs ([ADR 0014](adr/0014-unlock-agent.md), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md), and [ADR 0017](adr/0017-offline-recovery-key.md)), which must be Accepted before implementation starts (see the [ADR index](adr/README.md)).
 - Where a slice is larger than one pull request, file child issues and keep each pull request single-purpose.
-- Property tests use `proptest` with at least 100 cases. Each carries the comment `Feature: ruskey, Property N: <title>`.
+- Property tests use `proptest` with at least 100 cases. Each carries the comment `Feature: briarcrypt, Property N: <title>`.
 
 The first beta (issue #23) is the first release that holds user data. Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
 
@@ -25,8 +25,8 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - _Requirements: 19.1, 20.4, 20.5_
 
 - [x] 2. Vault core (#10)
-  - [x] 2.1 Create the `ruskey-core` and `ruskey` workspace, and add the `Filesystem` and `CryptoRng` test seams
-    - Pin `rust-version` in `Cargo.toml` and `rust-toolchain.toml`; add CI jobs for `cargo deny` (with `deny.toml`) and a build of `ruskey-core` alone.
+  - [x] 2.1 Create the `briarcrypt-core` and `briarcrypt` workspace, and add the `Filesystem` and `CryptoRng` test seams
+    - Pin `rust-version` in `Cargo.toml` and `rust-toolchain.toml`; add CI jobs for `cargo deny` (with `deny.toml`) and a build of `briarcrypt-core` alone.
     - _Requirements: 8.6, 17.3, 17.4, 17.7, 20.1, 20.2, 20.3_
   - [x] 2.2 Implement the envelope codec with strict decoding, including `key_epoch`, the slot list, and the 132-byte password slot with its 32-byte key commitment (the hardware slot body is added in task 8.2)
     - Write Property 2 (envelope round trip) and Property 4 (structural rejection before key derivation).
@@ -81,7 +81,7 @@ The first beta (issue #23) is the first release that holds user data. Format ver
   - [ ] 5.2 Implement macOS (hash-only watcher) and Linux X11/Wayland (zeroizing selection-owner watcher) backends
     - Add platform integration tests and record the per-platform limits for the README.
     - _Requirements: 9.4, 9.6, 17.2_
-  - [ ] 5.3 Add `ruskey copy` and the deadline and limitations notice
+  - [ ] 5.3 Add `briarcrypt copy` and the deadline and limitations notice
     - _Requirements: 9.1, 9.4, 9.5, 9.9_
 
 - [ ] 6. Keyboard-driven TUI (#13)
@@ -121,7 +121,7 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - _Requirements: 13.2, 13.3, 13.4, 13.5, 13.9, 13.10_
   - [ ] 10.2 Implement the Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and Apple Passwords (CSV) adapters (mapping custom fields, item `notes`, `password_history`, login-attached `otp`, and `ssh_key` records) with synthetic fixtures, strict CSV parsing, and bounded in-memory archive reading
     - _Requirements: 13.1, 13.6, 13.7, 13.11, 13.12, 13.13_
-  - [ ] 10.3 Add `ruskey import` with file and stdin input and the disposal warning
+  - [ ] 10.3 Add `briarcrypt import` with file and stdin input and the disposal warning
     - _Requirements: 13.6, 13.8_
 
 - [ ] 11. Encrypted Git sync (#19, #20)
@@ -150,7 +150,7 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - _Requirements: 17.1, 17.2, 17.8, 19.4_
 
 - [ ] 14. After the minimum lovable product
-  - [ ] 14.1 [Assess FIPS-approved cryptography support](https://github.com/vixygrey/ruskey/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in an ADR, and scope implementation and verification. This does not change the v1 design or block the MLP.
+  - [ ] 14.1 [Assess FIPS-approved cryptography support](https://github.com/vixygrey/briarcrypt/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in an ADR, and scope implementation and verification. This does not change the v1 design or block the MLP.
     - _Requirements: 19.7_
 
 - [ ] 15. Optional unlock agent *(post-MLP, #33)*
@@ -171,14 +171,14 @@ The first beta (issue #23) is the first release that holds user data. Format ver
 - [ ] 18. KDBX export and sync target *(post-MLP, #37)*
   - [ ] 18.1 Accept ADR 0016 for the KDBX 4 bridge: field and group mapping, export password handling, replacement marker, the local `KDBX_Base` file, and threat model updates
     - _Requirements: 13.1, 19.1, 22.1_
-  - [ ] 18.2 Stage 1: implement one-way encrypted KDBX 4 export (`ruskey export kdbx`) with atomic writes, UUID mapping, and an unsupported-field report
+  - [ ] 18.2 Stage 1: implement one-way encrypted KDBX 4 export (`briarcrypt export kdbx`) with atomic writes, UUID mapping, and an unsupported-field report
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9_
-  - [ ] 18.3 Stage 2: implement reading changes back from a KDBX 4 file (`ruskey import kdbx`) with three-way merge against `KDBX_Base`, conflict reporting, preservation of unrepresentable KDBX data, interoperability tests, and a KDBX reader fuzz target
+  - [ ] 18.3 Stage 2: implement reading changes back from a KDBX 4 file (`briarcrypt import kdbx`) with three-way merge against `KDBX_Base`, conflict reporting, preservation of unrepresentable KDBX data, interoperability tests, and a KDBX reader fuzz target
     - _Requirements: 22.10, 22.11, 22.12, 22.13, 22.14, 22.15_
 - [ ] 19. Opt-in offline recovery key *(post-MLP, #41)*
   - [ ] 19.1 Accept ADR 0017 for the opt-in offline recovery key: human-readable encoding and checksum, single-use reset vs. auto-rotation behavior, and threat model updates
     - _Requirements: 1.9, 19.1, 19.4, 23.1_
-  - [ ] 19.2 Implement type 3 recovery slot enrollment, password reset via recovery key, revocation, `rekey` clearing, and sync slot-change notifications in `ruskey-core` and the CLI (`ruskey recovery enable`, `reset-password`, `disable`)
+  - [ ] 19.2 Implement type 3 recovery slot enrollment, password reset via recovery key, revocation, `rekey` clearing, and sync slot-change notifications in `briarcrypt-core` and the CLI (`briarcrypt recovery enable`, `reset-password`, `disable`)
     - _Requirements: 12.8, 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9_
 
 ## Notes

@@ -134,20 +134,20 @@ impl Environment {
             home: env::var_os("HOME").map(PathBuf::from),
             xdg_data_home: env::var_os("XDG_DATA_HOME").map(PathBuf::from),
             xdg_config_home: env::var_os("XDG_CONFIG_HOME").map(PathBuf::from),
-            vault: env::var_os("RUSKEY_VAULT").map(PathBuf::from),
-            clipboard_seconds: env::var_os("RUSKEY_CLIPBOARD_SECONDS"),
-            autolock_seconds: env::var_os("RUSKEY_AUTOLOCK_SECONDS"),
+            vault: env::var_os("BRIARCRYPT_VAULT").map(PathBuf::from),
+            clipboard_seconds: env::var_os("BRIARCRYPT_CLIPBOARD_SECONDS"),
+            autolock_seconds: env::var_os("BRIARCRYPT_AUTOLOCK_SECONDS"),
         }
     }
 
     pub fn config_path(&self, platform: Platform) -> Option<PathBuf> {
         self.platform_directory(platform, self.xdg_config_home.as_deref(), ".config")
-            .map(|base| base.join("ruskey/config.toml"))
+            .map(|base| base.join("briarcrypt/config.toml"))
     }
 
     fn default_vault(&self, platform: Platform) -> Option<PathBuf> {
         self.platform_directory(platform, self.xdg_data_home.as_deref(), ".local/share")
-            .map(|base| base.join("ruskey"))
+            .map(|base| base.join("briarcrypt"))
     }
 
     fn platform_directory(

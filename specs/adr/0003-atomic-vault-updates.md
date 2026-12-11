@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#9](https://github.com/vixygrey/ruskey/issues/9)
+Issue: [#9](https://github.com/vixygrey/briarcrypt/issues/9)
 Requirements: 3, 5.3
 Extended by: [ADR 0013](0013-git-sync.md) (adds the local-only encrypted `vault.rsk.base`, mode 0600, never pushed) and [ADR 0015](0015-vault-rekeying.md) (rotates `vault.rsk.bak` to the new epoch after rekey).
 
