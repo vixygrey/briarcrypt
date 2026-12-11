@@ -64,22 +64,18 @@ impl fmt::Display for ResolveError<'_> {
 
 impl std::error::Error for ResolveError<'_> {}
 
-/// Resolves an exact hex ID, an ID prefix, or a canonically caseless record name.
+/// An exact ID wins; otherwise resolve across the union of ID prefixes and names.
 pub fn resolve<'a>(snapshot: &'a Snapshot, selector: &str) -> Result<&'a Record, ResolveError<'a>> {
-    if let Some(prefix) = IdPrefix::parse(selector) {
-        let mut records = snapshot.records().iter();
-        let found = if prefix.whole_bytes == prefix.bytes.len() {
-            let id = RecordId::from_bytes(prefix.bytes);
-            records
-                .find(|record| record.id() == id)
-                .ok_or(ResolveError::NotFound)
-        } else {
-            unique_match(records.filter(|record| prefix.matches(record.id())))
-        };
-        match found {
-            Err(ResolveError::NotFound) => {}
-            found => return found,
+    let mut prefix = IdPrefix::parse(selector);
+    if let Some(full) = prefix
+        .as_ref()
+        .filter(|prefix| prefix.whole_bytes == prefix.bytes.len())
+    {
+        let id = RecordId::from_bytes(full.bytes);
+        if let Some(record) = snapshot.records().iter().find(|record| record.id() == id) {
+            return Ok(record);
         }
+        prefix = None;
     }
 
     let folded_selector;
@@ -90,6 +86,12 @@ pub fn resolve<'a>(snapshot: &'a Snapshot, selector: &str) -> Result<&'a Record,
         folded_selector.as_str()
     };
     unique_match(snapshot.records().iter().filter(|record| {
+        if prefix
+            .as_ref()
+            .is_some_and(|prefix| prefix.matches(record.id()))
+        {
+            return true;
+        }
         let value = record.fields().name.expose();
         if value.is_ascii() {
             value.eq_ignore_ascii_case(name)
@@ -269,6 +271,7 @@ mod tests {
         record::{CustomField, RecordFields},
         secret::{SecretBytes, SecretText},
     };
+    use proptest::prelude::*;
 
     fn text(value: &str) -> SecretText {
         SecretText::new(value.to_owned())
@@ -300,7 +303,7 @@ mod tests {
     }
 
     #[test]
-    fn ids_precede_names_and_odd_prefixes_check_only_the_high_nibble() {
+    fn exact_ids_win_and_prefix_candidates_include_names() {
         let first = concat!("abcde000", "00000000", "00000000", "00000001");
         let second = concat!("abcdf010", "00000000", "00000000", "00000002");
         let full_name = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
@@ -313,27 +316,36 @@ mod tests {
                 note("10000000000000000000000000000004", first),
                 note("10000000000000000000000000000005", full_name),
                 note("10000000000000000000000000000006", "abc"),
+                note("10000000000000000000000000000007", "abcde"),
             ],
         )
         .unwrap();
 
         let uppercase_id = first.to_ascii_uppercase();
-        for selector in [uppercase_id.as_str(), "AbCdE", &first[..31]] {
+        for selector in [uppercase_id.as_str(), &first[..31]] {
             assert_eq!(
                 resolve(&snapshot, selector).unwrap().id().to_string(),
                 first
             );
         }
         let Err(err @ ResolveError::Ambiguous(_)) = resolve(&snapshot, "AbCd") else {
-            panic!("ambiguous ID prefix should not fall back to the name");
+            panic!("prefix and name matches should be ambiguous");
         };
         assert!(!format!("{err:?} {err}").contains("private"));
         let ResolveError::Ambiguous(matches) = err else {
             unreachable!()
         };
-        assert_eq!(matches.len(), 2);
+        assert_eq!(matches.len(), 3);
         assert_eq!(matches[0].id.to_string(), first);
         assert_eq!(matches[1].id.to_string(), second);
+        assert_eq!(matches[2].name, "abcd");
+        let Err(ResolveError::Ambiguous(matches)) = resolve(&snapshot, "AbCdE") else {
+            panic!("one matching prefix and one matching name should be ambiguous");
+        };
+        assert_eq!(
+            matches.iter().map(|m| m.name).collect::<Vec<_>>(),
+            ["private record name", "abcde"]
+        );
         assert_eq!(matches[0].kind, RecordKind::Note);
         assert_eq!(matches[0].name, "private record name");
         assert_eq!(
@@ -356,6 +368,36 @@ mod tests {
             resolve(&snapshot, "missing"),
             Err(ResolveError::NotFound)
         ));
+    }
+
+    proptest! {
+        #[test]
+        fn a_nonexact_selector_resolves_only_a_unique_union_match(
+            width in 4..=30usize,
+            rules in proptest::collection::vec(0u8..4, 0..20),
+        ) {
+            let selector = &"abcdef0123456789abcdef0123456789"[..width];
+            let name = selector.to_ascii_uppercase();
+            let records = rules.into_iter().enumerate().map(|(index, rule)| {
+                let base = if rule & 1 != 0 { selector } else { "f" };
+                let id = format!("{base:0<30}{index:02x}");
+                note(&id, if rule & 2 != 0 { &name } else { "unrelated" })
+            }).collect();
+            let snapshot = Snapshot::new(0, records).unwrap();
+            let expected: Vec<_> = snapshot.records().iter()
+                .filter(|record| record.id().to_string().starts_with(selector)
+                    || record.fields().name.expose().eq_ignore_ascii_case(selector))
+                .map(Record::id)
+                .collect();
+            match (expected.as_slice(), resolve(&snapshot, &name)) {
+                ([], Err(ResolveError::NotFound)) => {}
+                ([id], Ok(record)) => prop_assert_eq!(record.id(), *id),
+                (ids, Err(ResolveError::Ambiguous(matches))) if ids.len() > 1 => {
+                    prop_assert_eq!(matches.iter().map(|candidate| candidate.id).collect::<Vec<_>>(), ids);
+                }
+                (ids, result) => prop_assert!(false, "wrong result for {} candidates: {:?}", ids.len(), result.map(Record::id)),
+            }
+        }
     }
 
     #[test]

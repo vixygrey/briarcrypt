@@ -253,6 +253,8 @@ The file lives at `$XDG_CONFIG_HOME/briarcrypt/config.toml` (fallback `~/.config
 
 ### CLI
 
+A matching full 32-character hex ID takes precedence. Otherwise the CLI considers ID-prefix and case-insensitive name matches together. One record matching both rules counts once; different matching records produce conflict exit code 13. Use a full ID to disambiguate.
+
 Command surface (ADR 0006 settles input, output, defaults, and exit codes):
 
 | Command                                       | Purpose                                              | Requirements |
