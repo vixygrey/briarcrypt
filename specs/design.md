@@ -247,7 +247,9 @@ Pull flow: fetch, check `remote.key_epoch` against `local.key_epoch` (reject if 
 
 ### Config
 
-`Config::resolve(cli_args, env, file) -> Result<Config, ConfigError>`. Each setting records its source for error messages (Requirement 18.4). The file is created with mode 0600 (Requirement 18.5). Default vault location and platform paths are decided in ADR 0006.
+`Config::load` resolves each setting independently from command-line options, environment variables, the TOML file, then built-in defaults. The resolved value records its source. The supported TOML keys are `vault`, `clipboard_seconds`, and `autolock_seconds`; unknown keys are rejected and error messages do not print supplied values. Relative vault overrides are relative to the process's working directory.
+
+The file lives at `$XDG_CONFIG_HOME/ruskey/config.toml` (fallback `~/.config/ruskey/config.toml`) on Linux and `~/Library/Application Support/ruskey/config.toml` on macOS. Relative XDG base paths are ignored. A missing file contributes no settings, and reading configuration never creates a file. Explicit creation writes mode 0600 without replacing an existing file. See ADR 0006 for the vault path and timeout defaults.
 
 ### CLI
 
