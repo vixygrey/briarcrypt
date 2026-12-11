@@ -4,7 +4,7 @@ Briarcrypt is a password manager, so security reports matter more here than in m
 
 ## Status and supported versions
 
-Briarcrypt is at the foundation stage. It has no release, and the executable does not yet handle secrets. Until the first beta is tagged, only the current `main` branch is supported. After the beta, this section will list the supported releases.
+Briarcrypt is in early development. The executable can initialize a development vault, but is not ready to store real secrets. Until the first beta is tagged, only the current `main` branch is supported.
 
 Do not store real secrets with a pre-release build.
 
