@@ -1,18 +1,12 @@
-mod output;
-
 use std::{
     fmt::Write as _,
     io::{self, IsTerminal, Write},
     path::PathBuf,
 };
 
-use briarcrypt_core::{
-    config::{Config, Options},
-    model::lookup::ResolveError,
-    vault::store::VaultStore,
-};
+use briarcrypt_core::model::lookup::ResolveError;
 
-use super::{Failure, input::PasswordArgs, store_failure};
+use super::{Failure, input::PasswordArgs, output, unlock};
 
 #[derive(clap::Args)]
 pub(super) struct Args {
@@ -49,16 +43,7 @@ impl Args {
                 ));
             }
         }
-        let source = self.password.source()?;
-        let config = Config::load(Options {
-            vault,
-            ..Options::default()
-        })
-        .map_err(|error| (2, error.to_string()))?;
-        let store = VaultStore::open(&config.vault.value, false).map_err(store_failure)?;
-        let password = source.read(false)?;
-        let vault = store.unlock(&password).map_err(store_failure)?;
-        drop(password);
+        let vault = unlock(vault, self.password)?;
         let mut out = stdout.lock();
         if self.json {
             let records = self
@@ -66,7 +51,7 @@ impl Args {
                 .iter()
                 .map(|selector| vault.resolve(selector).map_err(resolve_failure))
                 .collect::<Result<Vec<_>, _>>()?;
-            output::batch(&mut out, &records, self.reveal)?;
+            output::batch(&mut out, &records, self.reveal, None)?;
         } else {
             let record = vault.resolve(&self.selectors[0]).map_err(resolve_failure)?;
             output::raw(&mut out, record, self.field.as_deref())?;

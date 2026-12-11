@@ -259,6 +259,8 @@ A matching full 32-character hex ID takes precedence. Otherwise the CLI consider
 
 Raw `get` writes one field followed by a newline, unless `--no-newline` is set. Text fields are unquoted; structured fields such as tags, URLs, and password history use compact JSON. Use `--field custom:NAME` to select a custom field whose name overlaps a built-in field.
 
+`list` and `search QUERY` preserve vault order. Text output has one line per record: full ID, kind, `active` or `expired`, and a quoted name separated by tabs. Passkey rows append the relying party ID, display name, and creation time. `--json` uses the same schema version and redacted record shape as `get --json`, with an additional `expired` boolean per record. Neither command has a reveal mode. A search with no matches succeeds with no text rows or an empty JSON record array.
+
 Command surface (ADR 0006 settles input, output, defaults, and exit codes):
 
 | Command                                       | Purpose                                              | Requirements |

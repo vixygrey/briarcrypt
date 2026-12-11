@@ -1,13 +1,15 @@
 mod add;
+mod browse;
 mod get;
 mod input;
+mod output;
 
 use std::{io, path::PathBuf, process::ExitCode};
 
 use briarcrypt_core::{
     config::{Config, Options},
     vault::{
-        service::{VaultError, WeakPassword},
+        service::{UnlockedVault, VaultError, WeakPassword},
         store::{GenerationError, StoreError, VaultStore},
     },
 };
@@ -36,6 +38,15 @@ enum Command {
     Add(add::Args),
     /// Read a record field or return a batch of records as JSON.
     Get(get::Args),
+    /// List records without revealing their secret values.
+    List(browse::Options),
+    /// Search record metadata without revealing secret values.
+    Search {
+        /// Case-insensitive substring to match.
+        query: String,
+        #[command(flatten)]
+        options: browse::Options,
+    },
 }
 
 type Failure = (u8, String);
@@ -97,6 +108,8 @@ fn execute(cli: Cli) -> Result<(), Failure> {
         } => (password, allow_weak_password),
         Command::Add(args) => return args.execute(cli.vault),
         Command::Get(args) => return args.execute(cli.vault),
+        Command::List(options) => return options.execute(cli.vault, None),
+        Command::Search { query, options } => return options.execute(cli.vault, Some(&query)),
     };
     let config = Config::load(Options {
         vault: cli.vault,
@@ -133,6 +146,18 @@ fn execute(cli: Cli) -> Result<(), Failure> {
     .map_err(store_failure)?;
     eprintln!("warning: {warning}");
     Ok(())
+}
+
+fn unlock(vault: Option<PathBuf>, password: input::PasswordArgs) -> Result<UnlockedVault, Failure> {
+    let source = password.source()?;
+    let config = Config::load(Options {
+        vault,
+        ..Options::default()
+    })
+    .map_err(|error| (2, error.to_string()))?;
+    let store = VaultStore::open(&config.vault.value, false).map_err(store_failure)?;
+    let password = source.read(false)?;
+    store.unlock(&password).map_err(store_failure)
 }
 
 fn store_failure(error: StoreError) -> Failure {

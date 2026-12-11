@@ -1,8 +1,11 @@
-use std::io::{self, Write};
+use std::{
+    borrow::Borrow,
+    io::{self, Write},
+};
 
 use briarcrypt_core::model::{
-    data::{Otp, OtpKind, RecordData},
-    record::{CustomField, Record},
+    data::{Otp, OtpKind, RecordData, RecordKind},
+    record::{CustomField, Record, RecordTimestamp},
 };
 use serde::{
     Serialize, Serializer,
@@ -11,36 +14,44 @@ use serde::{
 
 use super::Failure;
 
-pub(super) fn batch(
+pub(super) fn batch<R: Borrow<Record>>(
     out: &mut impl Write,
-    records: &[&Record],
+    records: &[R],
     reveal: bool,
+    now: Option<RecordTimestamp>,
 ) -> Result<(), Failure> {
     #[derive(Serialize)]
-    struct Document<'a> {
+    #[serde(bound(serialize = "R: Borrow<Record>"))]
+    struct Document<'a, R> {
         schema_version: u32,
-        records: Records<'a>,
+        records: Records<'a, R>,
     }
     json(
         out,
         &Document {
             schema_version: 1,
-            records: Records { records, reveal },
+            records: Records {
+                records,
+                reveal,
+                now,
+            },
         },
     )
 }
 
-struct Records<'a> {
-    records: &'a [&'a Record],
+struct Records<'a, R> {
+    records: &'a [R],
     reveal: bool,
+    now: Option<RecordTimestamp>,
 }
-impl Serialize for Records<'_> {
+impl<R: Borrow<Record>> Serialize for Records<'_, R> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut seq = serializer.serialize_seq(Some(self.records.len()))?;
         for record in self.records {
             seq.serialize_element(&RecordView {
-                record,
+                record: record.borrow(),
                 reveal: self.reveal,
+                now: self.now,
             })?;
         }
         seq.end()
@@ -50,6 +61,7 @@ impl Serialize for Records<'_> {
 struct RecordView<'a> {
     record: &'a Record,
     reveal: bool,
+    now: Option<RecordTimestamp>,
 }
 impl Serialize for RecordView<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -62,6 +74,9 @@ impl Serialize for RecordView<'_> {
         map.serialize_entry("created_at", &fields.created_at)?;
         map.serialize_entry("updated_at", &fields.updated_at)?;
         map.serialize_entry("expires_at", &fields.expires_at)?;
+        if let Some(now) = self.now {
+            map.serialize_entry("expired", &expired(self.record, now))?;
+        }
         if self.reveal {
             map.serialize_entry("description", &fields.description)?;
             map.serialize_entry("notes", &fields.notes)?;
@@ -81,6 +96,24 @@ impl Serialize for RecordView<'_> {
             },
         )?;
         map.end()
+    }
+}
+
+pub(super) fn expired(record: &Record, now: RecordTimestamp) -> bool {
+    record
+        .fields()
+        .expires_at
+        .is_some_and(|expires| expires < now)
+}
+
+pub(super) const fn kind_name(kind: RecordKind) -> &'static str {
+    match kind {
+        RecordKind::Login => "login",
+        RecordKind::ApiKey => "api_key",
+        RecordKind::Note => "note",
+        RecordKind::Otp => "otp",
+        RecordKind::Passkey => "passkey",
+        RecordKind::SshKey => "ssh_key",
     }
 }
 
@@ -207,14 +240,7 @@ pub(super) fn raw(
     };
     let text = match field {
         "id" => return write!(out, "{}", record.id()).map_err(io_failure),
-        "kind" => match record.data() {
-            RecordData::Login(_) => "login",
-            RecordData::ApiKey(_) => "api_key",
-            RecordData::Note(_) => "note",
-            RecordData::Otp(_) => "otp",
-            RecordData::Passkey(_) => "passkey",
-            RecordData::SshKey(_) => "ssh_key",
-        },
+        "kind" => kind_name(record.kind()),
         "name" => fields.name.expose(),
         "description" => fields.description.expose(),
         "notes" => fields.notes.expose(),
