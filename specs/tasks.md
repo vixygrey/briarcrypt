@@ -44,18 +44,18 @@ The first beta (issue #23) is the first release that holds user data. Format ver
   - [x] 2.5 Checkpoint: all tests pass; review the vault core for secret exposure and `unsafe` use
     - Ask the user if questions arise.
 
-- [ ] 3. Records, search, and password generation (#11)
-  - [ ] 3.1 Implement the record model (all six kinds including `ssh_key`, separate 4 KiB `description` and 64 KiB `notes`, unique `custom_fields`, `group:` tag rule, login-attached `otp`, 20-entry `password_history` on `login` and `api_key`, and immutable 16-byte record IDs), validation, and snapshot (de)serialization with the authenticated `revision`
+- [x] 3. Records, search, and password generation (#11)
+  - [x] 3.1 Implement the record model (all six kinds including `ssh_key`, separate 4 KiB `description` and 64 KiB `notes`, unique `custom_fields`, `group:` tag rule, login-attached `otp`, 20-entry `password_history` on `login` and `api_key`, and immutable 16-byte record IDs), validation, and snapshot (de)serialization with the authenticated `revision`
     - Write Property 11 (invalid records change nothing).
     - Add golden vectors for each record kind and new field, plus a size-limit edge test.
     - _Requirements: 2.6, 2.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10_
-  - [ ] 3.2 Implement `apply` for add, edit (with optimistic concurrency checks and 20-entry `password_history` on `login` and `api_key`), delete, name and hex-prefix record resolution, and NFC case-insensitive substring search (including `notes`)
+  - [x] 3.2 Implement `apply` for add, edit (with optimistic concurrency checks and 20-entry `password_history` on `login` and `api_key`), delete, name and hex-prefix record resolution, and NFC case-insensitive substring search (including `notes`)
     - Write Property 1 (vault round trip) and Property 10 (store equals a reference model).
     - _Requirements: 4.6, 4.9, 4.10, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
-  - [ ] 3.3 Implement the Password_Generator with random-password and passphrase modes and the vendored EFF word list with attribution
+  - [x] 3.3 Implement the Password_Generator with random-password and passphrase modes and the vendored EFF word list with attribution
     - Write Property 12 (generated passwords satisfy their request), Property 23 (passphrases satisfy their request), an unbiased sampling example test, and a word list integrity test.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9_
-  - [ ] 3.4 Checkpoint: all tests pass
+  - [x] 3.4 Checkpoint: all tests pass
     - Ask the user if questions arise.
 
 - [ ] 4. Scriptable CLI (#12)
