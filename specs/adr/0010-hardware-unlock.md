@@ -4,7 +4,7 @@ Status: Accepted
 Date: 2026-12-10
 Issue: [#15](https://github.com/vixygrey/ruskey/issues/15)
 Requirements: 12, 2.1, 2.2, 2.4, 1.7
-Amends: [ADR 0001](0001-encrypted-vault-format.md) (envelope layout) and [ADR 0002](0002-password-key-wrapping.md) (wrapping layout and associated data). Everything else in those ADRs stands.
+Amends: [ADR 0001](0001-encrypted-vault-format.md) (envelope layout) and [ADR 0002](0002-password-key-wrapping.md) (wrapping layout, key commitment, and associated data). Amended by [ADR 0015](0015-vault-rekeying.md) (`key_epoch` and DEK rotation). Everything else in those ADRs stands.
 
 ## Context
 
@@ -39,6 +39,7 @@ Fixed-width little-endian integers, in this exact order:
 | Magic `RUSKEY\0`          |         7 bytes | File identification                                 |
 | Format version            |   2 bytes (`1`) | Parsing and migration boundary                      |
 | Vault ID                  |        16 bytes | Random identifier                                   |
+| Key epoch (`key_epoch`)   | 4 bytes (`>=1`) | Unsigned 32-bit DEK generation counter ([ADR 0015](0015-vault-rekeying.md)) |
 | Slot count                | 1 byte (1 to 8) | Number of wrapping slots                            |
 | Slots                     |        variable | Each is: type (1 byte), body length (2 bytes), body |
 | Payload nonce             |        24 bytes | Independent random XChaCha20-Poly1305 nonce         |
@@ -47,17 +48,18 @@ Fixed-width little-endian integers, in this exact order:
 
 Rules:
 
+- `key_epoch` is `1` at vault creation, increases by 1 on each `rekey` ([ADR 0015](0015-vault-rekeying.md)), and is never `0`.
 - Exactly one password slot (type 1), and it is slot index 0. Zero to seven hardware slots (type 2) follow, in enrollment order. Any other count, order, or unknown type is a format error.
 - The whole header before the payload ciphertext (everything through the payload length) must be at most 16 KiB, and is bounded before allocation, as in ADR 0001.
 - Every byte of the header through the payload ciphertext length is associated data of the payload, with the prefix `ruskey-vault-v1` (unchanged from ADR 0002). A tampered slot that is never used still fails authentication.
 
-**Password slot (type 1, body exactly 100 bytes):** Argon2id salt (16), memory KiB (4), iterations (4), lanes (4), wrap nonce (24), wrapped DEK (48). Key derivation, parameter bounds, and the XChaCha20-Poly1305 wrapping are as in ADR 0002.
+**Password slot (type 1, body exactly 132 bytes):** Argon2id salt (16), memory KiB (4), iterations (4), lanes (4), key commitment (32), wrap nonce (24), wrapped DEK (48). Key derivation, NFC password normalization, parameter bounds, HKDF key-commitment and wrapping-key derivation, and XChaCha20-Poly1305 wrapping are as in ADR 0002.
 
-**Hardware slot (type 2, body 107 bytes plus the credential ID length):** flags (1; bit 0 means user verification required), credential ID length (2), credential ID (1 to 1,024 bytes), hmac-secret salt (32), wrap nonce (24), wrapped DEK (48).
+**Hardware slot (type 2, body 139 bytes plus the credential ID length):** flags (1; bit 0 means user verification required), credential ID length (2), credential ID (1 to 1,024 bytes), hmac-secret salt (32), key commitment (32), wrap nonce (24), wrapped DEK (48).
 
-**Wrap associated data (every slot):** ASCII `ruskey-wrap-v1`, format version, vault ID, slot type, and all slot body bytes that precede the wrap nonce.
+**Wrap associated data (every slot):** ASCII `ruskey-wrap-v1`, format version, vault ID, `key_epoch`, slot type, and all slot body bytes that precede the wrap nonce (including the 32-byte key commitment).
 
-**Hardware key-encryption key:** HKDF-SHA256 over the 32-byte hmac-secret output, with the vault ID as salt and the info string `ruskey-fido2-kek-v1` followed by the credential ID. The result wraps the same DEK with XChaCha20-Poly1305 under a fresh nonce. Adding HKDF is a dependency that handles key material and is subject to ADR 0004's rule.
+**Hardware key-encryption key and commitment:** From the 32-byte FIDO2 `hmac-secret` output, derive two 32-byte values using HKDF-SHA256 with the 32-byte `hmac-secret` salt as the HKDF salt: a 32-byte wrapping key (`info = "ruskey-fido2-wrap-v1" || vault_id || key_epoch || credential_id`) and a 32-byte key commitment (`info = "ruskey-fido2-commit-v1" || vault_id || key_epoch || credential_id`). The commitment is verified in constant time before unwrapping the DEK with XChaCha20-Poly1305 under a fresh nonce. Adding HKDF is a dependency that handles key material and is subject to ADR 0004's rule.
 
 ### Behavior
 
@@ -65,8 +67,8 @@ Rules:
 - **Enrollment** requires a successful unlock and device touch, plus PIN where the device or the flag requires user verification. Ruskey creates a non-resident credential, draws a random 32-byte salt, obtains the hmac-secret output, wraps the DEK, adds the slot, and publishes through ADR 0003 with a fresh payload nonce. Enrolling never changes the DEK.
 - **Unlock** by hardware finds the matching slot, asks the device for the hmac-secret, derives the key, and unwraps the DEK. Any failure after the slot is chosen returns the same `UnlockFailure` as other causes. A missing device reports that the device is unavailable and offers the password (Requirement 12.6).
 - **Removal** deletes one hardware slot. The password slot cannot be removed, so the vault always has an unlock method (Requirement 12.4). There is no hardware-only vault.
-- **Password change** rewraps only the password slot (new salt, new nonce) and rewrites the payload under a fresh nonce because the header changed. Hardware slots are untouched.
-- **Lost key:** unlock with the password, remove the lost slot, and enroll a replacement. Removing a slot changes only newer generations. Someone holding the lost key, its PIN, and an older snapshot or backup can still unwrap that old data. If a key is stolen, create a new vault and replace the secrets, as with an old password (ADR 0002).
+- **Password change (`passwd`)** rewraps only the password slot (new salt, new key commitment, new nonce) and rewrites the payload under a fresh nonce because the header changed. Hardware slots and `key_epoch` are untouched.
+- **Lost or stolen key:** unlock with the password and remove the lost slot. Because removing a slot keeps the same DEK, someone who holds the lost key, its PIN, and any older snapshot (from a backup or Git remote) can recover that DEK and read **past and future** snapshots encrypted under that epoch, or forge snapshots. Therefore, whenever a hardware key may have been stolen or exposed alongside any snapshot, run `ruskey rekey` ([ADR 0015](0015-vault-rekeying.md)) to generate a fresh DEK, increment `key_epoch`, and re-enroll remaining hardware keys, and rotate secrets stored in the vault.
 - **No recovery key** exists in the MLP, and the documentation must not suggest one.
 - **Slot limits:** at most 8 slots in total.
 - Slot types beyond 1 and 2 need a new ADR before the beta tag, or a new format version after it.

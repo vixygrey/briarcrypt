@@ -7,8 +7,7 @@ This plan orders the work that satisfies the [requirements](requirements.md) fol
 Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 
 - One issue per independently verifiable slice. Each slice becomes one small pull request from a short-lived topic branch. Commits are Conventional Commits and include the issue number.
-- A slice that depends on a Proposed ADR starts only after that ADR is merged as Accepted (see the [ADR index](adr/README.md)).
-- Record execution in TrueNorth's release plan using the issue number as the ticket ID.
+- Post-MLP tasks 15 and 18 depend on Proposed ADRs ([ADR 0014](adr/0014-unlock-agent.md) and [ADR 0016](adr/0016-kdbx-export-and-sync-target.md)), which must be Accepted before implementation starts (see the [ADR index](adr/README.md)).
 - Where a slice is larger than one pull request, file child issues and keep each pull request single-purpose.
 - Property tests use `proptest` with at least 100 cases. Each carries the comment `Feature: ruskey, Property N: <title>`.
 
@@ -21,23 +20,23 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - _Requirements: 17.3, 17.4_
   - [x] 1.2 Accept ADRs 0001, 0002, and 0003 for the vault format, key wrapping, and atomic updates (#9)
     - _Requirements: 1.5, 2.1, 2.4, 3.5, 3.6_
-  - [ ] 1.3 Merge this revision of the vision, requirements, design, tasks, threat model, ADR index, and repository policy files (#30)
+  - [x] 1.3 Merge this revision of the vision, requirements, design, tasks, threat model, ADR index, and repository policy files (#30)
     - Link every document to its neighbors and check that requirement numbers cited elsewhere exist.
     - _Requirements: 19.1, 20.4, 20.5_
 
 - [ ] 2. Vault core (#10)
   - [ ] 2.1 Create the `ruskey-core` and `ruskey` workspace, and add the `Filesystem` and `CryptoRng` test seams
-    - Add CI jobs for `cargo deny` (with `deny.toml`) and a build of `ruskey-core` alone.
-    - _Requirements: 8.6, 17.3, 17.4, 20.1, 20.2, 20.3_
-  - [ ] 2.2 Implement the envelope codec with strict decoding, including the slot list and the password slot (the hardware slot body is added in task 8.2)
+    - Pin `rust-version` in `Cargo.toml` and `rust-toolchain.toml`; add CI jobs for `cargo deny` (with `deny.toml`) and a build of `ruskey-core` alone.
+    - _Requirements: 8.6, 17.3, 17.4, 17.7, 20.1, 20.2, 20.3_
+  - [ ] 2.2 Implement the envelope codec with strict decoding, including `key_epoch`, the slot list, and the 132-byte password slot with its 32-byte key commitment (the hardware slot body is added in task 8.2)
     - Write Property 2 (envelope round trip) and Property 4 (structural rejection before key derivation).
     - Add golden vector files for the envelope.
     - _Requirements: 2.1, 2.2, 2.3, 2.8, 12.8_
-  - [ ] 2.3 Implement key derivation, key wrapping, AEAD, vault creation, unlock, and password change
+  - [ ] 2.3 Implement NFC password normalization, key derivation, HKDF key commitment and wrapping, AEAD, vault creation, unlock, password change (with optional KDF cost upgrade), `rekey`, and offline password-strength checking
     - Use the production `KdfPolicy` and a `test-kdf` policy for property tests.
-    - Write Property 3 (authenticated header and payload), Property 5 (fresh nonces), and Property 7 (password change preserves content).
-    - Add the creation warning about password loss.
-    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.4, 2.5, 2.10_
+    - Write Property 3 (authenticated header, key commitment, and payload), Property 5 (fresh nonces), and Property 7 (password change and rekey preserve content).
+    - Add the creation warning about password loss and the weak-password warning.
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 2.4, 2.5, 2.10_
   - [ ] 2.4 Implement the store: directory and file permissions, symlink refusal, advisory lock, encrypted backup, atomic publication, no-replace creation, and explicit recovery
     - Write Property 8 (crash safety), Property 9 (failures never reported as success), and Property 6 (plaintext does not appear in any file) using the fault-injecting `Filesystem`.
     - Add example tests for permissions, symlinks, lock contention, first creation, recovery, and double failure.
@@ -46,13 +45,13 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - Ask the user if questions arise.
 
 - [ ] 3. Records, search, and password generation (#11)
-  - [ ] 3.1 Implement the record model, validation, and snapshot (de)serialization with the authenticated `revision`
+  - [ ] 3.1 Implement the record model (all six kinds including `ssh_key`, separate 4 KiB `description` and 64 KiB `notes`, unique `custom_fields`, `group:` tag rule, login-attached `otp`, 20-entry `password_history` on `login` and `api_key`, and immutable 16-byte record IDs), validation, and snapshot (de)serialization with the authenticated `revision`
     - Write Property 11 (invalid records change nothing).
-    - Add golden vectors for each record kind and a size-limit edge test.
-    - _Requirements: 2.6, 2.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
-  - [ ] 3.2 Implement `apply` for add, edit, delete, and in-memory search
+    - Add golden vectors for each record kind and new field, plus a size-limit edge test.
+    - _Requirements: 2.6, 2.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10_
+  - [ ] 3.2 Implement `apply` for add, edit (with optimistic concurrency checks and 20-entry `password_history` on `login` and `api_key`), delete, name and hex-prefix record resolution, and NFC case-insensitive substring search (including `notes`)
     - Write Property 1 (vault round trip) and Property 10 (store equals a reference model).
-    - _Requirements: 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
+    - _Requirements: 4.6, 4.9, 4.10, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
   - [ ] 3.3 Implement the Password_Generator with random-password and passphrase modes and the vendored EFF word list with attribution
     - Write Property 12 (generated passwords satisfy their request), Property 23 (passphrases satisfy their request), an unbiased sampling example test, and a word list integrity test.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9_
@@ -63,14 +62,14 @@ The first beta (issue #23) is the first release that holds user data. Format ver
   - [ ] 4.1 Implement the Config resolver with precedence and bounds
     - Write Property 17 (configuration precedence).
     - _Requirements: 7.7, 18.1, 18.2, 18.3, 18.4, 18.5_
-  - [ ] 4.2 Implement `init`, `add`, `get`, `list`, `search`, `edit`, `rm`, `gen`, `passwd`, and `recover` with secure input and distinct exit codes
-    - Cover password prompts, stdin, and file descriptor input; the absence of any secret-in-argv option; stdout and stderr separation.
-    - _Requirements: 5.8, 7.1, 7.2, 7.3, 7.5, 7.6, 3.10, 3.11_
+  - [ ] 4.2 Implement `init`, `add`, `get` (with TTY guard and multi-record `--json` batch mode), `list`, `search`, `edit`, `rm`, `exec`, `gen`, `passwd`, `rekey`, and `recover` with secure input, single-stdin validation, and distinct exit codes
+    - Cover password prompts, stdin, and file descriptor input; rejection of multiple stdin sources; the absence of any secret-in-argv option; stdout and stderr separation.
+    - _Requirements: 1.10, 1.11, 5.8, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.9, 3.10, 3.11_
   - [ ] 4.3 Implement the redacting `Secret<T>` wrapper everywhere and the versioned JSON output
     - Write Property 18 (secrets are redacted) and Property 19 (JSON output round trip).
     - Disable core dumps where the platform allows it.
     - _Requirements: 5.8, 7.4, 7.6, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
-  - [ ] 4.4 Generate shell completions and the manual page; add `assert_cmd` integration tests for every command
+  - [ ] 4.4 Generate static shell completions (with no vault unlock or record-name completion) and the manual page; add `assert_cmd` integration tests for every command
     - _Requirements: 7.8_
   - [ ] 4.5 Checkpoint: all tests pass; try the CLI end to end on Linux and macOS
     - Ask the user if questions arise.
@@ -79,7 +78,7 @@ The first beta (issue #23) is the first release that holds user data. Format ver
   - [ ] 5.1 Implement the Clipboard_Service and `ClipboardBackend` trait with a fake backend
     - Write Property 15 (clears only what it copied) and Property 16 (interval validation).
     - _Requirements: 9.1, 9.2, 9.3, 9.7, 9.8_
-  - [ ] 5.2 Implement macOS and Linux backends and the detached clear watcher
+  - [ ] 5.2 Implement macOS (hash-only watcher) and Linux X11/Wayland (zeroizing selection-owner watcher) backends
     - Add platform integration tests and record the per-platform limits for the README.
     - _Requirements: 9.4, 9.6, 17.2_
   - [ ] 5.3 Add `ruskey copy` and the deadline and limitations notice
@@ -98,8 +97,8 @@ The first beta (issue #23) is the first release that holds user data. Format ver
   - [ ] 7.1 Implement the OTP_Engine, RFC test vectors, and `otpauth://` parsing and serialization
     - Write Property 13 (TOTP time-step behavior) and Property 14 (`otpauth` round trip and safe rejection).
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.6, 10.7, 10.8_
-  - [ ] 7.2 Integrate OTP into the CLI and TUI, including HOTP counter persistence before display and remaining-time display
-    - _Requirements: 10.4, 10.7_
+  - [ ] 7.2 Integrate OTP into the CLI and TUI (for both standalone `otp` records and `login` records with embedded `otp`), including HOTP counter persistence before display and remaining-time display
+    - _Requirements: 10.4, 10.7, 10.9_
 
 - [ ] 8. Hardware credential unlock (#15)
   - [ ] 8.1 Prototype FIDO2 `hmac-secret` wrapping on real devices and confirm the provisional hardware-slot details in ADR 0010 (relying-party ID, user verification, credential ID size, CTAP library); amend the ADR before the beta tag if anything changes (#31)
@@ -120,24 +119,24 @@ The first beta (issue #23) is the first release that holds user data. Format ver
   - [ ] 10.1 Implement the `ImportPlan`, all-or-nothing application, duplicate detection, and dry run
     - Write Property 20 (import is all or nothing).
     - _Requirements: 13.2, 13.3, 13.4, 13.5, 13.9, 13.10_
-  - [ ] 10.2 Implement the Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and Apple Passwords (CSV) adapters with synthetic fixtures, strict CSV parsing, and bounded in-memory archive reading
-    - _Requirements: 13.1, 13.6, 13.7, 13.11, 13.12_
+  - [ ] 10.2 Implement the Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and Apple Passwords (CSV) adapters (mapping custom fields, item `notes`, `password_history`, login-attached `otp`, and `ssh_key` records) with synthetic fixtures, strict CSV parsing, and bounded in-memory archive reading
+    - _Requirements: 13.1, 13.6, 13.7, 13.11, 13.12, 13.13_
   - [ ] 10.3 Add `ruskey import` with file and stdin input and the disposal warning
     - _Requirements: 13.6, 13.8_
 
 - [ ] 11. Encrypted Git sync (#19, #20)
   - [ ] 11.1 Define the `GitTransport` trait with the `GitCli` implementation and a fake, and add handling of the local `vault.rsk.base` under the store's lock and atomic path (#19)
     - _Requirements: 14.2, 14.3, 14.9, 14.11, 14.12_
-  - [ ] 11.2 Implement opt-in sync with authentication before use, in-memory merge, conflict reporting, and rollback warning (#20)
-    - Write Property 21 (sync authenticates first and never picks a winner), including the slot list merge.
-    - _Requirements: 14.1, 14.4, 14.5, 14.6, 14.7, 14.8, 14.10_
-  - [ ] 11.3 Add integration tests with local bare repositories for tampering, rollback, and divergent edits
-    - _Requirements: 14.4, 14.5, 14.6, 14.7_
+  - [ ] 11.2 Implement opt-in sync and `sync clone` with authentication before use, `key_epoch` verification and rekey transitions, in-memory merge (including automatic HOTP counter merge and remote slot-list change notices), conflict reporting, and rollback warning (#20)
+    - Write Property 21 (sync authenticates first and never picks a winner), including the slot list merge, HOTP counter merge, and `key_epoch` handling.
+    - _Requirements: 14.1, 14.4, 14.5, 14.6, 14.7, 14.8, 14.10, 14.13, 14.14_
+  - [ ] 11.3 Add integration tests with local bare repositories for second-machine clone, tampering, rollback, rekey across peers, and divergent edits
+    - _Requirements: 14.4, 14.5, 14.6, 14.7, 14.13, 14.14_
 
 - [ ] 12. Hardening
   - [ ] 12.1 Review secret exposure and publish the threat model and the import, clipboard, and history limitations (#21)
     - Update the README with every limitation in Requirement 19.
-    - _Requirements: 15.1, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
+    - _Requirements: 15.1, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8_
   - [ ] 12.2 Benchmark unlock, list, search, add, and save at 100, 1,000, and 10,000 records; document platforms and recovery (#22)
     - Add macOS to the CI matrix.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 17.1, 17.2, 17.6_
@@ -147,8 +146,8 @@ The first beta (issue #23) is the first release that holds user data. Format ver
 - [ ] 13. Beta release (#23)
   - [ ] 13.1 Freeze format version 1, commit golden vector files for every record kind, and tag
     - _Requirements: 2.1, 2.9_
-  - [ ] 13.2 Complete the release checklist, notes, and supported-platform statement
-    - _Requirements: 17.1, 17.2, 19.4_
+  - [ ] 13.2 Complete the release checklist, notes, supported-platform statement, and release artifact SHA-256 checksums, cryptographic signatures, and build provenance attestation
+    - _Requirements: 17.1, 17.2, 17.8, 19.4_
 
 - [ ] 14. After the minimum lovable product
   - [ ] 14.1 [Assess FIPS-approved cryptography support](https://github.com/vixygrey/ruskey/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in an ADR, and scope implementation and verification. This does not change the v1 design or block the MLP.
@@ -169,6 +168,13 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - _Requirements: 14.12_
   - [ ] 17.2 Implement a `gix` `GitTransport` behind a Cargo feature, run the shared sync integration tests against it, and make it the default once they pass
     - _Requirements: 14.9, 14.11, 14.12_
+- [ ] 18. KDBX export and sync target *(post-MLP, #37)*
+  - [ ] 18.1 Accept ADR 0016 for the KDBX 4 bridge: field and group mapping, export password handling, replacement marker, the local `KDBX_Base` file, and threat model updates
+    - _Requirements: 13.1, 19.1, 22.1_
+  - [ ] 18.2 Stage 1: implement one-way encrypted KDBX 4 export (`ruskey export kdbx`) with atomic writes, UUID mapping, and an unsupported-field report
+    - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9_
+  - [ ] 18.3 Stage 2: implement reading changes back from a KDBX 4 file (`ruskey import kdbx`) with three-way merge against `KDBX_Base`, conflict reporting, preservation of unrepresentable KDBX data, interoperability tests, and a KDBX reader fuzz target
+    - _Requirements: 22.10, 22.11, 22.12, 22.13, 22.14, 22.15_
 
 ## Notes
 
@@ -197,9 +203,9 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     { "id": 13, "tasks": ["12.1", "12.2", "12.3"] },
     { "id": 14, "tasks": ["13.1"] },
     { "id": 15, "tasks": ["13.2"] },
-    { "id": 16, "tasks": ["14.1", "15.1", "16.1", "17.1"] },
-    { "id": 17, "tasks": ["15.2", "17.2"] },
-    { "id": 18, "tasks": ["15.3"] }
+    { "id": 16, "tasks": ["14.1", "15.1", "16.1", "17.1", "18.1"] },
+    { "id": 17, "tasks": ["15.2", "17.2", "18.2"] },
+    { "id": 18, "tasks": ["15.3", "18.3"] }
   ]
 }
 ```

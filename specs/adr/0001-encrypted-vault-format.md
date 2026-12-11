@@ -1,12 +1,19 @@
 # Encrypted vault format and metadata boundary
 
-Status: Accepted for issue #9. The envelope layout table is replaced by the multi-slot layout of [ADR 0010](0010-hardware-unlock.md). Extended by [ADR 0005](0005-record-schema.md) (record schema, authenticated `revision`, and the rule that version 1 stays open until the beta tag) and [ADR 0013](0013-git-sync.md) (sync). See [requirements](../requirements.md) and [design](../design.md). Cryptographic details are in [ADR 0002](0002-password-key-wrapping.md); durable writes are in [ADR 0003](0003-atomic-vault-updates.md).
+Status: Accepted
+Date: 2026-12-10
+Issue: [#9](https://github.com/vixygrey/ruskey/issues/9)
+Requirements: 2, 4
+Amended by: [ADR 0010](0010-hardware-unlock.md) (multi-slot envelope layout and `key_epoch`) and [ADR 0015](0015-vault-rekeying.md) (DEK rotation).
+Extended by: [ADR 0005](0005-record-schema.md) (record schema, authenticated `revision`, and version 1 freeze at the beta tag) and [ADR 0013](0013-git-sync.md) (sync).
 
 ## Decision
 
 Version 1 is one opaque, encrypted snapshot per vault. The file is a strict binary envelope followed by one authenticated ciphertext containing a UTF-8 JSON document. A vault starts with an empty document, `{"records":[]}`. Future record schemas are defined as features land; changes to persisted structure require a versioned migration, not an implicit interpretation of old bytes. JSON is an internal serialization format, not an unencrypted export.
 
-The v1 envelope uses the following exact order and fixed-width little-endian integers:
+> **Amendment notice ([ADR 0010](0010-hardware-unlock.md), [ADR 0015](0015-vault-rekeying.md)):** The single-slot table below is superseded in version 1 by the multi-slot envelope table in [ADR 0010](0010-hardware-unlock.md#envelope-version-1-replaces-the-adr-0001-table), which adds `key_epoch`, a slot count, and typed wrapping slots with key commitments. Implement the ADR 0010 table, not the table below.
+
+The original single-slot v1 envelope table (retained for history):
 
 | Field                                  |            Size | Purpose                                            |
 | -------------------------------------- | --------------: | -------------------------------------------------- |
@@ -23,7 +30,7 @@ The v1 envelope uses the following exact order and fixed-width little-endian int
 
 No trailing bytes, truncated fields, unexpected versions, or lengths beyond the documented vault size limit are accepted. Implementations must bound both file size and Argon2id parameters before allocating or deriving; the initial maximum plaintext snapshot size is 64 MiB. All envelope bytes preceding the payload ciphertext are authenticated as payload associated data, including length and wrapped-key bytes. Key wrapping separately authenticates its version, vault ID, salt, and Argon2id parameters as associated data (ADR 0002). An authenticated but unsupported version is still rejected. Rewrapping the key changes the envelope, so v1 rewrites the payload with a fresh nonce and reauthenticates the complete header.
 
-Everything that can identify an account or reveal a secret belongs inside the encrypted JSON: names, URLs, usernames, tags, notes, expiration times, OTP seeds, passkey-related private material, and application settings. The envelope reveals only its version, random ID, KDF cost, approximate payload size, and the fact that it is a Ruskey vault. File paths and Git commit metadata are outside this protection; callers must not encode account names in vault filenames. The local application decrypts to search; no plaintext index is stored on disk.
+Everything that can identify an account or reveal a secret belongs inside the encrypted JSON: names, URLs, usernames, tags, notes, custom fields, expiration times, OTP seeds, passkey-related private material, SSH keys, and application settings. The envelope reveals only its version, random ID, key epoch, slot types and KDF cost, approximate payload size, and the fact that it is a Ruskey vault. File paths and Git commit metadata are outside this protection; callers must not encode account names in vault filenames. The local application decrypts to search; no plaintext index is stored on disk.
 
 ## Versioning and migration
 

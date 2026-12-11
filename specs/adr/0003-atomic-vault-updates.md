@@ -1,6 +1,10 @@
 # Atomic vault updates and local recovery
 
-Status: Accepted for issue #9. Extended by [ADR 0013](0013-git-sync.md), which adds the local-only encrypted `vault.rsk.base` (written under the same lock and atomic path, mode 0600, never pushed). Applies to the encrypted snapshots of [ADR 0001](0001-encrypted-vault-format.md) and the key lifecycle of [ADR 0002](0002-password-key-wrapping.md).
+Status: Accepted
+Date: 2026-12-10
+Issue: [#9](https://github.com/vixygrey/ruskey/issues/9)
+Requirements: 3, 5.3
+Extended by: [ADR 0013](0013-git-sync.md) (adds the local-only encrypted `vault.rsk.base`, mode 0600, never pushed) and [ADR 0015](0015-vault-rekeying.md) (rotates `vault.rsk.bak` to the new epoch after rekey).
 
 ## Decision
 
@@ -8,7 +12,7 @@ Keep the active encrypted snapshot in `vault.rsk` inside a user-selected local v
 
 Serialize local writers using an exclusive advisory lock on a stable, owner-only `vault.lock` in that directory. Hold it across reading and authenticating the current snapshot, applying changes, and publishing a replacement. Every operation that modifies the vault, including rotation, migration, and Git integration, must use the same lock. A lock does not prevent a malicious or noncooperating process from changing files; verify the source snapshot before creating any backup or write, and report unexpected external changes instead of overwriting them.
 
-Under the lock, authenticate and read the latest active generation, apply the requested change to that state, validate size and structure, then serialize and encrypt the new snapshot in memory with a fresh payload nonce. Do not prepare a replacement from a stale pre-lock view. Publish in this order:
+Under the lock, authenticate and read the latest active generation, apply the requested change to that state, validate size and structure, then serialize and encrypt the new snapshot in memory with a fresh payload nonce. Do not prepare a replacement from a stale pre-lock view. For record edits and deletions, compare the record's current state under the lock against the expected `updated_at` and content hash from the view the caller edited; if another local writer modified or deleted that record in the meantime, abort with a conflict error instead of silently overwriting the concurrent change. Publish in this order:
 
 1. If an active vault exists, authenticate it. Copy its **encrypted bytes** into an unpredictable same-directory backup temporary file opened exclusively (no symlink following); synchronize the temporary file, rename it to `vault.rsk.bak`, then synchronize the directory. Never overwrite the backup when the active file fails authentication.
 2. Write the complete new encrypted bytes to a distinct unpredictable same-directory temporary file opened exclusively; synchronize the file and check every write and close error. Rename it over `vault.rsk` and synchronize the directory before reporting success.
