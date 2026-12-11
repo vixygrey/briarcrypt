@@ -1,25 +1,27 @@
-# Ruskey
+<img src="assets/briarcrypt.svg" alt="A rose keyhole encircled by lilac thorns" width="96" height="96">
 
-A local-first password and secret manager for the terminal, written in Rust.
+# Briarcrypt
 
-Ruskey keeps passwords, API keys, secret notes, one-time codes, passkey records, and SSH keys in one encrypted file that you own. It has a scriptable CLI and a keyboard-driven TUI. Syncing between machines is optional, goes through Git, and moves only the encrypted file.
+**A thorn-ringed vault for the terminal.**
 
-> **Status: foundation stage.** The executable prints its version and nothing else. Everything else in this README describes the planned design, which lives in [`specs/`](specs/), except the Development section. Do not store real secrets with Ruskey yet.
+Briarcrypt is a local-first password and secret manager written in Rust. The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own. Work from scripts or a keyboard-driven TUI. If you opt into Git sync, only the encrypted file leaves your machine.
 
-## What it is designed to do
+> **Status: foundation stage.** The executable prints its version and nothing else. Everything else in this README describes the planned design, which lives in [`specs/`](specs/), except the Development section. Do not store real secrets with Briarcrypt yet.
+
+## Inside the vault
 
 - **Store secrets locally.** One encrypted vault file per vault. No account, no hosted service, no network call unless you turn on sync.
 - **Cover the usual secret types.** Password logins (with optional attached OTP and password history), API keys and tokens (with password history), secret notes, TOTP and HOTP credentials, passkey records (stored and managed in the first release; acting as a browser or OS authenticator is planned after the beta), and SSH keys, each with names, tags, a description, notes, custom fields, and an optional expiration.
-- **Work in scripts and at the prompt.** The CLI never takes a secret as a command-line argument, supports batch JSON fetches (`get --json`), and can inject secrets as environment variables into a single child process (`ruskey exec`). The TUI masks values until you reveal them and locks itself after an idle timeout.
-- **Copy safely.** Copied values are cleared from the clipboard after 45 seconds by default, and only if the clipboard still holds the value Ruskey copied.
+- **Work in scripts and at the prompt.** The CLI never takes a secret as a command-line argument, supports batch JSON fetches (`get --json`), and can inject secrets as environment variables into a single child process (`briarcrypt exec`). The TUI masks values until you reveal them and locks itself after an idle timeout.
+- **Copy safely.** Copied values are cleared from the clipboard after 45 seconds by default, and only if the clipboard still holds the value Briarcrypt copied.
 - **Unlock with a master password or a hardware key.** The master password is NFC-normalized and derived with Argon2id, with an HKDF key commitment checked before decryption. A FIDO2 hardware key can be added as a second unlock method, never as the only one.
 - **Generate passwords and passphrases** from the operating system's random number generator.
 - **Import** from 1Password, Bitwarden, LastPass, and Apple Passwords. An import is all or nothing and never writes a plaintext copy to disk.
-- **Sync through Git, optionally.** Only the encrypted vault file travels, using the system `git` executable in the first release. The remote is untrusted: Ruskey authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
+- **Sync through Git, optionally.** Only the encrypted vault file travels, using the system `git` executable in the first release. The remote is untrusted: Briarcrypt authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
 
 The full list of planned behavior, with numbered acceptance criteria, is in the [requirements](specs/requirements.md).
 
-## How the vault is protected
+## Behind the thorns
 
 The design uses well-known building blocks and no custom cryptography.
 
@@ -34,16 +36,18 @@ The design uses well-known building blocks and no custom cryptography.
 
 The formats and parameters are fixed in the [architecture decision records](specs/adr/README.md).
 
-## Limits you should know about
+The name change does not change the v1 vault format. Its legacy magic bytes and cryptographic labels stay fixed. Once the CLI is available, development vaults in the old default directory can be selected explicitly. The new default directory is `briarcrypt`, and configuration variables now use `BRIARCRYPT_`.
 
-Ruskey states its limits up front. The [threat model](specs/threat-model.md) has the full list. The short version:
+## What the thorns can't keep out
+
+Briarcrypt states its limits up front. The [threat model](specs/threat-model.md) has the full list. The short version:
 
 - A weak master password can be guessed offline from a stolen vault file.
 - Losing the master password (when no enrolled hardware key is available) loses the vault in the first release. An opt-in offline recovery key is planned after the beta ([ADR 0017](specs/adr/0017-offline-recovery-key.md)).
 - Authenticated encryption detects changes but not a swap to an older valid vault.
-- A compromised machine, same-user malware, a keylogger, or a clipboard history manager is outside what Ruskey can defend.
-- Deleting a secret does not remove it from earlier backups or Git history. Routine password rotation (`passwd`) and hardware slot removal re-wrap the same data key, so someone with an old password (or a lost key and its PIN) and any old snapshot can decrypt past and future snapshots of that epoch and forge snapshots until you run `ruskey rekey`, rotate affected secrets, and replace exposed Git history.
-- `ruskey exec` passes secrets in the environment of the spawned child process, where code inside that process tree can read them while it runs.
+- A compromised machine, same-user malware, a keylogger, or a clipboard history manager is outside what Briarcrypt can defend.
+- Deleting a secret does not remove it from earlier backups or Git history. Routine password rotation (`passwd`) and hardware slot removal re-wrap the same data key, so someone with an old password (or a lost key and its PIN) and any old snapshot can decrypt past and future snapshots of that epoch and forge snapshots until you run `briarcrypt rekey`, rotate affected secrets, and replace exposed Git history.
+- `briarcrypt exec` passes secrets in the environment of the spawned child process, where code inside that process tree can read them while it runs.
 - Provider export files are plaintext. Dispose of them securely after importing.
 - Version 1 does not use a FIPS-validated cryptographic module.
 
@@ -55,7 +59,7 @@ Linux and macOS are the first targets. Windows is a later decision. The vault di
 
 | Document                              | What it answers                                                                                          |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [Vision](specs/vision.md)             | Why Ruskey exists, who it is for, what the first release includes, and what it will not do               |
+| [Vision](specs/vision.md)             | Why Briarcrypt exists, who it is for, what the first release includes, and what it will not do               |
 | [Requirements](specs/requirements.md) | What must be true, as numbered, testable acceptance criteria                                             |
 | [Design](specs/design.md)             | How the requirements are met: components, data models, error handling, tests, and correctness properties |
 | [Tasks](specs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
@@ -71,7 +75,7 @@ cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 cargo build --locked
-cargo build --locked -p ruskey-core
+cargo build --locked -p briarcrypt-core
 cargo deny check
 ```
 

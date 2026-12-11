@@ -1,10 +1,10 @@
-# Contributing to Ruskey
+# Contributing to Briarcrypt
 
-Thank you for considering a contribution. Ruskey is a password manager, so changes are reviewed with care and every behavior is traced to a written requirement. This page explains how to work with that process.
+Thank you for considering a contribution. Briarcrypt is a password manager, so changes are reviewed with care and every behavior is traced to a written requirement. This page explains how to work with that process.
 
 ## Before you start
 
-- Read the [vision](specs/vision.md) to see what Ruskey will and will not do.
+- Read the [vision](specs/vision.md) to see what Briarcrypt will and will not do.
 - Skim the [requirements](specs/requirements.md) and the [design](specs/design.md) for the area you want to change.
 - Check the [ADR index](specs/adr/README.md). An accepted ADR is binding. A proposed ADR is open for discussion and must be accepted before code depends on it.
 - Look for an existing issue. If there is none, open one before writing code. Describe the problem and the requirement criteria it affects.
@@ -24,7 +24,7 @@ cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 cargo build --locked
-cargo build --locked -p ruskey-core
+cargo build --locked -p briarcrypt-core
 cargo deny check
 ```
 
@@ -49,7 +49,7 @@ If a feature needs several changes, merge slices that are valid on their own. Do
 ## Rules for security-sensitive code
 
 - Use the maintained libraries the ADRs name. Do not write cryptographic primitives.
-- Keep `ruskey-core` free of terminal dependencies and of `unsafe` code. Platform hardening that needs `unsafe` lives in one module of the binary crate, with a comment that justifies each block ([ADR 0004](specs/adr/0004-crate-structure-and-dependencies.md)).
+- Keep `briarcrypt-core` free of terminal dependencies and of `unsafe` code. Platform hardening that needs `unsafe` lives in one module of the binary crate, with a comment that justifies each block ([ADR 0004](specs/adr/0004-crate-structure-and-dependencies.md)).
 - Wrap secrets in the redacting type. Never print or log a secret, even in a test failure message.
 - Reject malformed input before allocating memory or deriving a key.
 - Report a failed or uncertain write as a failure.
@@ -60,7 +60,7 @@ Write documents and code comments in plain, direct prose. Do not use em dashes, 
 
 ## Keeping issues in step with the plan
 
-The checklists in the group issues (#10 to #23 and #31 to #35) are generated from [`specs/tasks.md`](specs/tasks.md), so the issues and the plan do not drift. The hand-written parts of each issue live in [`scripts/issues.json`](scripts/issues.json). The script needs Python 3 and the GitHub CLI, and it is a maintainer tool, not part of Ruskey.
+The checklists in the group issues (#10 to #23 and #31 to #35) are generated from [`specs/tasks.md`](specs/tasks.md), so the issues and the plan do not drift. The hand-written parts of each issue live in [`scripts/issues.json`](scripts/issues.json). The script needs Python 3 and the GitHub CLI, and it is a maintainer tool, not part of Briarcrypt.
 
 ```sh
 python3 scripts/sync-issues.py validate   # offline: every task has an issue, every ADR exists

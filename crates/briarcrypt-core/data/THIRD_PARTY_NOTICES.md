@@ -12,4 +12,4 @@ Joseph Bonneau for the Electronic Frontier Foundation (EFF), published in 2016.
 EFF's current copyright policy licenses its original website material under
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
 unless otherwise noted. The full license is in [CC-BY-4.0.txt](CC-BY-4.0.txt).
-This notice does not imply that EFF endorses Ruskey.
+This notice does not imply that EFF endorses Briarcrypt.

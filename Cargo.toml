@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/ruskey", "crates/ruskey-core"]
+members = ["crates/briarcrypt", "crates/briarcrypt-core"]
 resolver = "3"
 
 [workspace.package]

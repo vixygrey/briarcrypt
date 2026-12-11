@@ -24,7 +24,7 @@ fn winning<T>(mask: u8, cli: T, env: T, file: T, default: T) -> (T, Source) {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: ruskey, Property 17: Configuration precedence
+    // Feature: briarcrypt, Property 17: Configuration precedence
     #[test]
     fn every_setting_uses_its_own_precedence(
         masks in any::<[u8; 3]>(),
@@ -49,7 +49,7 @@ proptest! {
         if lock_mask & 4 != 0 { text.push_str(&format!("autolock_seconds = {}\n", autolock + 2000)); }
 
         let config = Config::resolve(cli, &env, ConfigFile::parse(&text).unwrap(), Platform::Linux).unwrap();
-        let (vault, source) = winning(vault_mask, "cli-vault", "env-vault", "file-vault", "/home/example/.local/share/ruskey");
+        let (vault, source) = winning(vault_mask, "cli-vault", "env-vault", "file-vault", "/home/example/.local/share/briarcrypt");
         prop_assert_eq!((config.vault.value, config.vault.source), (PathBuf::from(vault), source));
         prop_assert_eq!((config.clipboard_seconds.value, config.clipboard_seconds.source), winning(clip_mask, clipboard, clipboard + 100, clipboard + 200, 45));
         prop_assert_eq!((config.autolock_seconds.value, config.autolock_seconds.source), winning(lock_mask, autolock, autolock + 1000, autolock + 2000, 300));
@@ -65,7 +65,7 @@ fn platform_paths_follow_xdg_and_macos_conventions() {
     };
     assert_eq!(
         env.config_path(Platform::Linux),
-        Some("/cfg/ruskey/config.toml".into())
+        Some("/cfg/briarcrypt/config.toml".into())
     );
     let resolve = |env: &Environment, platform| {
         Config::resolve(Options::default(), env, ConfigFile::default(), platform)
@@ -73,24 +73,27 @@ fn platform_paths_follow_xdg_and_macos_conventions() {
             .vault
             .value
     };
-    assert_eq!(resolve(&env, Platform::Linux), Path::new("/data/ruskey"));
+    assert_eq!(
+        resolve(&env, Platform::Linux),
+        Path::new("/data/briarcrypt")
+    );
     assert_eq!(
         env.config_path(Platform::MacOs),
-        Some("/home/example/Library/Application Support/ruskey/config.toml".into())
+        Some("/home/example/Library/Application Support/briarcrypt/config.toml".into())
     );
     assert_eq!(
         resolve(&env, Platform::MacOs),
-        Path::new("/home/example/Library/Application Support/ruskey")
+        Path::new("/home/example/Library/Application Support/briarcrypt")
     );
     env.xdg_data_home = Some("relative-data".into());
     env.xdg_config_home = Some("relative-config".into());
     assert_eq!(
         env.config_path(Platform::Linux),
-        Some("/home/example/.config/ruskey/config.toml".into())
+        Some("/home/example/.config/briarcrypt/config.toml".into())
     );
     assert_eq!(
         resolve(&env, Platform::Linux),
-        Path::new("/home/example/.local/share/ruskey")
+        Path::new("/home/example/.local/share/briarcrypt")
     );
 }
 
@@ -277,7 +280,7 @@ mod files {
         assert!(!path.exists());
 
         let values = Options {
-            vault: Some("folder with spaces/ruskey".into()),
+            vault: Some("folder with spaces/briarcrypt".into()),
             clipboard_seconds: Some(91),
             ..Options::default()
         };
@@ -294,7 +297,10 @@ mod files {
             })
         ));
         let config = Config::load_with(Options::default(), &env, platform).unwrap();
-        assert_eq!(config.vault.value, Path::new("folder with spaces/ruskey"));
+        assert_eq!(
+            config.vault.value,
+            Path::new("folder with spaces/briarcrypt")
+        );
         assert_eq!(config.vault.source, Source::File);
         assert_eq!(config.clipboard_seconds.value, 91);
         assert_eq!(config.autolock_seconds.source, Source::Default);

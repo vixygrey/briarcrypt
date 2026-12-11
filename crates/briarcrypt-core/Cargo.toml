@@ -1,10 +1,10 @@
 [package]
-name = "ruskey-core"
+name = "briarcrypt-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Core for the Ruskey credential manager"
+description = "Core for the Briarcrypt credential manager"
 
 [features]
 test-kdf = []

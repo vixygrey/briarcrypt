@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#10](https://github.com/vixygrey/ruskey/issues/10)
+Issue: [#10](https://github.com/vixygrey/briarcrypt/issues/10)
 Requirements: 1.7, 1.10, 1.11, 2.1, 12.7, 14.13, 19.5
 Amends: [ADR 0001](0001-encrypted-vault-format.md), [ADR 0002](0002-password-key-wrapping.md), [ADR 0010](0010-hardware-unlock.md), [ADR 0013](0013-git-sync.md)
 
@@ -22,7 +22,7 @@ Users need an operation that stays cheap for routine password rotation (`passwd`
 
 1. **Always rotate the DEK on every password change and slot removal.** Every password change invalidates all enrolled hardware keys and makes every other synced machine unable to decrypt with its cached DEK. Rejected as too disruptive for routine maintenance when no historical snapshot was exposed.
 2. **Never rotate the DEK; tell users to create a new vault from scratch.** Forces an unencrypted export and re-import, losing record IDs, revision history, and sync continuity. Rejected.
-3. **Add a `key_epoch` counter in the version 1 envelope header and provide an explicit `ruskey rekey` command.** Routine `passwd` and hardware enrollment keep the DEK and `key_epoch`. `rekey` generates a fresh DEK, increments `key_epoch`, replaces the password slot, drops hardware slots so they must be re-enrolled under the new DEK, and defines how Git sync transitions across epochs.
+3. **Add a `key_epoch` counter in the version 1 envelope header and provide an explicit `briarcrypt rekey` command.** Routine `passwd` and hardware enrollment keep the DEK and `key_epoch`. `rekey` generates a fresh DEK, increments `key_epoch`, replaces the password slot, drops hardware slots so they must be re-enrolled under the new DEK, and defines how Git sync transitions across epochs.
 
 ## Decision
 
@@ -32,7 +32,7 @@ Use option 3.
 
 - The version 1 envelope header includes a 4-byte unsigned little-endian `key_epoch` field immediately after the 16-byte Vault ID ([ADR 0010](0010-hardware-unlock.md)). A newly created vault starts at `key_epoch = 1`. Value `0` is invalid and rejected before key derivation.
 - `key_epoch` is bound into every slot's HKDF key-commitment and wrapping-key info strings, every slot's wrap associated data, and the payload's associated data ([ADR 0002](0002-password-key-wrapping.md), [ADR 0010](0010-hardware-unlock.md)).
-- `ruskey rekey` (`VaultService::rekey`) performs a full DEK rotation:
+- `briarcrypt rekey` (`VaultService::rekey`) performs a full DEK rotation:
   1. Requires authenticating with the current Master_Password (even when hardware unlock or the post-MLP unlock agent is active) and reads a new Master_Password (evaluating strength and optional KDF cost overrides under ADR 0002).
   2. Generates a fresh 32-byte DEK from the operating system's cryptographic RNG.
   3. Increments `key_epoch` by 1 (failing if `u32::MAX` would overflow) and increments the snapshot's `revision` by 1.

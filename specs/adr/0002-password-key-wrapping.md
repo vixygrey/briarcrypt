@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#9](https://github.com/vixygrey/ruskey/issues/9)
+Issue: [#9](https://github.com/vixygrey/briarcrypt/issues/9)
 Requirements: 1, 2
 Amended by: [ADR 0010](0010-hardware-unlock.md) (multi-slot layout in version 1) and [ADR 0015](0015-vault-rekeying.md) (explicit DEK rekeying).
 
@@ -23,7 +23,7 @@ The random DEK is never stored in plaintext; its authenticated wrapper is persis
 
 ## Rotation, recovery, and compatibility
 
-Master password change (`ruskey passwd`) requires successful unlock with the old method. Derive a new slot wrapping key and key commitment from a new salt (and any requested KDF parameter upgrade within bounds), wrap the _same_ DEK with a fresh wrap nonce, and reencrypt the snapshot with a fresh payload nonce because its authenticated header changed. Publish atomically under ADR 0003. Because `passwd` keeps the same DEK, someone who holds both an old password and an old snapshot can recover that DEK, read past **and future** snapshots encrypted under that DEK, and forge snapshots until the vault is rekeyed. When compromise of an old password, hardware key, or snapshot is suspected, use `ruskey rekey` ([ADR 0015](0015-vault-rekeying.md)) to generate a fresh DEK, increment `key_epoch`, and drop existing hardware slots, and rotate affected secrets at their relying services.
+Master password change (`briarcrypt passwd`) requires successful unlock with the old method. Derive a new slot wrapping key and key commitment from a new salt (and any requested KDF parameter upgrade within bounds), wrap the _same_ DEK with a fresh wrap nonce, and reencrypt the snapshot with a fresh payload nonce because its authenticated header changed. Publish atomically under ADR 0003. Because `passwd` keeps the same DEK, someone who holds both an old password and an old snapshot can recover that DEK, read past **and future** snapshots encrypted under that DEK, and forge snapshots until the vault is rekeyed. When compromise of an old password, hardware key, or snapshot is suspected, use `briarcrypt rekey` ([ADR 0015](0015-vault-rekeying.md)) to generate a fresh DEK, increment `key_epoch`, and drop existing hardware slots, and rotate affected secrets at their relying services.
 
 > **Amendment notice ([ADR 0010](0010-hardware-unlock.md)):** The single-slot limitation and version-migration note in the paragraph below are superseded by ADR 0010, which defines the multi-slot envelope in format version 1 before the beta freeze.
 

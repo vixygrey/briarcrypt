@@ -1,7 +1,7 @@
 # Optional unlock agent
 
 Status: Proposed
-Issue: [#33](https://github.com/vixygrey/ruskey/issues/33) (post-MLP)
+Issue: [#33](https://github.com/vixygrey/briarcrypt/issues/33) (post-MLP)
 Requirements: 21
 Related: [ADR 0006](0006-cli-input-sessions-and-config.md), [ADR 0003](0003-atomic-vault-updates.md)
 
@@ -26,7 +26,7 @@ Use option 2, off by default, after the beta.
 **Enabling and lifecycle**
 
 - Disabled unless `agent.enabled = true` in Config. While disabled, the CLI never starts or connects to an agent.
-- `ruskey unlock` prompts for the password and starts an agent for that vault (one agent per vault ID). `ruskey lock` zeroizes the key and stops it.
+- `briarcrypt unlock` prompts for the password and starts an agent for that vault (one agent per vault ID). `briarcrypt lock` zeroizes the key and stops it.
 - Defaults: idle timeout 300 seconds, absolute lifetime 1 hour. Both configurable (idle 10 to 3,600 seconds; lifetime up to 12 hours). The agent exits at whichever limit comes first.
 - If the agent is enabled but unreachable or expired, the CLI says so and prompts for the password. It never fails silently or retries in a loop.
 
@@ -37,15 +37,15 @@ Use option 2, off by default, after the beta.
 
 **Transport and access control**
 
-- A Unix domain socket in a per-user directory: `$XDG_RUNTIME_DIR/ruskey` on Linux and a per-user private directory on macOS (verify the exact location when implementing). The directory must be owned by the current user with mode 0700, or the agent refuses to start. Stale sockets are removed only after confirming that no agent answers.
+- A Unix domain socket in a per-user directory: `$XDG_RUNTIME_DIR/briarcrypt` on Linux and a per-user private directory on macOS (verify the exact location when implementing). The directory must be owned by the current user with mode 0700, or the agent refuses to start. Stale sockets are removed only after confirming that no agent answers.
 - The agent checks the peer's user ID (`SO_PEERCRED` on Linux, `LOCAL_PEERCRED` on macOS) and refuses any other user. It cannot distinguish one program from another running as the same user. The threat model says so.
-- The protocol is a versioned, length-prefixed message format with a size limit and strict parsing. A version mismatch gives an error that names `ruskey lock` as the fix.
+- The protocol is a versioned, length-prefixed message format with a size limit and strict parsing. A version mismatch gives an error that names `briarcrypt lock` as the fix.
 - Secret values appear in a response only when the request asks for them explicitly.
 
 **Hardening (best effort, reported when unavailable)**
 
 - Disable core dumps and ptrace attach (`PR_SET_DUMPABLE` on Linux, `PT_DENY_ATTACH` on macOS), lock key pages in memory, and zeroize on exit and on every signal the agent can handle.
-- The platform calls live in the single `unsafe` module of the `ruskey` binary crate (ADR 0004). If locking memory fails (for example a low `RLIMIT_MEMLOCK`), the agent starts, prints a warning, and the CLI shows it.
+- The platform calls live in the single `unsafe` module of the `briarcrypt` binary crate (ADR 0004). If locking memory fails (for example a low `RLIMIT_MEMLOCK`), the agent starts, prints a warning, and the CLI shows it.
 - The agent never logs secrets, request bodies, or response bodies.
 
 **Re-authentication**

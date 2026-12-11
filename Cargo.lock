@@ -92,6 +92,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "briarcrypt"
+version = "0.1.0"
+
+[[package]]
+name = "briarcrypt-core"
+version = "0.1.0"
+dependencies = [
+ "argon2",
+ "base64",
+ "caseless",
+ "chacha20poly1305",
+ "getrandom 0.4.4",
+ "hkdf",
+ "nix",
+ "proptest",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "tempfile",
+ "time",
+ "toml",
+ "unicode-normalization",
+ "zeroize",
+ "zxcvbn",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -577,35 +606,6 @@ name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
-
-[[package]]
-name = "ruskey"
-version = "0.1.0"
-
-[[package]]
-name = "ruskey-core"
-version = "0.1.0"
-dependencies = [
- "argon2",
- "base64",
- "caseless",
- "chacha20poly1305",
- "getrandom 0.4.4",
- "hkdf",
- "nix",
- "proptest",
- "rustix",
- "serde",
- "serde_json",
- "sha2",
- "subtle",
- "tempfile",
- "time",
- "toml",
- "unicode-normalization",
- "zeroize",
- "zxcvbn",
-]
 
 [[package]]
 name = "rustix"

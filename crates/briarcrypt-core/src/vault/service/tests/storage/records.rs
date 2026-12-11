@@ -64,7 +64,7 @@ struct Entry {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: ruskey, Property 10: Store equals a reference model
+    // Feature: briarcrypt, Property 10: Store equals a reference model
     #[test]
     fn persisted_crud_lookup_and_search_agree_with_a_reference_model(
         seed in 1..=u64::MAX,

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Briarcrypt: a keyhole encircled by thorns</title>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#211427" stroke="#523455" stroke-width="4"/>
+  <circle cx="64" cy="64" r="38" fill="none" stroke="#d5a2dc" stroke-width="3"/>
+  <path fill="#d5a2dc" d="m38 36 1-14 10 7zm35-9 12-8-2 12zm25 21 13 4-10 8zm0 34 5 13-12-4zm-28 19-10 10-2-10zm-32-9-14-2 8-8zm-12-31-9-10 12-1z"/>
+  <path fill="#f1afc7" d="M76 55a12 12 0 1 0-17 11l-5 17h20l-5-17a12 12 0 0 0 7-11Z"/>
+</svg>

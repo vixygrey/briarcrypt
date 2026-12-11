@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#11](https://github.com/vixygrey/ruskey/issues/11)
+Issue: [#11](https://github.com/vixygrey/briarcrypt/issues/11)
 Requirements: 6
 
 ## Context
@@ -31,7 +31,7 @@ Use option 2 for random passwords, and add a passphrase mode.
 
 ## Consequences
 
-Users can satisfy most site policies. Entropy is documented per request in `ruskey gen --explain`, computed from the alphabet size and length. A password that must start with a letter is not supported in the MLP. Custom word lists are not supported in the MLP.
+Users can satisfy most site policies. Entropy is documented per request in `briarcrypt gen --explain`, computed from the alphabet size and length. A password that must start with a letter is not supported in the MLP. Custom word lists are not supported in the MLP.
 
 ## Verification
 

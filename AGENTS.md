@@ -1,6 +1,6 @@
-# Ruskey project
+# Briarcrypt project
 
-Ruskey is a Rust CLI and TUI for managing passwords, OTP, TOTP, passkeys,
+Briarcrypt is a Rust CLI and TUI for managing passwords, OTP, TOTP, passkeys,
 and other secrets. Product specifications and architecture decision records live
 under `specs/`.
 

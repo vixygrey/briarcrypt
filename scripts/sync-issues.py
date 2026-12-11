@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep GitHub issue bodies in step with specs/tasks.md.
 
-This is a maintainer tool. It is not part of Ruskey and the shipped program
+This is a maintainer tool. It is not part of Briarcrypt and the shipped program
 never uses it. It needs Python 3 (standard library only) and the GitHub CLI
 (`gh`), authenticated for this repository.
 

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#11](https://github.com/vixygrey/ruskey/issues/11)
+Issue: [#11](https://github.com/vixygrey/briarcrypt/issues/11)
 Requirements: 2.6, 2.9, 4.1 to 4.10, 5, 10.1, 10.9, 11.1, 13.1, 13.13, 22
 Extends: [ADR 0001](0001-encrypted-vault-format.md)
 

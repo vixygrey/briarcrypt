@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-10
-Issue: [#9](https://github.com/vixygrey/ruskey/issues/9)
+Issue: [#9](https://github.com/vixygrey/briarcrypt/issues/9)
 Requirements: 2, 4
 Amended by: [ADR 0010](0010-hardware-unlock.md) (multi-slot envelope layout and `key_epoch`) and [ADR 0015](0015-vault-rekeying.md) (DEK rotation).
 Extended by: [ADR 0005](0005-record-schema.md) (record schema, authenticated `revision`, and version 1 freeze at the beta tag) and [ADR 0013](0013-git-sync.md) (sync).
@@ -30,7 +30,7 @@ The original single-slot v1 envelope table (retained for history):
 
 No trailing bytes, truncated fields, unexpected versions, or lengths beyond the documented vault size limit are accepted. Implementations must bound both file size and Argon2id parameters before allocating or deriving; the initial maximum plaintext snapshot size is 64 MiB. All envelope bytes preceding the payload ciphertext are authenticated as payload associated data, including length and wrapped-key bytes. Key wrapping separately authenticates its version, vault ID, salt, and Argon2id parameters as associated data (ADR 0002). An authenticated but unsupported version is still rejected. Rewrapping the key changes the envelope, so v1 rewrites the payload with a fresh nonce and reauthenticates the complete header.
 
-Everything that can identify an account or reveal a secret belongs inside the encrypted JSON: names, URLs, usernames, tags, notes, custom fields, expiration times, OTP seeds, passkey-related private material, SSH keys, and application settings. The envelope reveals only its version, random ID, key epoch, slot types and KDF cost, approximate payload size, and the fact that it is a Ruskey vault. File paths and Git commit metadata are outside this protection; callers must not encode account names in vault filenames. The local application decrypts to search; no plaintext index is stored on disk.
+Everything that can identify an account or reveal a secret belongs inside the encrypted JSON: names, URLs, usernames, tags, notes, custom fields, expiration times, OTP seeds, passkey-related private material, SSH keys, and application settings. The envelope reveals only its version, random ID, key epoch, slot types and KDF cost, approximate payload size, and the fact that it is a Briarcrypt vault. File paths and Git commit metadata are outside this protection; callers must not encode account names in vault filenames. The local application decrypts to search; no plaintext index is stored on disk.
 
 ## Versioning and migration
 
@@ -40,4 +40,4 @@ Readers dispatch on the explicit version and never guess a schema from ciphertex
 
 A single snapshot makes encryption and metadata confidentiality easy to reason about, but every edit rewrites the vault and Git cannot merge individual records mechanically. The Git sync ADR (#19) must define conflict handling; a conflict must not silently choose a winner. We reject SQLite with a plaintext index (metadata leaks) and per-record encrypted files (filenames and record counts leak, and atomic multi-record changes are harder). A future encrypted index or chunked format requires a new version and ADR.
 
-Authenticated encryption detects modification, not rollback to a valid older encrypted snapshot. A malicious Git remote can also observe ciphertext size, commit timing, and history; without an independent trusted checkpoint, Ruskey cannot prove freshness. This design does not protect against a compromised operating system, unlocked process, clipboard history, or a stolen low-entropy master password subjected to offline guessing.
+Authenticated encryption detects modification, not rollback to a valid older encrypted snapshot. A malicious Git remote can also observe ciphertext size, commit timing, and history; without an independent trusted checkpoint, Briarcrypt cannot prove freshness. This design does not protect against a compromised operating system, unlocked process, clipboard history, or a stolen low-entropy master password subjected to offline guessing.
