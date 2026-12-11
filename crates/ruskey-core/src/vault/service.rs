@@ -2,16 +2,14 @@
 
 use std::fmt;
 
-use serde::{Deserialize, Serialize};
-use serde_json::value::RawValue;
 use zeroize::Zeroizing;
+
+use crate::model::snapshot::{Snapshot, SnapshotError};
 
 use super::{
     crypto::{self, CryptoRng, KdfParams, KdfPolicy, OsRng, SlotContext},
     envelope::{self, Decoded, FormatError, PasswordSlot, TAG_LEN},
 };
-
-const EMPTY_SNAPSHOT: &[u8] = br#"{"revision":0,"records":[]}"#;
 
 pub const PASSWORD_LOSS_WARNING: &str = "If you lose your master password and have no enrolled hardware credential, your vault cannot be recovered.";
 pub const REKEY_WARNING: &str = "Re-enroll hardware credentials after rekeying. If an old snapshot was exposed, rotate its secrets and replace exposed Git history.";
@@ -30,6 +28,7 @@ pub enum VaultError {
     WeakPassword,
     UnlockFailure,
     InvalidSnapshot,
+    SizeLimit,
     KdfDowngrade,
     CryptoFailure,
     RandomnessUnavailable,
@@ -47,6 +46,7 @@ impl fmt::Display for VaultError {
             }
             Self::UnlockFailure => f.write_str("vault unlock failed"),
             Self::InvalidSnapshot => f.write_str("invalid vault snapshot"),
+            Self::SizeLimit => f.write_str("vault snapshot exceeds 64 MiB"),
             Self::KdfDowngrade => f.write_str("Argon2id costs cannot be reduced"),
             Self::CryptoFailure => f.write_str("vault encryption failed"),
             Self::RandomnessUnavailable => f.write_str("secure randomness unavailable"),
@@ -64,46 +64,26 @@ impl From<FormatError> for VaultError {
     }
 }
 
+impl From<SnapshotError> for VaultError {
+    fn from(error: SnapshotError) -> Self {
+        match error {
+            SnapshotError::SizeLimit => Self::SizeLimit,
+            _ => Self::InvalidSnapshot,
+        }
+    }
+}
+
 pub struct CreatedVault {
     pub bytes: Vec<u8>,
     pub warning: &'static str,
 }
 
-pub struct UnlockedVault(Zeroizing<Vec<u8>>);
+pub struct UnlockedVault(Snapshot);
 
 impl UnlockedVault {
-    /// Authenticated snapshot JSON. The data is secret and must not be logged.
-    pub fn snapshot(&self) -> &[u8] {
+    /// Authenticated records. The snapshot contains secrets and must not be logged.
+    pub fn snapshot(&self) -> &Snapshot {
         &self.0
-    }
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct Snapshot<'a> {
-    revision: u64,
-    #[serde(borrow)]
-    records: &'a RawValue,
-}
-
-impl<'a> Snapshot<'a> {
-    fn read(bytes: &'a [u8]) -> Result<Self, VaultError> {
-        let snapshot: Self =
-            serde_json::from_slice(bytes).map_err(|_| VaultError::InvalidSnapshot)?;
-        if !snapshot.records.get().starts_with('[') {
-            return Err(VaultError::InvalidSnapshot);
-        }
-        Ok(snapshot)
-    }
-
-    fn next_revision(mut self) -> Result<Zeroizing<Vec<u8>>, VaultError> {
-        self.revision = self
-            .revision
-            .checked_add(1)
-            .ok_or(VaultError::RevisionExhausted)?;
-        let mut bytes = Zeroizing::new(Vec::with_capacity(self.records.get().len() + 45));
-        serde_json::to_writer(&mut *bytes, &self).map_err(|_| VaultError::InvalidSnapshot)?;
-        Ok(bytes)
     }
 }
 
@@ -145,7 +125,8 @@ impl<R: CryptoRng> VaultCrypto<R> {
             epoch: 1,
         };
         let slot = self.password_slot(&context, KdfParams::default(), &password, &dek)?;
-        let bytes = self.seal(&context, &slot, None, &dek, EMPTY_SNAPSHOT)?;
+        let snapshot = Snapshot::new(0, Vec::new())?.encode()?;
+        let bytes = self.seal(&context, &slot, None, &dek, &snapshot)?;
         Ok(CreatedVault {
             bytes,
             warning: PASSWORD_LOSS_WARNING,
@@ -156,8 +137,7 @@ impl<R: CryptoRng> VaultCrypto<R> {
         let password = crypto::normalize(password).ok_or(VaultError::InvalidPassword)?;
         let decoded = envelope::decode(bytes)?;
         let opened = self.authenticate(&decoded, &password)?;
-        Snapshot::read(&opened.snapshot)?;
-        Ok(UnlockedVault(opened.snapshot))
+        Ok(UnlockedVault(Snapshot::decode(&opened.snapshot)?))
     }
 
     pub fn change_password(
@@ -205,7 +185,16 @@ impl<R: CryptoRng> VaultCrypto<R> {
         {
             return Err(VaultError::KdfDowngrade);
         }
-        let opened = self.authenticate(&decoded, &current)?;
+        let Authenticated {
+            dek: previous_dek,
+            snapshot: plaintext,
+        } = self.authenticate(&decoded, &current)?;
+        let mut snapshot = Snapshot::decode(&plaintext)?;
+        drop(plaintext);
+        snapshot
+            .increment_revision()
+            .ok_or(VaultError::RevisionExhausted)?;
+        let snapshot = snapshot.encode()?;
         let (epoch, dek, recovery) = if rekey {
             (
                 old.key_epoch
@@ -215,9 +204,8 @@ impl<R: CryptoRng> VaultCrypto<R> {
                 None,
             )
         } else {
-            (old.key_epoch, opened.dek, old.recovery)
+            (old.key_epoch, previous_dek, old.recovery)
         };
-        let snapshot = Snapshot::read(&opened.snapshot)?.next_revision()?;
         let context = SlotContext {
             vault_id: &old.vault_id,
             epoch,
