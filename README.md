@@ -4,9 +4,11 @@
 
 Briarcrypt is a local-first password and secret manager written in Rust. The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own. Work from scripts or a keyboard-driven TUI. If you opt into Git sync, only the encrypted file leaves your machine.
 
-> **Status: early development.** `briarcrypt init` can create an encrypted development vault. The features below describe the planned design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
+> **Status: early development.** `briarcrypt init` creates an encrypted development vault, and `briarcrypt add` adds records. The features below describe the broader design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
 
 Run `briarcrypt init` from a terminal to enter and confirm a master password without echo. For scripts, pass a UTF-8 password line via `briarcrypt init --password-stdin` or an inherited descriptor via `briarcrypt init --password-fd 3`. Do not put the password in command-line arguments.
+
+`briarcrypt add --kind note --from-json - --password-fd 3` reads a piped record document and a password from an already-open descriptor 3. For a note, the document has the shape `{"name":"Example","data":{"body":"example text"}}`. Other kinds use their [kind-specific data fields](specs/design.md#data-models). Optional metadata keys are `tags`, `description`, `notes`, `custom_fields`, and `expires_at`. Briarcrypt assigns the ID and timestamps, and prints only the ID on success. Use `--from-json FILE` or `--record-fd N` to keep stdin available for the password. A JSON input file is plaintext.
 
 ## Inside the vault
 

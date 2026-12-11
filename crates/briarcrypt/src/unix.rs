@@ -1,3 +1,4 @@
+mod add;
 mod input;
 
 use std::{io, path::PathBuf, process::ExitCode};
@@ -6,7 +7,7 @@ use briarcrypt_core::{
     config::{Config, Options},
     vault::{
         service::{VaultError, WeakPassword},
-        store::{StoreError, VaultStore},
+        store::{GenerationError, StoreError, VaultStore},
     },
 };
 use clap::{Parser, Subcommand, error::ErrorKind};
@@ -30,6 +31,8 @@ enum Command {
         #[arg(long)]
         allow_weak_password: bool,
     },
+    /// Add a record from a structured JSON document.
+    Add(add::Args),
 }
 
 type Failure = (u8, String);
@@ -63,17 +66,20 @@ pub fn run() -> ExitCode {
 }
 
 fn execute(cli: Cli) -> Result<(), Failure> {
-    let Command::Init {
-        password,
-        allow_weak_password,
-    } = cli.command;
+    let (password, allow_weak_password) = match cli.command {
+        Command::Init {
+            password,
+            allow_weak_password,
+        } => (password, allow_weak_password),
+        Command::Add(args) => return args.execute(cli.vault),
+    };
     let config = Config::load(Options {
         vault: cli.vault,
         ..Options::default()
     })
     .map_err(|error| (2, error.to_string()))?;
     let source = password.source()?;
-    let password = source.read_new()?;
+    let password = source.read(true)?;
     let mut store = VaultStore::open(&config.vault.value, true).map_err(store_failure)?;
     let result = store.create(&password, WeakPassword::Reject);
     let warning = match result {
@@ -106,9 +112,17 @@ fn execute(cli: Cli) -> Result<(), Failure> {
 
 fn store_failure(error: StoreError) -> Failure {
     let code = match &error {
+        StoreError::Io(error) if error.kind() == io::ErrorKind::NotFound => 11,
+        StoreError::Open(GenerationError::Missing) => 11,
+        StoreError::Open(GenerationError::Vault(error)) | StoreError::Vault(error) => match error {
+            VaultError::UnlockFailure => 10,
+            VaultError::InvalidPassword | VaultError::PasswordTooLong => 2,
+            VaultError::Format(_) | VaultError::InvalidSnapshot => 15,
+            VaultError::Change(briarcrypt_core::model::change::ChangeError::InvalidRecord(_)) => 2,
+            _ => 14,
+        },
         StoreError::Lock(error) if error.kind() == io::ErrorKind::WouldBlock => 12,
         StoreError::AlreadyExists | StoreError::Changed => 13,
-        StoreError::Vault(VaultError::InvalidPassword | VaultError::PasswordTooLong) => 2,
         _ => 14,
     };
     (code, error.to_string())

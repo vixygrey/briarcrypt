@@ -30,6 +30,26 @@ pub(super) enum Source {
 }
 
 impl PasswordArgs {
+    pub(super) fn validate_record_source(
+        &self,
+        uses_stdin: bool,
+        fd: Option<RawFd>,
+    ) -> Result<(), Failure> {
+        if uses_stdin && self.password_stdin {
+            return Err((
+                2,
+                "record and password cannot both use stdin; use --password-fd N".into(),
+            ));
+        }
+        if fd.is_some() && fd == self.password_fd {
+            return Err((
+                2,
+                "record and password must use separate file descriptors".into(),
+            ));
+        }
+        Ok(())
+    }
+
     pub(super) fn source(self) -> Result<Source, Failure> {
         if self.password_stdin {
             Ok(Source::Stdin)
@@ -51,17 +71,20 @@ impl Source {
         matches!(self, Self::Prompt)
     }
 
-    pub(super) fn read_new(self) -> Result<Zeroizing<String>, Failure> {
+    pub(super) fn read(self, confirm: bool) -> Result<Zeroizing<String>, Failure> {
         let password = match self {
             Self::Prompt => {
                 let password = Zeroizing::new(
                     rpassword::prompt_password("Master password: ").map_err(input_error)?,
                 );
-                let repeated = Zeroizing::new(
-                    rpassword::prompt_password("Confirm master password: ").map_err(input_error)?,
-                );
-                if password.as_bytes() != repeated.as_bytes() {
-                    return Err((2, "master passwords do not match".into()));
+                if confirm {
+                    let repeated = Zeroizing::new(
+                        rpassword::prompt_password("Confirm master password: ")
+                            .map_err(input_error)?,
+                    );
+                    if password.as_bytes() != repeated.as_bytes() {
+                        return Err((2, "master passwords do not match".into()));
+                    }
                 }
                 password
             }
@@ -78,7 +101,7 @@ impl Source {
     }
 }
 
-fn duplicate(fd: RawFd) -> io::Result<File> {
+pub(super) fn duplicate(fd: RawFd) -> io::Result<File> {
     // fcntl validates the raw descriptor and returns a new one owned by this process.
     let copy = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 3) };
     if copy < 0 {

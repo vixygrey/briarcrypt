@@ -224,6 +224,12 @@ pub struct RecordFields {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RecordError(&'static str);
 
+impl RecordError {
+    pub(super) const fn invalid_draft() -> Self {
+        Self("invalid record document")
+    }
+}
+
 impl fmt::Display for RecordError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.0)
