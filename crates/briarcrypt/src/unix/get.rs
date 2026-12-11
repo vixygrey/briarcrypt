@@ -63,7 +63,7 @@ impl Args {
     }
 }
 
-fn resolve_failure(error: ResolveError<'_>) -> Failure {
+pub(super) fn resolve_failure(error: ResolveError<'_>) -> Failure {
     match error {
         ResolveError::NotFound => (11, "record not found".into()),
         ResolveError::Ambiguous(matches) => {

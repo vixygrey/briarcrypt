@@ -2,12 +2,20 @@ mod add;
 mod browse;
 mod get;
 mod input;
+mod mutate;
 mod output;
 
-use std::{io, path::PathBuf, process::ExitCode};
+use std::{
+    io,
+    path::PathBuf,
+    process::ExitCode,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 use briarcrypt_core::{
     config::{Config, Options},
+    fsx::OsFilesystem,
+    model::{change::ChangeError, record::RecordTimestamp},
     vault::{
         service::{UnlockedVault, VaultError, WeakPassword},
         store::{GenerationError, StoreError, VaultStore},
@@ -47,6 +55,10 @@ enum Command {
         #[command(flatten)]
         options: browse::Options,
     },
+    /// Replace an existing record from a structured JSON document.
+    Edit(mutate::Edit),
+    /// Delete a record from the active vault.
+    Rm(mutate::Remove),
 }
 
 type Failure = (u8, String);
@@ -110,6 +122,8 @@ fn execute(cli: Cli) -> Result<(), Failure> {
         Command::Get(args) => return args.execute(cli.vault),
         Command::List(options) => return options.execute(cli.vault, None),
         Command::Search { query, options } => return options.execute(cli.vault, Some(&query)),
+        Command::Edit(args) => return args.execute(cli.vault),
+        Command::Rm(args) => return args.execute(cli.vault),
     };
     let config = Config::load(Options {
         vault: cli.vault,
@@ -150,14 +164,32 @@ fn execute(cli: Cli) -> Result<(), Failure> {
 
 fn unlock(vault: Option<PathBuf>, password: input::PasswordArgs) -> Result<UnlockedVault, Failure> {
     let source = password.source()?;
+    let store = open_existing(vault)?;
+    let password = source.read(false)?;
+    store.unlock(&password).map_err(store_failure)
+}
+
+fn open_existing(vault: Option<PathBuf>) -> Result<VaultStore<OsFilesystem>, Failure> {
     let config = Config::load(Options {
         vault,
         ..Options::default()
     })
     .map_err(|error| (2, error.to_string()))?;
-    let store = VaultStore::open(&config.vault.value, false).map_err(store_failure)?;
-    let password = source.read(false)?;
-    store.unlock(&password).map_err(store_failure)
+    VaultStore::open(&config.vault.value, false).map_err(store_failure)
+}
+
+fn now() -> Result<RecordTimestamp, Failure> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|duration| i64::try_from(duration.as_secs()).ok())
+        .and_then(|seconds| RecordTimestamp::from_unix_seconds(seconds).ok())
+        .ok_or_else(|| {
+            (
+                14,
+                "system clock is outside the supported timestamp range".into(),
+            )
+        })
 }
 
 fn store_failure(error: StoreError) -> Failure {
@@ -168,7 +200,8 @@ fn store_failure(error: StoreError) -> Failure {
             VaultError::UnlockFailure => 10,
             VaultError::InvalidPassword | VaultError::PasswordTooLong => 2,
             VaultError::Format(_) | VaultError::InvalidSnapshot => 15,
-            VaultError::Change(briarcrypt_core::model::change::ChangeError::InvalidRecord(_)) => 2,
+            VaultError::Change(ChangeError::InvalidRecord(_) | ChangeError::KindChanged) => 2,
+            VaultError::Change(ChangeError::Conflict) => 13,
             _ => 14,
         },
         StoreError::Lock(error) if error.kind() == io::ErrorKind::WouldBlock => 12,
