@@ -25,7 +25,7 @@ Use option 2.
 - The engine takes the time as an argument. The Frontend supplies the system clock. Clock skew is the user's problem and is documented.
 - HOTP: increment and publish the counter through `apply` before displaying the code. A failed publish shows no code.
 - QR code scanning is not in the MLP. A user supplies the URI.
-- `otpauth-migration://` URIs (authenticator app exports) are not parsed by the OTP engine. They are an import source and are handled by [ADR 0012](0012-import-adapters.md) when that ADR is settled.
+- `otpauth-migration://` URIs (authenticator app exports) are not parsed by the OTP engine. They are a candidate post-MLP import source noted in [ADR 0012](0012-import-adapters.md).
 - The TOTP display shows the code and the remaining seconds in the step.
 
 ## Consequences

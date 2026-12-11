@@ -16,24 +16,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '22'
-          cache: npm
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           components: clippy, rustfmt
       - name: Lint GitHub Actions workflows
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/*.yml
-      - run: npm ci
-      - name: Check development dependencies
-        run: npm audit --audit-level=high
-      - name: Validate TrueNorth workspace and spec layout
-        env:
-          TRUENORTH_VERIFY_CMD: cargo test --locked
         run: |
-          npx truenorth-mcp --check-config --strict > config.json
-          jq -e '.repository_root.status == "ok" and .layout.status == "ok" and .backlog.status == "ok" and .features.status == "ok"' config.json
+          curl -sSfL -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          ./actionlint .github/workflows/*.yml
+          rm -f actionlint actionlint.tar.gz
+      - name: Check Rust dependency policy
+        uses: EmbarkStudios/cargo-deny-action@3fd3802e88374d3fe9159b834c7714ec57d6c979 # v2.0.15
+      - name: Validate spec layout
+        run: |
           test -f specs/vision.md
           test -f specs/design.md
           test -f specs/requirements.md

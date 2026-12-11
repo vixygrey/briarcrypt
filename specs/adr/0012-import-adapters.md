@@ -7,7 +7,7 @@ Requirements: 13
 
 ## Context
 
-Users move to Ruskey from 1Password, Bitwarden, LastPass, and Apple Keychain. Exports are plaintext files, which are a hazard in themselves. Requirement 13 asks for all-or-nothing import, no intermediate plaintext files, a report of unsupported fields without values, duplicate reporting, and a dry run.
+Users move to Ruskey from 1Password, Bitwarden, LastPass, and Apple Passwords. Exports are plaintext files, which are a hazard in themselves. Requirement 13 asks for all-or-nothing import, no intermediate plaintext files, a report of unsupported fields without values, duplicate reporting, and a dry run.
 
 ## Options considered
 
@@ -20,8 +20,8 @@ Users move to Ruskey from 1Password, Bitwarden, LastPass, and Apple Keychain. Ex
 Use option 1.
 
 - Adapters read from a file path or standard input. They parse in memory and return an `ImportPlan` (records, unsupported-field report, possible duplicates).
-- Formats in the MLP: Bitwarden JSON and CSV, 1Password `.1pux` and CSV, LastPass CSV, and the CSV that the macOS Passwords app exports (File, Export All Passwords). Each adapter detects its format from the file content as well as the file name, and rejects anything else. Encrypted export formats are not supported in the MLP. Current provider documentation is re-checked when each adapter is written, and the adapter records the export layout it was written against.
-- Passkeys: the exports above do not carry passkey private keys (Apple's CSV, for example, excludes passkeys). The adapters report passkey items as unsupported. Passkey records enter the vault through the JSON add path of ADR 0011.
+- Formats in the MLP: Bitwarden JSON and CSV, 1Password `.1pux` and CSV, LastPass CSV, and the Apple Passwords CSV (exported from the macOS Passwords app via File, Export All Passwords). Each adapter detects its format from the file content as well as the file name, and rejects anything else. Encrypted export formats are not supported in the MLP. Current provider documentation is re-checked when each adapter is written, and the adapter records the export layout it was written against.
+- Passkeys: the exports above do not carry passkey private keys (Apple Passwords CSV, for example, excludes passkeys). The adapters report passkey items as unsupported. Passkey records enter the vault through the JSON add path of ADR 0011.
 - `.1pux` is a ZIP archive. The adapter opens it in memory, reads only the single expected data entry, enforces a compressed and an uncompressed size cap (the uncompressed cap is the 64 MiB snapshot limit of ADR 0001), rejects nested archives and entries with unexpected paths, and never writes entries to disk.
 - CSV parsing is strict: required columns must be present, every row is checked, and a row with the wrong column count rejects the file.
 - `otpauth-migration://` URIs from authenticator apps are not in the MLP. They are a candidate post-MLP import source.

@@ -20,17 +20,18 @@ Requirement 9 asks Ruskey to clear a copied secret after 45 seconds by default, 
 
 Use options 2 and 4 together, with option 3's explicit notice as the fallback.
 
-- The Clipboard_Service stores a SHA-256 hash of the copied value, not the value, in the watcher. The CLI passes the hash and deadline to the watcher over its standard input.
-- At the deadline, the watcher reads the clipboard, hashes it, and clears only if the hashes match (Requirements 9.2, 9.3). If reading is not permitted on the platform, the watcher does not clear, and the CLI said so at copy time.
-- On platforms that support a concealed or transient marker, set it when copying.
-- If clearing cannot be guaranteed (the watcher cannot start, or the platform forbids reading the clipboard from a background process), the CLI says so (Requirement 9.4). In interactive mode it asks the user to confirm. In non-interactive mode it refuses to copy unless `--allow-no-clear` is given (Requirement 9.9).
-- The watcher survives the terminal closing. Its hard maximum lifetime is the interval plus 5 seconds, after which it exits whether or not it cleared.
+- **Platform-specific watcher behavior:**
+  - **macOS:** the system pasteboard stores the copied bytes outside the process. The CLI passes only the SHA-256 hash of the copied value and the deadline to the detached watcher over standard input. At the deadline, the watcher reads the pasteboard, hashes it, and clears it only if the hashes match (Requirements 9.2, 9.3).
+  - **Linux (X11 and Wayland):** clipboard selections are owned and served on demand by a live process; a watcher holding only a hash would leave nothing to paste after the CLI exits. On Linux, the CLI passes the secret and deadline to the detached watcher over standard input. The watcher holds the secret in a zeroizing buffer (with core dumps disabled and best-effort `mlock`), serves paste requests while it owns the selection, zeroizes its buffer and exits immediately if another application takes selection ownership before the deadline, and otherwise clears the selection, zeroizes its buffer, and exits at the deadline.
+- On platforms that support a concealed or transient marker (such as `org.nspasteboard.ConcealedType` on macOS or the password-manager hint mime type on X11/Wayland), set it when copying.
+- If clearing cannot be guaranteed (the watcher cannot start, or the platform forbids verifying ownership or clearing from the watcher), the CLI says so (Requirement 9.4). In interactive mode it asks the user to confirm. In non-interactive mode it refuses to copy unless `--allow-no-clear` is given (Requirement 9.9).
+- The watcher survives the terminal closing. Its hard maximum lifetime is the interval plus 5 seconds, after which it zeroizes its state and exits whether or not it cleared.
 - The copy and clear logic is one `ClipboardBackend` trait, so both Frontends share it and tests can inject a fake (Requirement 9.8).
 - Backends: macOS via the system pasteboard. Linux X11 and Wayland via a maintained crate or the platform's clipboard tools, chosen in issue #14 under ADR 0004's dependency rules; the behavior above holds whichever is chosen, and a backend that cannot read back the clipboard reports that clearing cannot be guaranteed. Document per-platform limits in the README (Requirement 17.2).
 
 ## Consequences
 
-A watcher process is a short-lived extra process that holds only a hash and a deadline. A hash of a low-entropy secret could be guessed offline by someone who can read that process's memory, but that attacker could already read the clipboard. The platform limit table becomes a documented feature.
+On macOS the watcher process holds only a hash and a deadline; on Linux it holds the copied secret in a hardened, zeroizing buffer only while it owns the selection, up to the deadline. In both cases an attacker who can read the watcher's memory could already read the live clipboard selection. The platform limit table becomes a documented feature.
 
 ## Verification
 

@@ -24,15 +24,17 @@
         "0002",
         "0003",
         "0004",
-        "0010"
+        "0010",
+        "0015"
       ],
-      "scope": "Create the `ruskey-core` and `ruskey` workspace and the test seams, then implement the strict envelope codec (slot list and password slot), key derivation and wrapping, vault creation, unlock, password change, and the store: permissions, lock, encrypted backup, atomic publication, and explicit recovery. The hardware slot body is added by the hardware unlock issue.",
+      "scope": "Create the `ruskey-core` and `ruskey` workspace and the test seams, then implement the strict envelope codec (`key_epoch`, slot list, and 132-byte password slot with key commitment), NFC password normalization, key derivation and HKDF key commitment/wrapping, vault creation, unlock, password change (with optional KDF upgrade), `rekey` (DEK rotation), offline password-strength warnings, and the store: permissions, lock, encrypted backup, atomic publication, and explicit recovery. The hardware slot body is added by the hardware unlock issue.",
       "acceptance": [
-        "A new vault unlocks with its password. A wrong password, corrupted wrapping, and a failed payload tag all return the same Unlock_Failure (1.4, 1.5).",
-        "The decoder rejects malformed, oversized, or out-of-bounds input before allocating memory or deriving a key (2.2, 2.3, 12.8).",
+        "A new vault unlocks with its password (in any canonically equivalent NFC/NFD form). A wrong password, key-commitment mismatch, corrupted wrapping, and a failed payload tag all return the same Unlock_Failure (1.4, 1.5).",
+        "`rekey` generates a fresh DEK, increments `key_epoch`, drops hardware slots, and rejects the old password and old DEK (1.10).",
+        "The decoder rejects malformed, oversized, `key_epoch == 0`, or out-of-bounds input before allocating memory or deriving a key (1.12, 2.2, 2.3, 12.8).",
         "A crash or injected failure at any step of a save leaves a complete authenticated generation, and a failure is never reported as saved (3.5 to 3.8).",
         "No plaintext secret or password appears in any vault directory file at any point of a save (1.6, 2.6, 3.13).",
-        "`ruskey-core` builds without terminal dependencies, and CI runs `cargo deny` (8.6, 17.4)."
+        "`ruskey-core` builds without terminal dependencies, `rust-version` and `rust-toolchain.toml` are pinned, and CI runs `cargo deny` (8.6, 17.4, 17.7)."
       ],
       "verification": "Run Properties 2 to 9 and the example and golden vector tests, the fault-injection tests for every step of the publication sequence, `cargo deny check`, and a build of `ruskey-core` alone.",
       "depends_on": [
@@ -54,11 +56,11 @@
         "0005",
         "0008"
       ],
-      "scope": "Implement the five record kinds with validation and the strict snapshot schema (including the authenticated `revision`), `apply` for add, edit, and delete, in-memory search, and the password and passphrase generator with the vendored EFF word list.",
+      "scope": "Implement the six record kinds (including `ssh_key`, separate 4 KiB `description` and 64 KiB `notes`, unique `custom_fields`, `group:` tag rule, login-attached `otp`, 20-entry `password_history` on `login` and `api_key`, and immutable 16-byte record IDs) with validation and the strict snapshot schema (including the authenticated `revision`), `apply` for add, edit (with optimistic concurrency checks), and delete, name and hex-prefix record resolution, NFC case-insensitive substring search, and the password and passphrase generator with the vendored EFF word list.",
       "acceptance": [
-        "All five record kinds validate and survive an encrypted save and reload with exact secret bytes (4.1 to 4.6, 5.1, 5.2).",
-        "Edit and delete affect only the selected record, and an unknown ID returns not-found without modifying the vault (5.3 to 5.5).",
-        "Search matches name, tags, and description by decrypting in memory, with no plaintext index on disk (5.6, 5.7).",
+        "All six record kinds, `notes`, `custom_fields`, and `password_history` validate and survive an encrypted save and reload with exact secret bytes and immutable 16-byte IDs (4.1 to 4.10, 5.1, 5.2).",
+        "Edit and delete affect only the selected record, stale edits fail with a conflict error instead of overwriting concurrent changes, and lookup by name or hex ID prefix reports ambiguous matches cleanly (5.2 to 5.5).",
+        "Search matches by NFC case-insensitive substring across name, tags, description, notes, custom field names, username, URLs, service, issuer, account, relying party ID, display name, and SSH fingerprint by decrypting in memory, with no plaintext index on disk (5.6, 5.7).",
         "Generated passwords and passphrases satisfy their request, and invalid requests are rejected (6.1 to 6.9)."
       ],
       "verification": "Run Properties 1, 10, 11, 12, and 23, the golden vectors for each record kind, and the word list integrity test.",
@@ -79,13 +81,15 @@
         "4.5"
       ],
       "adrs": [
-        "0006"
+        "0006",
+        "0015"
       ],
-      "scope": "Resolve configuration with the documented precedence, then expose vault and record operations through the CLI with secure input, distinct exit codes, versioned JSON output, redacted secret types, shell completions, and a manual page.",
+      "scope": "Resolve configuration with the documented precedence, then expose vault and record operations through the CLI (including `rekey`, `exec`, batch `get --json`, and TTY stdout guard on `get`) with secure input, single-stdin enforcement, distinct exit codes, versioned JSON output, redacted secret types, static shell completions, and a manual page.",
       "acceptance": [
-        "No command accepts a password or secret value as an argument, and scripted input works through stdin or a file descriptor (7.2).",
-        "Stdout carries only the requested value, diagnostics go to stderr, and each failure category has its own exit code (7.3, 7.5).",
-        "Errors and debug output never contain a secret (7.6, 15.4).",
+        "No command accepts a password or secret value as an argument, scripted input works through stdin or a file descriptor, and assigning more than one input to stdin fails with a usage error (7.2).",
+        "Raw `get` refuses to print to a TTY without `--reveal`; otherwise stdout carries only the requested value, diagnostics go to stderr, and each failure category has its own exit code (7.3, 7.5).",
+        "`get --json` accepts multiple record selectors in one unlock, and `exec` runs a single child process with requested secrets in its environment (7.4, 7.9).",
+        "Errors and debug output never contain a secret, and shell completions are static (7.6, 7.8, 15.4).",
         "Configuration follows command line, environment, Config file, then defaults (18.1)."
       ],
       "verification": "Run Properties 17, 18, and 19 and `assert_cmd` integration tests for every command, wrong credentials, and missing records.",
@@ -132,7 +136,7 @@
       "adrs": [
         "0007"
       ],
-      "scope": "Implement the shared Clipboard_Service and backend trait, the macOS and Linux backends, the detached clear watcher for the CLI, and `ruskey copy`. The default interval is 45 seconds and configurable.",
+      "scope": "Implement the shared Clipboard_Service and backend trait, the macOS (hash-only watcher) and Linux X11/Wayland (zeroizing selection-owner watcher) backends, and `ruskey copy`. The default interval is 45 seconds and configurable within 5 to 600 seconds.",
       "acceptance": [
         "The copied value is cleared at the deadline only if the clipboard still holds it, and a newer value is never cleared (9.2, 9.3).",
         "A CLI copy is still cleared after the process exits, or the CLI says it cannot and refuses in non-interactive mode without `--allow-no-clear` (9.4, 9.9).",
@@ -185,7 +189,7 @@
       ],
       "scope": "Implement HOTP and TOTP per RFC 4226 and RFC 6238 with SHA-1, SHA-256, and SHA-512, `otpauth://` parsing and serialization, HOTP counter persistence before display, and remaining-time display in both frontends.",
       "acceptance": [
-        "Seeds are stored only inside the encrypted snapshot (10.1).",
+        "Seeds are stored only inside the encrypted snapshot, either as a standalone `otp` record or embedded on a `login` record (10.1, 10.9).",
         "Published test vectors match for TOTP and HOTP (10.2, 10.3).",
         "Time-step boundaries and remaining seconds are defined and tested (10.7, 10.8).",
         "Malformed URIs and seeds are rejected without echoing the seed (10.6)."
@@ -231,11 +235,12 @@
         "10.3"
       ],
       "adrs": [
-        "0012"
+        "0012",
+        "0005"
       ],
-      "scope": "Implement the `ImportPlan`, all-or-nothing application, duplicate detection, and dry run, then the adapters for Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and the macOS Passwords app (CSV), with strict CSV parsing and bounded in-memory archive reading.",
+      "scope": "Implement the `ImportPlan`, all-or-nothing application, duplicate detection, and dry run, then the adapters for Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and Apple Passwords (CSV), mapping login-attached OTP seeds, custom fields, 64 KiB item `notes`, 20-entry `password_history`, and SSH keys with strict CSV parsing and bounded in-memory archive reading.",
       "acceptance": [
-        "Each supported format imports its supported records, with field mapping documented (13.1).",
+        "Each supported format imports its supported records and maps custom fields, item notes, password history, login OTP seeds, and SSH keys into the v1 schema (13.1, 13.13).",
         "An import is all or nothing, and malformed input leaves the vault unchanged (13.2 to 13.4).",
         "Unsupported fields and items are reported with names and counts but no values, and duplicates are reported without overwriting (13.5, 13.9, 13.12).",
         "No plaintext intermediate file is created, and the CLI reminds the user to dispose of the export (13.6 to 13.8)."
@@ -279,16 +284,18 @@
         "11.3"
       ],
       "adrs": [
-        "0013"
+        "0013",
+        "0015"
       ],
-      "scope": "Implement `ruskey sync`: authenticate fetched snapshots with the unlocked DEK, three-way merge by record `id` against the base file, merge the wrapping slot list as one unit, report conflicts, warn on rollback, publish through the standard path, and push.",
+      "scope": "Implement `ruskey sync` and `ruskey sync clone`: authenticate fetched snapshots, verify `key_epoch` and handle rekey transitions across peers, three-way merge by record `id` against the base file (with automatic monotonic HOTP counter merge), merge the wrapping slot list as one unit with a user notice on remote changes, report conflicts, warn on rollback, publish through the standard path, and push.",
       "acceptance": [
         "While sync is disabled, Ruskey makes no Git or network call (14.1).",
-        "A snapshot that fails authentication is rejected and the local vault is unchanged (14.4, 14.7).",
-        "Divergent edits produce a reported conflict and never a silent winner, including slot list changes (14.5, 14.10).",
-        "A remote with a lower revision than the base file triggers a warning and needs confirmation (14.6)."
+        "`sync clone` warns about the absence of a local checkpoint and writes `vault.rsk` and `vault.rsk.base` only after authentication succeeds (14.13).",
+        "A snapshot at the current epoch that fails authentication or has a lower `key_epoch` is rejected and the local vault is unchanged; a higher `key_epoch` prompts for the new Master_Password and merges unsynced local changes into the new epoch (14.4, 14.6, 14.7, 14.14).",
+        "Divergent edits produce a reported conflict and never a silent winner (except HOTP-counter-only advancement), and remote slot-list updates notify the user (14.5, 14.10).",
+        "A remote at the same epoch with a lower revision than the base file triggers a warning and needs confirmation (14.6)."
       ],
-      "verification": "Run Property 21 and the two-clone integration tests with local bare repositories for tampering, rollback, divergent edits, remote password change, and the first-sync case with no base.",
+      "verification": "Run Property 21 and the two-clone integration tests with local bare repositories for `sync clone`, tampering, rollback, divergent edits, HOTP counter merge, remote password change, rekey across peers, and the first-sync case with no base.",
       "depends_on": [
         19,
         11
@@ -308,7 +315,7 @@
       "scope": "Review the implemented code paths for secret disclosure through logs, arguments, terminal state, import exports, memory lifetime, and clipboard history. Publish the limitations in the README and update the threat model.",
       "acceptance": [
         "Confirmed leaks are fixed with regression tests (15.1).",
-        "The README states every limitation in Requirement 19, including export disposal and clipboard history.",
+        "The README states every limitation in Requirement 19 (19.1 to 19.8), including DEK re-wrapping vs. `rekey`, `exec` child environment exposure, export disposal, and clipboard history.",
         "Findings and decisions are linked to issues or ADRs, and `specs/threat-model.md` is current."
       ],
       "verification": "Run the security regression checks, grep the codebase for `expose()` call sites, and review the README and threat model.",
@@ -353,12 +360,13 @@
       ],
       "adrs": [
         "0005",
-        "0010"
+        "0010",
+        "0015"
       ],
-      "scope": "Freeze format version 1 with golden vector files for every record kind, then package the application and provide installation, supported-platform, migration, and security guidance after the prerequisite features are verified.",
+      "scope": "Freeze format version 1 with golden vector files for every record kind, then package the application with SHA-256 checksums, cryptographic signatures, and build provenance attestation, and provide installation, supported-platform, migration, and security guidance after the prerequisite features are verified.",
       "acceptance": [
         "Format version 1 is frozen after the hardware slot details are confirmed (2.1, 2.9).",
-        "Release artifacts and checksums are produced from CI.",
+        "Release artifacts, SHA-256 checksums, cryptographic signatures, and build provenance attestation are produced from CI (17.8).",
         "User documentation covers installation, encrypted sync, import, unlock recovery, and known limitations (19.4).",
         "The release checklist links to passing verification and open known issues."
       ],
@@ -502,6 +510,34 @@
       ],
       "verification": "Run the shared sync integration tests against each transport backend, and run `cargo deny` on the new dependency tree.",
       "depends_on": [
+        20
+      ]
+    },
+    {
+      "number": 37,
+      "managed": true,
+      "title": "Plan post-MLP KDBX export and sync target",
+      "group": "18 (KDBX export and sync target, post-MLP)",
+      "slices": [
+        "18.1",
+        "18.2",
+        "18.3"
+      ],
+      "adrs": [
+        "0016",
+        "0005",
+        "0003"
+      ],
+      "scope": "ADR 0016 specifies a post-MLP KDBX 4 bridge so mobile and desktop KeePass clients (such as KeePassDX, Strongbox, and KeePassXC) can open and edit Ruskey secrets without a Ruskey mobile app. The version 1 record schema in ADR 0005 already includes the fields and immutable 16-byte IDs required for a one-to-one mapping. Stage 1 delivers one-way encrypted KDBX 4 export (`ruskey export kdbx`). Stage 2 reads changes back (`ruskey import kdbx`) with a three-way merge by entry UUID against a local encrypted `KDBX_Base` file. Requirement 22 is the contract.",
+      "acceptance": [
+        "ADR 0016 is accepted with confirmed KeePassXC and KeePassDX field mappings, vault marker, and threat model updates (19.1, 22.1).",
+        "Stage 1 exports an unlocked vault to a KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) via atomic rename without modifying the vault, using each record ID as the entry UUID (22.1 to 22.9).",
+        "Stage 2 authenticates a KDBX 4 file before reading entries, performs a three-way merge by entry UUID against the DEK-encrypted `KDBX_Base`, reports conflicts without choosing a winner, and preserves unrepresentable KDBX data when rewriting (22.10 to 22.15)."
+      ],
+      "verification": "Run the KDBX bridge property tests, interoperability tests opening exported files with `keepassxc-cli` in CI, manual KeePassDX verification, and the KDBX reader fuzz target.",
+      "depends_on": [
+        23,
+        18,
         20
       ]
     }

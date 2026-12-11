@@ -8,8 +8,11 @@ An ADR records one decision that shapes Ruskey's architecture, security, or pers
 2. Copy [template.md](template.md) to `NNNN-short-title.md` with the next free number.
 3. Set `Status: Proposed`, and link the issue and the requirements affected.
 4. Open a pull request that contains only the ADR (and any document changes that follow from it). Review it like code.
-5. On merge with `Status: Accepted`, set the date. A decision that must change gets a new ADR with `Supersedes: NNNN`. The old ADR changes only its status line to `Superseded by NNNN`.
-6. Accepted ADRs are corrected in place only for typos and broken links. Substantive changes need a new ADR.
+5. On merge with `Status: Accepted`, set the date. Each ADR header records `Status`, `Date`, `Issue`, and `Requirements`, plus optional relationship lines:
+   - `Supersedes: NNNN` when a new ADR replaces an entire earlier ADR. The old ADR changes its status line to `Superseded by NNNN`.
+   - `Amends: NNNN` when a new ADR replaces specific sections or parameters of an earlier Accepted ADR. Add an inline callout note at the amended section of the earlier ADR pointing readers to the amending ADR.
+   - `Extends: NNNN` when a new ADR builds on an earlier ADR without invalidating any part of it.
+6. Accepted ADRs are corrected in place only for typos, broken links, and inline amendment callouts. While format version 1 remains open before the beta tag ([ADR 0005](0005-record-schema.md)), format-level adjustments may be folded into the open version 1 ADRs by pull request.
 
 Do not implement behavior that depends on a Proposed ADR. An implementation issue lists the ADRs it depends on and cannot start until each is Accepted.
 
@@ -40,5 +43,7 @@ Do not implement behavior that depends on a Proposed ADR. An implementation issu
 | [0012](0012-import-adapters.md) | Import adapters | Accepted | [#18](https://github.com/vixygrey/ruskey/issues/18) | 13 |
 | [0013](0013-git-sync.md) | Encrypted Git synchronization | Accepted | [#19](https://github.com/vixygrey/ruskey/issues/19) | 14 |
 | [0014](0014-unlock-agent.md) | Optional unlock agent (post-MLP) | Proposed | [#33](https://github.com/vixygrey/ruskey/issues/33) | 21 |
+| [0015](0015-vault-rekeying.md) | Vault rekeying and DEK rotation | Accepted | [#10](https://github.com/vixygrey/ruskey/issues/10) | 1, 2, 12, 14, 19 |
+| [0016](0016-kdbx-export-and-sync-target.md) | KDBX export and sync target (post-MLP) | Proposed | [#37](https://github.com/vixygrey/ruskey/issues/37) | 13, 19, 22 |
 
 Post-MLP: an ADR that records the gitoxide evaluation and adoption (criteria in ADR 0013), and a FIPS-approved cryptography ADR belongs to [#28](https://github.com/vixygrey/ruskey/issues/28) and gets the next free number when that work starts.
