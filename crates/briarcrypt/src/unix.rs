@@ -1,4 +1,5 @@
 mod add;
+mod get;
 mod input;
 
 use std::{io, path::PathBuf, process::ExitCode};
@@ -33,11 +34,34 @@ enum Command {
     },
     /// Add a record from a structured JSON document.
     Add(add::Args),
+    /// Read a record field or return a batch of records as JSON.
+    Get(get::Args),
 }
 
 type Failure = (u8, String);
 
 pub fn run() -> ExitCode {
+    let limit = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // The pointer is valid for the duration of the call; this changes only this process.
+    if unsafe { libc::setrlimit(libc::RLIMIT_CORE, &limit) } != 0 {
+        eprintln!(
+            "error: could not disable core dumps: {}",
+            io::Error::last_os_error()
+        );
+        return ExitCode::from(14);
+    }
+    #[cfg(target_os = "linux")]
+    // Linux may pipe core dumps to a handler even when RLIMIT_CORE is zero.
+    if unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0) } != 0 {
+        eprintln!(
+            "error: could not disable process dumps: {}",
+            io::Error::last_os_error()
+        );
+        return ExitCode::from(14);
+    }
     match Cli::try_parse() {
         Ok(cli) => match execute(cli) {
             Ok(()) => ExitCode::SUCCESS,
@@ -72,6 +96,7 @@ fn execute(cli: Cli) -> Result<(), Failure> {
             allow_weak_password,
         } => (password, allow_weak_password),
         Command::Add(args) => return args.execute(cli.vault),
+        Command::Get(args) => return args.execute(cli.vault),
     };
     let config = Config::load(Options {
         vault: cli.vault,
