@@ -24,24 +24,24 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - Link every document to its neighbors and check that requirement numbers cited elsewhere exist.
     - _Requirements: 19.1, 20.4, 20.5_
 
-- [ ] 2. Vault core (#10)
-  - [ ] 2.1 Create the `ruskey-core` and `ruskey` workspace, and add the `Filesystem` and `CryptoRng` test seams
+- [x] 2. Vault core (#10)
+  - [x] 2.1 Create the `ruskey-core` and `ruskey` workspace, and add the `Filesystem` and `CryptoRng` test seams
     - Pin `rust-version` in `Cargo.toml` and `rust-toolchain.toml`; add CI jobs for `cargo deny` (with `deny.toml`) and a build of `ruskey-core` alone.
     - _Requirements: 8.6, 17.3, 17.4, 17.7, 20.1, 20.2, 20.3_
-  - [ ] 2.2 Implement the envelope codec with strict decoding, including `key_epoch`, the slot list, and the 132-byte password slot with its 32-byte key commitment (the hardware slot body is added in task 8.2)
+  - [x] 2.2 Implement the envelope codec with strict decoding, including `key_epoch`, the slot list, and the 132-byte password slot with its 32-byte key commitment (the hardware slot body is added in task 8.2)
     - Write Property 2 (envelope round trip) and Property 4 (structural rejection before key derivation).
     - Add golden vector files for the envelope.
     - _Requirements: 2.1, 2.2, 2.3, 2.8, 12.8_
-  - [ ] 2.3 Implement NFC password normalization, key derivation, HKDF key commitment and wrapping, AEAD, vault creation, unlock, password change (with optional KDF cost upgrade), `rekey`, and offline password-strength checking
+  - [x] 2.3 Implement NFC password normalization, key derivation, HKDF key commitment and wrapping, AEAD, vault creation, unlock, password change (with optional KDF cost upgrade), `rekey`, and offline password-strength checking
     - Use the production `KdfPolicy` and a `test-kdf` policy for property tests.
     - Write Property 3 (authenticated header, key commitment, and payload), Property 5 (fresh nonces), and Property 7 (password change and rekey preserve content).
     - Add the creation warning about password loss and the weak-password warning.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 2.4, 2.5, 2.10_
-  - [ ] 2.4 Implement the store: directory and file permissions, symlink refusal, advisory lock, encrypted backup, atomic publication, no-replace creation, and explicit recovery
+  - [x] 2.4 Implement the store: directory and file permissions, symlink refusal, advisory lock, encrypted backup, atomic publication, no-replace creation, and explicit recovery
     - Write Property 8 (crash safety), Property 9 (failures never reported as success), and Property 6 (plaintext does not appear in any file) using the fault-injecting `Filesystem`.
     - Add example tests for permissions, symlinks, lock contention, first creation, recovery, and double failure.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 1.6, 2.6, 17.5_
-  - [ ] 2.5 Checkpoint: all tests pass; review the vault core for secret exposure and `unsafe` use
+  - [x] 2.5 Checkpoint: all tests pass; review the vault core for secret exposure and `unsafe` use
     - Ask the user if questions arise.
 
 - [ ] 3. Records, search, and password generation (#11)

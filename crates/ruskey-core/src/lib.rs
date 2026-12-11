@@ -4,4 +4,5 @@
 compile_error!("test-kdf must not be enabled in release builds");
 
 pub mod fsx;
+pub mod model;
 pub mod vault;
