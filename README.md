@@ -1,12 +1,10 @@
-<img src="assets/briarcrypt.svg" alt="A rose keyhole encircled by lilac thorns" width="96" height="96">
+<img src="assets/briarcrypt-social.png" alt="Briarcrypt: a thorn-ringed vault for the terminal" width="960">
 
 # Briarcrypt
 
-**A thorn-ringed vault for the terminal.**
-
 Briarcrypt is a local-first password and secret manager written in Rust. The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own. Work from scripts or a keyboard-driven TUI. If you opt into Git sync, only the encrypted file leaves your machine.
 
-> **Status: foundation stage.** The executable prints its version and nothing else. Everything else in this README describes the planned design, which lives in [`specs/`](specs/), except the Development section. Do not store real secrets with Briarcrypt yet.
+> **Status: foundation stage.** The executable prints its version and nothing else. The features below describe the planned design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
 
 ## Inside the vault
 
