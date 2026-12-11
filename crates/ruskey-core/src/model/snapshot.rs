@@ -6,7 +6,7 @@ use zeroize::Zeroizing;
 use super::record::Record;
 
 pub(crate) const MAX_SNAPSHOT_LEN: usize = 64 * 1024 * 1024;
-const MAX_RECORDS: usize = 100_000;
+pub(super) const MAX_RECORDS: usize = 100_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -115,6 +115,10 @@ impl Snapshot {
 
     pub fn records(&self) -> &[Record] {
         &self.records
+    }
+
+    pub(super) fn records_mut(&mut self) -> &mut Vec<Record> {
+        &mut self.records
     }
 
     pub(crate) fn increment_revision(&mut self) -> Option<()> {

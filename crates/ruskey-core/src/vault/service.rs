@@ -4,7 +4,12 @@ use std::fmt;
 
 use zeroize::Zeroizing;
 
-use crate::model::snapshot::{Snapshot, SnapshotError};
+use crate::model::{
+    change::{Change, ChangeError, ChangeResult},
+    lookup::{self, ResolveError},
+    record::{Record, RecordTimestamp},
+    snapshot::{Snapshot, SnapshotError},
+};
 
 use super::{
     crypto::{self, CryptoRng, KdfParams, KdfPolicy, OsRng, SlotContext},
@@ -27,6 +32,7 @@ pub enum VaultError {
     InvalidPassword,
     WeakPassword,
     UnlockFailure,
+    Change(ChangeError),
     InvalidSnapshot,
     SizeLimit,
     KdfDowngrade,
@@ -45,6 +51,7 @@ impl fmt::Display for VaultError {
                 f.write_str("weak master password; explicit confirmation required")
             }
             Self::UnlockFailure => f.write_str("vault unlock failed"),
+            Self::Change(error) => error.fmt(f),
             Self::InvalidSnapshot => f.write_str("invalid vault snapshot"),
             Self::SizeLimit => f.write_str("vault snapshot exceeds 64 MiB"),
             Self::KdfDowngrade => f.write_str("Argon2id costs cannot be reduced"),
@@ -84,6 +91,14 @@ impl UnlockedVault {
     /// Authenticated records. The snapshot contains secrets and must not be logged.
     pub fn snapshot(&self) -> &Snapshot {
         &self.0
+    }
+
+    pub fn resolve(&self, selector: &str) -> Result<&Record, ResolveError<'_>> {
+        lookup::resolve(&self.0, selector)
+    }
+
+    pub fn search(&self, query: &str) -> Vec<&Record> {
+        lookup::search(&self.0, query)
     }
 }
 
@@ -138,6 +153,38 @@ impl<R: CryptoRng> VaultCrypto<R> {
         let decoded = envelope::decode(bytes)?;
         let opened = self.authenticate(&decoded, &password)?;
         Ok(UnlockedVault(Snapshot::decode(&opened.snapshot)?))
+    }
+
+    /// Returns the next encrypted generation. The store publishes it under the write lock.
+    pub fn apply(
+        &mut self,
+        bytes: &[u8],
+        password: &str,
+        change: Change,
+        now: RecordTimestamp,
+    ) -> Result<(Vec<u8>, ChangeResult), VaultError> {
+        let password = crypto::normalize(password).ok_or(VaultError::InvalidPassword)?;
+        let decoded = envelope::decode(bytes)?;
+        let Authenticated {
+            dek,
+            snapshot: plaintext,
+        } = self.authenticate(&decoded, &password)?;
+        let mut snapshot = Snapshot::decode(&plaintext)?;
+        drop(plaintext);
+        let result = snapshot
+            .apply_change(change, now, &mut self.rng)
+            .map_err(VaultError::Change)?;
+        snapshot
+            .increment_revision()
+            .ok_or(VaultError::RevisionExhausted)?;
+        let plaintext = snapshot.encode()?;
+        let old = &decoded.envelope;
+        let context = SlotContext {
+            vault_id: &old.vault_id,
+            epoch: old.key_epoch,
+        };
+        let bytes = self.seal(&context, &old.password, old.recovery, &dek, &plaintext)?;
+        Ok((bytes, result))
     }
 
     pub fn change_password(

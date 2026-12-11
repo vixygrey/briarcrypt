@@ -8,6 +8,12 @@ use std::{
 
 use ruskey_core::{
     fsx::{Filesystem, OsFilesystem},
+    model::{
+        change::{Change, ChangeResult, RecordDraft},
+        data::{Note, RecordData},
+        record::RecordTimestamp,
+        secret::SecretText,
+    },
     vault::{
         service::{PASSWORD_LOSS_WARNING, WeakPassword},
         store::{GenerationError, StoreError, VaultStore},
@@ -189,4 +195,71 @@ fn recovery_is_explicit_preserves_diagnostics_and_rejects_stale_plans() {
     ));
     assert_eq!(fs::read(&primary).unwrap(), broken);
     assert_eq!(fs::read(&backup).unwrap(), &broken[..10]);
+}
+
+#[test]
+fn record_apply_publishes_only_encrypted_generations() {
+    let (_parent, path) = directory();
+    let mut writer = VaultStore::open(&path, true).unwrap();
+    let password = "synthetic store fixture";
+    writer.create(password, WeakPassword::Allow).unwrap();
+    let active = path.join("vault.rsk");
+    let empty = fs::read(&active).unwrap();
+    let now = RecordTimestamp::from_unix_seconds(1_800_000_000).unwrap();
+    let secret = "secret note body, not a searchable field";
+    let result = writer
+        .apply(
+            password,
+            Change::Add(RecordDraft {
+                name: SecretText::new("Test note".into()),
+                tags: Vec::new(),
+                description: SecretText::new(String::new()),
+                notes: SecretText::new(String::new()),
+                custom_fields: Vec::new(),
+                expires_at: None,
+                data: RecordData::Note(Note {
+                    body: SecretText::new(secret.into()),
+                }),
+            }),
+            now,
+        )
+        .unwrap();
+    let ChangeResult::Added(id) = result else {
+        panic!("expected an added record")
+    };
+    let backup = path.join("vault.rsk.bak");
+    assert_eq!(fs::read(&backup).unwrap(), empty);
+    let populated = fs::read(&active).unwrap();
+    assert!(
+        !populated
+            .windows(secret.len())
+            .any(|bytes| bytes == secret.as_bytes())
+    );
+
+    let mut reopened = VaultStore::open(&path, false).unwrap();
+    let unlocked = reopened.unlock(password).unwrap();
+    let note = unlocked.resolve("TEST NOTE").unwrap();
+    assert_eq!(note.id(), id);
+    let RecordData::Note(payload) = note.data() else {
+        panic!("expected a note")
+    };
+    assert_eq!(payload.body.expose(), secret);
+    assert!(unlocked.search(secret).is_empty());
+    assert_eq!(
+        reopened
+            .apply(
+                password,
+                Change::Delete {
+                    id,
+                    expected: note.version()
+                },
+                now
+            )
+            .unwrap(),
+        ChangeResult::Deleted(id)
+    );
+    assert_eq!(fs::read(&backup).unwrap(), populated);
+    let unlocked = reopened.unlock(password).unwrap();
+    assert_eq!(unlocked.snapshot().revision(), 2);
+    assert!(unlocked.resolve(&id.to_string()).is_err());
 }

@@ -261,6 +261,14 @@ impl Record {
     pub const fn data(&self) -> &RecordData {
         &self.data
     }
+
+    pub(super) fn data_mut(&mut self) -> &mut RecordData {
+        &mut self.data
+    }
+
+    pub(super) fn into_data(self) -> RecordData {
+        self.data
+    }
 }
 
 fn validate_fields(fields: &RecordFields, kind: RecordKind) -> Result<(), RecordError> {
