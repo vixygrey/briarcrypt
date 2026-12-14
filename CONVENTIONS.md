@@ -9,8 +9,9 @@ and includes an issue ID.
 
 Do not push directly to `main`. Push changes to a topic branch, open a pull
 request linked to its GitHub Issue, and wait for the required `project` CI and
-`zizmor` checks to pass on an up-to-date branch. Squash merge the PR; GitHub
-deletes the merged branch. CodeQL scanning runs separately and should be
+`zizmor` checks to pass on an up-to-date branch. Land the PR with the `Land`
+workflow, never GitHub's merge button, which can't keep commits signed; GitHub
+deletes the landed branch. CodeQL scanning runs separately and should be
 reviewed for findings.
 
 ## Trunk-based development
@@ -18,10 +19,10 @@ reviewed for findings.
 `main` is the single trunk. Start each change from current `main` on a short-lived
 topic branch; avoid long-lived integration, release, or feature branches. Keep PRs
 small and single-purpose, integrating frequently. If a feature needs multiple
-changes, merge independently valid slices behind safe defaults rather than
+changes, land independently valid slices behind safe defaults rather than
 holding a branch open. The required checks must pass on the latest trunk before
-merging. Squash merge produces one atomic commit on `main`; do not use the squash
-step to combine unrelated work.
+landing. `Land` fast-forwards `main` to the branch, so each signed, atomic commit
+reaches `main` unchanged.
 
 ## Specifications and decisions
 

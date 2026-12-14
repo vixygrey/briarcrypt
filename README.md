@@ -94,7 +94,7 @@ CI runs these commands on Linux alongside workflow linting and spec layout check
 ### How changes are made
 
 - GitHub Issues own the tasks. Each issue cites the requirement numbers it satisfies and the ADRs it depends on.
-- Work happens on a short-lived topic branch from current `main`. Each pull request is small and single-purpose, and CI must pass before a squash merge. Nothing is pushed to `main` directly.
+- Work happens on a short-lived topic branch from current `main`. Each pull request is small and single-purpose, and CI must pass before it lands through the `Land` workflow, which keeps every commit's signature. Nothing is pushed to `main` directly.
 - Commits are atomic and follow Conventional Commits, with the issue number included.
 - A change that alters behavior updates the requirements, design, and plan in the same pull request.
 

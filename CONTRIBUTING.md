@@ -35,9 +35,9 @@ cargo deny check
 3. **Atomic commits.** Each commit is one coherent change that can be verified on its own. Use [Conventional Commits](https://www.conventionalcommits.org/) and include the issue number, for example `feat(vault): decode the envelope header (#31)`.
 4. **Pull request.** Fill in the template, link the issue with `Closes #N`, list the requirement criteria, and describe how you tested the change.
 5. **CI must pass.** The required checks are `project` and `zizmor`. Review the CodeQL results too.
-6. **Squash merge.** The merge produces one commit on `main`.
+6. **Land.** Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures. GitHub's merge button isn't used, because it can't keep them signed. [AGENTS.md](AGENTS.md#landing-pull-requests) has the steps.
 
-If a feature needs several changes, merge slices that are valid on their own. Do not hold a long-lived branch open.
+If a feature needs several changes, land slices that are valid on their own. Do not hold a long-lived branch open.
 
 ## What a good change includes
 
