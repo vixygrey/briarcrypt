@@ -25,7 +25,6 @@ It describes version 1 and updates when an ADR changes a protection.
 | A4: Local attacker with write access to the Vault_Directory | Can replace, truncate, or restore old files |
 | A5: Network observer | Sees Git traffic metadata only |
 | A6: Passive observer of the terminal session or logs | Sees what Briarcrypt prints or logs |
-
 | A7: Author of a crafted import export or `otpauth://` URI | Supplies a malformed, oversized, or deeply nested export file, ZIP archive (`.1pux`), CSV, JSON, or URI to trigger parser crashes, excessive allocation, or path traversal |
 
 Not assumed: an attacker who controls the operating system, the Briarcrypt binary, the user's terminal, or the unlocked process, or malware running as the same local OS user (which can read the user's files, ptrace or inspect same-user processes unless OS policy blocks it, read the live clipboard, and talk to a same-user unlock agent).
