@@ -13,14 +13,14 @@ This page states how AI tools are used in Briarcrypt and what is expected of con
 
 | Tool | Use |
 | --- | --- |
-| An AI coding assistant in the Kiro IDE | Drafting and revising the documents in `specs/`, and exploring the repository |
+| An AI coding assistant in the Kiro IDE | Drafting and revising the documents in `docs/`, and exploring the repository |
 | OMP (Oh My Pi) coding agent | Planning, drafting, and reviewing documents, tests, and code. It runs with local models served through llama.cpp, and with hosted GPT and Anthropic models |
 
 This list changes as tools change. The git history and pull requests are the record of what was done.
 
 ## What AI has produced so far
 
-The vision, requirements, design, task plan, threat model, and architecture decision records in `specs/` were drafted with an AI assistant. The maintainer chose the direction and settled each architecture decision, and reviews the result. The Rust code in the repository is currently a placeholder that prints its version.
+The vision, requirements, design, task plan, threat model, and architecture decision records in `docs/` were drafted with an AI assistant. The maintainer chose the direction and settled each architecture decision, and reviews the result. The Rust code in the repository is currently a placeholder that prints its version.
 
 ## Human accountability
 

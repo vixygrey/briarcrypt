@@ -17,7 +17,7 @@ Use GitHub's private vulnerability reporting: open the repository's **Security**
 A useful report contains:
 
 - the affected version or commit
-- what the problem is and which protection it defeats (see the [threat model](specs/threat-model.md))
+- what the problem is and which protection it defeats (see the [threat model](docs/threat-model.md))
 - steps or a small test case that reproduces it
 - the impact you expect, and any fix you suggest
 
@@ -37,15 +37,15 @@ Briarcrypt is maintained by one person, so these are targets and not guarantees.
 
 In scope:
 
-- weaknesses in the vault format, key derivation, key wrapping, or encryption (ADRs [0001](specs/adr/0001-encrypted-vault-format.md), [0002](specs/adr/0002-password-key-wrapping.md), [0010](specs/adr/0010-hardware-unlock.md))
-- loss, corruption, or exposure of vault data through the save and recovery path ([ADR 0003](specs/adr/0003-atomic-vault-updates.md))
+- weaknesses in the vault format, key derivation, key wrapping, or encryption (ADRs [0001](docs/decisions/0001-encrypted-vault-format.md), [0002](docs/decisions/0002-password-key-wrapping.md), [0010](docs/decisions/0010-hardware-unlock.md))
+- loss, corruption, or exposure of vault data through the save and recovery path ([ADR 0003](docs/decisions/0003-atomic-vault-updates.md))
 - secrets reaching logs, error messages, arguments, environment variables, temporary files, or Git
 - clipboard handling that clears the wrong value or leaves a value behind unexpectedly
 - Git sync accepting an unauthenticated snapshot, or discarding data without reporting a conflict
 - memory safety, crashes, or unbounded resource use when parsing a vault file, an import file, or an `otpauth://` URI
 - the dependency tree, including a vulnerable or malicious dependency
 
-Out of scope, because the [threat model](specs/threat-model.md) lists them as known limits:
+Out of scope, because the [threat model](docs/threat-model.md) lists them as known limits:
 
 - guessing a weak master password
 - an attacker who controls the operating system, the terminal, or the unlocked process
@@ -62,4 +62,4 @@ Briarcrypt uses maintained libraries for Argon2id and XChaCha20-Poly1305 and doe
 
 ## Dependencies and scanning
 
-Dependabot (Cargo and GitHub Actions), `cargo deny` ([ADR 0004](specs/adr/0004-crate-structure-and-dependencies.md)), secret scanning with push protection, CodeQL for Rust and workflows, and `zizmor` run on this repository.
+Dependabot (Cargo and GitHub Actions), `cargo deny` ([ADR 0004](docs/decisions/0004-crate-structure-and-dependencies.md)), secret scanning with push protection, CodeQL for Rust and workflows, and `zizmor` run on this repository.

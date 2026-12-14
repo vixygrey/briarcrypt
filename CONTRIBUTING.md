@@ -4,9 +4,9 @@ Thank you for considering a contribution. Briarcrypt is a password manager, so c
 
 ## Before you start
 
-- Read the [vision](specs/vision.md) to see what Briarcrypt will and will not do.
-- Skim the [requirements](specs/requirements.md) and the [design](specs/design.md) for the area you want to change.
-- Check the [ADR index](specs/adr/README.md). An accepted ADR is binding. A proposed ADR is open for discussion and must be accepted before code depends on it.
+- Read the [vision](docs/vision.md) to see what Briarcrypt will and will not do.
+- Skim the [requirements](docs/requirements.md) and the [design](docs/design.md) for the area you want to change.
+- Check the [ADR index](docs/decisions/README.md). An accepted ADR is binding. A proposed ADR is open for discussion and must be accepted before code depends on it.
 - Look for an existing issue. If there is none, open one before writing code. Describe the problem and the requirement criteria it affects.
 
 Report security problems privately, as described in [SECURITY.md](SECURITY.md). Do not open a public issue for them.
@@ -41,15 +41,15 @@ If a feature needs several changes, land slices that are valid on their own. Do 
 
 ## What a good change includes
 
-- **Tests that match the design.** The [design](specs/design.md) lists correctness properties. A change that implements one adds the property test that the plan names, using `proptest` with at least 100 cases. Add example tests for the behavior that generated inputs do not cover.
-- **Updated documents.** A change that alters behavior updates the requirements, the design, and the [plan](specs/tasks.md) in the same pull request.
-- **A new ADR for a new decision.** Add a dependency that handles key material, change a persisted format, or change a security-relevant default, and you need an ADR first. Copy [the template](specs/adr/template.md) and follow the process in the index.
+- **Tests that match the design.** The [design](docs/design.md) lists correctness properties. A change that implements one adds the property test that the plan names, using `proptest` with at least 100 cases. Add example tests for the behavior that generated inputs do not cover.
+- **Updated documents.** A change that alters behavior updates the requirements, the design, and the [plan](docs/tasks.md) in the same pull request.
+- **A new ADR for a new decision.** Add a dependency that handles key material, change a persisted format, or change a security-relevant default, and you need an ADR first. Copy [the template](docs/decisions/0000-template.md) and follow the process in the index.
 - **No secrets anywhere.** Do not put passwords, keys, tokens, real vault files, or real provider exports in code, tests, fixtures, issues, or logs. Fixtures are synthetic.
 
 ## Rules for security-sensitive code
 
 - Use the maintained libraries the ADRs name. Do not write cryptographic primitives.
-- Keep `briarcrypt-core` free of terminal dependencies and of `unsafe` code. Platform hardening that needs `unsafe` lives in one module of the binary crate, with a comment that justifies each block ([ADR 0004](specs/adr/0004-crate-structure-and-dependencies.md)).
+- Keep `briarcrypt-core` free of terminal dependencies and of `unsafe` code. Platform hardening that needs `unsafe` lives in one module of the binary crate, with a comment that justifies each block ([ADR 0004](docs/decisions/0004-crate-structure-and-dependencies.md)).
 - Wrap secrets in the redacting type. Never print or log a secret, even in a test failure message.
 - Reject malformed input before allocating memory or deriving a key.
 - Report a failed or uncertain write as a failure.
@@ -60,7 +60,7 @@ Write documents and code comments in plain, direct prose. Do not use em dashes, 
 
 ## Keeping issues in step with the plan
 
-The checklists in the group issues (#10 to #23 and #31 to #35) are generated from [`specs/tasks.md`](specs/tasks.md), so the issues and the plan do not drift. The hand-written parts of each issue live in [`scripts/issues.json`](scripts/issues.json). The script needs Python 3 and the GitHub CLI, and it is a maintainer tool, not part of Briarcrypt.
+The checklists in the group issues (#10 to #23 and #31 to #35) are generated from [`docs/tasks.md`](docs/tasks.md), so the issues and the plan do not drift. The hand-written parts of each issue live in [`scripts/issues.json`](scripts/issues.json). The script needs Python 3 and the GitHub CLI, and it is a maintainer tool, not part of Briarcrypt.
 
 ```sh
 python3 scripts/sync-issues.py validate   # offline: every task has an issue, every ADR exists
@@ -68,7 +68,7 @@ python3 scripts/sync-issues.py check      # read-only: compare with the live iss
 python3 scripts/sync-issues.py apply      # update issues that have drifted
 ```
 
-When you add or renumber a task in `specs/tasks.md`, update `scripts/issues.json` in the same pull request and run `validate`. After the pull request merges, a maintainer runs `apply`. The script never creates or closes issues and never changes labels.
+When you add or renumber a task in `docs/tasks.md`, update `scripts/issues.json` in the same pull request and run `validate`. After the pull request merges, a maintainer runs `apply`. The script never creates or closes issues and never changes labels.
 
 ## Using AI tools
 

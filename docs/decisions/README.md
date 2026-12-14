@@ -5,7 +5,7 @@ An ADR records one decision that shapes Briarcrypt's architecture, security, or 
 ## Process
 
 1. Open or pick the GitHub Issue that needs the decision. GitHub Issues own the task; the ADR owns the reasoning.
-2. Copy [template.md](template.md) to `NNNN-short-title.md` with the next free number.
+2. Copy [0000-template.md](0000-template.md) to `NNNN-short-title.md` with the next free number.
 3. Set `Status: Proposed`, and link the issue and the requirements affected.
 4. Open a pull request that contains only the ADR (and any document changes that follow from it). Review it like code.
 5. On merge with `Status: Accepted`, set the date. Each ADR header records `Status`, `Date`, `Issue`, and `Requirements`, plus optional relationship lines:

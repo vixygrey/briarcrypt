@@ -43,7 +43,7 @@ The minimum lovable product (MLP) is the first beta release (issue #23). It incl
 - Opt-in encrypted Git sync with second-machine clone setup, conflict reporting, and a rollback warning.
 - Published threat model, supported platforms (Linux and macOS), and benchmarks.
 
-The MLP manages passkey records but does not sign in with them ([ADR 0011](adr/0011-passkey-scope.md)). Hardware unlock uses additional wrapping slots in format version 1 ([ADR 0010](adr/0010-hardware-unlock.md)), so it needs no later migration. The password slot is always present.
+The MLP manages passkey records but does not sign in with them ([ADR 0011](decisions/0011-passkey-scope.md)). Hardware unlock uses additional wrapping slots in format version 1 ([ADR 0010](decisions/0010-hardware-unlock.md)), so it needs no later migration. The password slot is always present.
 
 ## Non-goals
 
@@ -51,7 +51,7 @@ The MLP manages passkey records but does not sign in with them ([ADR 0011](adr/0
 - A hosted service, accounts, or a Briarcrypt-operated sync server.
 - Team features such as shared vaults, roles, or audit logs.
 - Protection against a compromised host, a keylogger, or an attacker who can read the unlocked process.
-- Custom cryptographic primitives, or unauthenticated password recovery that bypasses the vault's cryptographic keys. An opt-in offline 256-bit recovery key is planned after the beta ([ADR 0017](adr/0017-offline-recovery-key.md), [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
+- Custom cryptographic primitives, or unauthenticated password recovery that bypasses the vault's cryptographic keys. An opt-in offline 256-bit recovery key is planned after the beta ([ADR 0017](decisions/0017-offline-recovery-key.md), [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
 - Windows support in the first release.
 - FIPS-validated cryptography in the first release (assessed after the MLP in [#28](https://github.com/vixygrey/briarcrypt/issues/28)).
 - Acting as a passkey authenticator for browsers in the MLP (planned after it, ADR 0011).
@@ -92,17 +92,17 @@ Each criterion maps to requirements that make it testable.
 
 ## Open questions
 
-- Should Briarcrypt offer a plaintext export for portability, and with what warnings? Current position: not in the MLP. The vault file plus the master password is the portable form. After the MLP, the planned portability route is an encrypted KDBX 4 export ([ADR 0016](adr/0016-kdbx-export-and-sync-target.md), [#37](https://github.com/vixygrey/briarcrypt/issues/37)); a plaintext export is still not planned.
+- Should Briarcrypt offer a plaintext export for portability, and with what warnings? Current position: not in the MLP. The vault file plus the master password is the portable form. After the MLP, the planned portability route is an encrypted KDBX 4 export ([ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), [#37](https://github.com/vixygrey/briarcrypt/issues/37)); a plaintext export is still not planned.
 
 ## After the MLP
 
-- Opt-in unlock agent ([ADR 0014](adr/0014-unlock-agent.md), Requirement 21, [#33](https://github.com/vixygrey/briarcrypt/issues/33)).
-- KDBX 4 export and sync target, so KeePass clients on phones and desktops can use Briarcrypt secrets ([ADR 0016](adr/0016-kdbx-export-and-sync-target.md), Requirement 22, [#37](https://github.com/vixygrey/briarcrypt/issues/37)).
-- Opt-in offline recovery key ([ADR 0017](adr/0017-offline-recovery-key.md), Requirement 23, [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
+- Opt-in unlock agent ([ADR 0014](decisions/0014-unlock-agent.md), Requirement 21, [#33](https://github.com/vixygrey/briarcrypt/issues/33)).
+- KDBX 4 export and sync target, so KeePass clients on phones and desktops can use Briarcrypt secrets ([ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), Requirement 22, [#37](https://github.com/vixygrey/briarcrypt/issues/37)).
+- Opt-in offline recovery key ([ADR 0017](decisions/0017-offline-recovery-key.md), Requirement 23, [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
 - Passkey authenticator bridge (ADR 0011, [#34](https://github.com/vixygrey/briarcrypt/issues/34)).
 - Replace the `git` executable with gitoxide for sync once it meets the criteria in ADR 0013 (reviewed at least every six months, [#35](https://github.com/vixygrey/briarcrypt/issues/35)).
 - FIPS-approved cryptography assessment ([#28](https://github.com/vixygrey/briarcrypt/issues/28)).
 
 ## Related documents
 
-[Requirements](requirements.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [ADR index](adr/README.md).
+[Requirements](requirements.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [ADR index](decisions/README.md).

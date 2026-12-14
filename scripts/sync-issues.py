@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep GitHub issue bodies in step with specs/tasks.md.
+"""Keep GitHub issue bodies in step with docs/tasks.md.
 
 This is a maintainer tool. It is not part of Briarcrypt and the shipped program
 never uses it. It needs Python 3 (standard library only) and the GitHub CLI
@@ -7,7 +7,7 @@ never uses it. It needs Python 3 (standard library only) and the GitHub CLI
 
 Each issue body is built from two sources:
 
-  * the slice checklist, taken from specs/tasks.md, so the issue and the plan
+  * the slice checklist, taken from docs/tasks.md, so the issue and the plan
     cannot drift, and
   * the hand-written scope, acceptance criteria, verification, and
     dependencies, kept in scripts/issues.json.
@@ -31,8 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "scripts" / "issues.json"
-TASKS = ROOT / "specs" / "tasks.md"
-ADR_DIR = ROOT / "specs" / "adr"
+TASKS = ROOT / "docs" / "tasks.md"
+ADR_DIR = ROOT / "docs" / "decisions"
 BRANCH = "main"
 
 SLICE = re.compile(r"^  - \[( |x)\]\\?\*? (\d+\.\d+) (.*)$")
@@ -87,7 +87,7 @@ def render(issue, tasks, repo):
     blob = f"https://github.com/{repo}/blob/{BRANCH}"
     tree = f"https://github.com/{repo}/tree/{BRANCH}"
     parts = [
-        f"## Roadmap\nTask group {issue['group']} in [`specs/tasks.md`]({blob}/specs/tasks.md). "
+        f"## Roadmap\nTask group {issue['group']} in [`docs/tasks.md`]({blob}/docs/tasks.md). "
         "Slices below use the task numbers from that file.",
         f"## Scope\n{issue['scope']}",
     ]
@@ -102,21 +102,21 @@ def render(issue, tasks, repo):
     parts.append("## Slices\n" + "\n".join(lines))
     if criteria:
         unique = sorted(set(criteria), key=lambda c: tuple(map(int, c.split("."))))
-        parts.append(f"## Requirements\nCriteria from [`specs/requirements.md`]({blob}/specs/requirements.md): "
+        parts.append(f"## Requirements\nCriteria from [`docs/requirements.md`]({blob}/docs/requirements.md): "
                      + ", ".join(unique) + ".")
     if issue["adrs"]:
         entries = []
         for number in issue["adrs"]:
             name, heading, status = adr_info(number)
             suffix = "" if status == "Accepted" else f" ({status})"
-            entries.append(f"- [ADR {number}: {heading}{suffix}]({blob}/specs/adr/{name})")
+            entries.append(f"- [ADR {number}: {heading}{suffix}]({blob}/docs/decisions/{name})")
         parts.append("## Decisions\n" + "\n".join(entries))
     parts.append("## Acceptance criteria\n" + "\n".join(f"- [ ] {item}" for item in issue["acceptance"]))
     parts.append(f"## Verification\n{issue['verification']}")
     parts.append("## References\n"
-                 f"- [Vision]({blob}/specs/vision.md)\n- [Requirements]({blob}/specs/requirements.md)\n"
-                 f"- [Design]({blob}/specs/design.md)\n- [Threat model]({blob}/specs/threat-model.md)\n"
-                 f"- [Architecture decisions]({tree}/specs/adr)")
+                 f"- [Vision]({blob}/docs/vision.md)\n- [Requirements]({blob}/docs/requirements.md)\n"
+                 f"- [Design]({blob}/docs/design.md)\n- [Threat model]({blob}/docs/threat-model.md)\n"
+                 f"- [Architecture decisions]({tree}/docs/decisions)")
     optional = " This work is optional for the beta." if issue.get("optional") else ""
     parts.append("## Dependency\nComplete " + ", ".join(f"#{n}" for n in issue["depends_on"]) + f" first.{optional}")
     return "\n\n".join(parts) + "\n"
@@ -132,13 +132,13 @@ def validate(manifest, tasks):
     for issue in manifest["issues"]:
         for task_id in issue["slices"]:
             if task_id not in tasks:
-                problems.append(f"#{issue['number']}: slice {task_id} is not in specs/tasks.md")
+                problems.append(f"#{issue['number']}: slice {task_id} is not in docs/tasks.md")
             elif task_id in seen:
                 problems.append(f"slice {task_id} is listed in #{seen[task_id]} and #{issue['number']}")
             seen[task_id] = issue["number"]
         for number in issue.get("adrs", []):
             if adr_info(number) is None:
-                problems.append(f"#{issue['number']}: ADR {number} was not found in specs/adr")
+                problems.append(f"#{issue['number']}: ADR {number} was not found in docs/decisions")
     for task_id in tasks:
         if task_id not in seen and task_id not in manifest["ignore"]:
             problems.append(f"task {task_id} has no issue in scripts/issues.json")
@@ -192,7 +192,7 @@ def main():
         return
     changed = list(drifted(manifest, tasks, repo))
     if not changed:
-        print("ok: every managed issue matches specs/tasks.md and scripts/issues.json")
+        print("ok: every managed issue matches docs/tasks.md and scripts/issues.json")
         return
     for issue, reasons in changed:
         print(f"{'updating' if args.command == 'apply' else 'drift'}: #{issue['number']} ({', '.join(reasons)})")

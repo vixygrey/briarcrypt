@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes how Briarcrypt satisfies the [requirements](requirements.md). All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](adr/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](adr/0014-unlock-agent.md), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md), and [ADR 0017](adr/0017-offline-recovery-key.md) remain Proposed. The threat model is in [threat-model.md](threat-model.md).
+This document describes how Briarcrypt satisfies the [requirements](requirements.md). All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](decisions/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](decisions/0014-unlock-agent.md), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), and [ADR 0017](decisions/0017-offline-recovery-key.md) remain Proposed. The threat model is in [threat-model.md](threat-model.md).
 
 ### Key decisions
 
@@ -291,11 +291,11 @@ Specified in ADR 0014 and Requirement 21. It is a third consumer of `Vault_Servi
 
 ### KDBX_Bridge (post-MLP)
 
-Specified in [ADR 0016](adr/0016-kdbx-export-and-sync-target.md) and Requirement 22. It lives in `briarcrypt-core` with no terminal dependency. Stage 1 (`briarcrypt export kdbx <path>`) writes an encrypted KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) through an exclusive temporary file and atomic rename, using each record's 16-byte `id` as the entry UUID and mapping `group:<path>` tags to KDBX groups. Stage 2 (`briarcrypt import kdbx <path>`) authenticates the KDBX file with `Export_Password`, performs a three-way merge by entry UUID against a local DEK-encrypted `KDBX_Base` file in `Vault_Directory`, publishes through `Vault_Service::apply`, and rewrites the KDBX file while preserving unrepresentable KDBX data.
+Specified in [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md) and Requirement 22. It lives in `briarcrypt-core` with no terminal dependency. Stage 1 (`briarcrypt export kdbx <path>`) writes an encrypted KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) through an exclusive temporary file and atomic rename, using each record's 16-byte `id` as the entry UUID and mapping `group:<path>` tags to KDBX groups. Stage 2 (`briarcrypt import kdbx <path>`) authenticates the KDBX file with `Export_Password`, performs a three-way merge by entry UUID against a local DEK-encrypted `KDBX_Base` file in `Vault_Directory`, publishes through `Vault_Service::apply`, and rewrites the KDBX file while preserving unrepresentable KDBX data.
 
 ### Offline Recovery Key (post-MLP)
 
-Specified in [ADR 0017](adr/0017-offline-recovery-key.md) and Requirement 23. Format version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) in the envelope codec so post-MLP vaults can enroll at most one opt-in 256-bit offline `Recovery_Key` without a format migration. `briarcrypt recovery enable` authenticates with the Master_Password, generates the key from `CryptoRng`, displays it once with a checksum, and writes the type 3 slot. `briarcrypt recovery reset-password` verifies the recovery slot's key commitment, unwraps the DEK, replaces the password slot at index 0, removes the consumed type 3 slot, and publishes through `Vault_Service`. `rekey` removes any type 3 slot.
+Specified in [ADR 0017](decisions/0017-offline-recovery-key.md) and Requirement 23. Format version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) in the envelope codec so post-MLP vaults can enroll at most one opt-in 256-bit offline `Recovery_Key` without a format migration. `briarcrypt recovery enable` authenticates with the Master_Password, generates the key from `CryptoRng`, displays it once with a checksum, and writes the type 3 slot. `briarcrypt recovery reset-password` verifies the recovery slot's key commitment, unwraps the DEK, replaces the password slot at index 0, removes the consumed type 3 slot, and publishes through `Vault_Service`. `rekey` removes any type 3 slot.
 
 ### TUI
 

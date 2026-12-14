@@ -43,12 +43,12 @@ body:
     id: decisions
     attributes:
       label: Decision records
-      description: Any record in specs/adr/ this touches, if you know.
+      description: Any record in docs/decisions/ this touches, if you know.
   - type: textarea
     id: requirements
     attributes:
       label: Requirements affected
-      description: The criteria from specs/requirements.md that the behavior violates, for example `3.6`, or "none apply".
+      description: The criteria from docs/requirements.md that the behavior violates, for example `3.6`, or "none apply".
   - type: textarea
     id: acceptance
     attributes:

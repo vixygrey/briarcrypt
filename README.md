@@ -6,13 +6,13 @@
 
 Briarcrypt is a local-first password and secret manager written in Rust. The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own. Work from scripts or a keyboard-driven TUI. If you opt into Git sync, only the encrypted file leaves your machine.
 
-> **Status: early development.** `briarcrypt init`, `add`, `get`, `list`, `search`, `edit`, and `rm` work with development vaults. The features below describe the broader design in [`specs/`](specs/). Do not store real secrets with Briarcrypt yet.
+> **Status: early development.** `briarcrypt init`, `add`, `get`, `list`, `search`, `edit`, and `rm` work with development vaults. The features below describe the broader design in [`docs/`](docs/). Do not store real secrets with Briarcrypt yet.
 
 Run `briarcrypt init` from a terminal to enter and confirm a master password without echo. For scripts, pass a UTF-8 password line via `briarcrypt init --password-stdin` or an inherited descriptor via `briarcrypt init --password-fd 3`. Do not put the password in command-line arguments.
 
-`briarcrypt add --kind note --from-json - --password-fd 3` reads a piped record document and a password from an already-open descriptor 3. For a note, the document has the shape `{"name":"Example","data":{"body":"example text"}}`. Other kinds use their [kind-specific data fields](specs/design.md#data-models). Optional metadata keys are `tags`, `description`, `notes`, `custom_fields`, and `expires_at`. Briarcrypt assigns the ID and timestamps, and prints only the ID on success. Use `--from-json FILE` or `--record-fd N` to keep stdin available for the password. A JSON input file is plaintext.
+`briarcrypt add --kind note --from-json - --password-fd 3` reads a piped record document and a password from an already-open descriptor 3. For a note, the document has the shape `{"name":"Example","data":{"body":"example text"}}`. Other kinds use their [kind-specific data fields](docs/design.md#data-models). Optional metadata keys are `tags`, `description`, `notes`, `custom_fields`, and `expires_at`. Briarcrypt assigns the ID and timestamps, and prints only the ID on success. Use `--from-json FILE` or `--record-fd N` to keep stdin available for the password. A JSON input file is plaintext.
 
-`briarcrypt get Entry` writes the default field to a pipe or file. It refuses raw terminal output unless you pass `--reveal`. Use `--field NAME` to select a field or `--no-newline` to write the value exactly. `briarcrypt get --json Entry Other` unlocks once and returns both records in a [versioned JSON document](specs/design.md#cli). JSON omits secret values unless `--reveal` is passed, and never includes passkey private keys or OTP seeds.
+`briarcrypt get Entry` writes the default field to a pipe or file. It refuses raw terminal output unless you pass `--reveal`. Use `--field NAME` to select a field or `--no-newline` to write the value exactly. `briarcrypt get --json Entry Other` unlocks once and returns both records in a [versioned JSON document](docs/design.md#cli). JSON omits secret values unless `--reveal` is passed, and never includes passkey private keys or OTP seeds.
 
 `briarcrypt list` lists records, and `briarcrypt search QUERY` filters them by case-insensitive metadata. Both mark expired records and accept `--json` for scripting. Neither displays secret values; use `get` when you need one.
 
@@ -29,7 +29,7 @@ Run `briarcrypt init` from a terminal to enter and confirm a master password wit
 - **Import** from 1Password, Bitwarden, LastPass, and Apple Passwords. An import is all or nothing and never writes a plaintext copy to disk.
 - **Sync through Git, optionally.** Only the encrypted vault file travels, using the system `git` executable in the first release. The remote is untrusted: Briarcrypt authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
 
-The full list of planned behavior, with numbered acceptance criteria, is in the [requirements](specs/requirements.md).
+The full list of planned behavior, with numbered acceptance criteria, is in the [requirements](docs/requirements.md).
 
 ## Behind the thorns
 
@@ -44,16 +44,16 @@ The design uses well-known building blocks and no custom cryptography.
 | Crashes and power loss | A lock, an encrypted backup of the previous version, a temporary file, `fsync`, and an atomic rename                               |
 | Secrets in memory      | Zeroizing containers, redacted debug output, no secrets in logs or arguments                                                       |
 
-The formats and parameters are fixed in the [architecture decision records](specs/adr/README.md).
+The formats and parameters are fixed in the [architecture decision records](docs/decisions/README.md).
 
 The name change does not change the v1 vault format. Its legacy magic bytes and cryptographic labels stay fixed. Once the CLI is available, development vaults in the old default directory can be selected explicitly. The new default directory is `briarcrypt`, and configuration variables now use `BRIARCRYPT_`.
 
 ## What the thorns can't keep out
 
-Briarcrypt states its limits up front. The [threat model](specs/threat-model.md) has the full list. The short version:
+Briarcrypt states its limits up front. The [threat model](docs/threat-model.md) has the full list. The short version:
 
 - A weak master password can be guessed offline from a stolen vault file.
-- Losing the master password (when no enrolled hardware key is available) loses the vault in the first release. An opt-in offline recovery key is planned after the beta ([ADR 0017](specs/adr/0017-offline-recovery-key.md)).
+- Losing the master password (when no enrolled hardware key is available) loses the vault in the first release. An opt-in offline recovery key is planned after the beta ([ADR 0017](docs/decisions/0017-offline-recovery-key.md)).
 - Authenticated encryption detects changes but not a swap to an older valid vault.
 - A compromised machine, same-user malware, a keylogger, or a clipboard history manager is outside what Briarcrypt can defend.
 - Deleting a secret does not remove it from earlier backups or Git history. Routine password rotation (`passwd`) and hardware slot removal re-wrap the same data key, so someone with an old password (or a lost key and its PIN) and any old snapshot can decrypt past and future snapshots of that epoch and forge snapshots until you run `briarcrypt rekey`, rotate affected secrets, and replace exposed Git history.
@@ -69,12 +69,12 @@ Linux and macOS are the first targets. Windows is a later decision. The vault di
 
 | Document                              | What it answers                                                                                          |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| [Vision](specs/vision.md)             | Why Briarcrypt exists, who it is for, what the first release includes, and what it will not do               |
-| [Requirements](specs/requirements.md) | What must be true, as numbered, testable acceptance criteria                                             |
-| [Design](specs/design.md)             | How the requirements are met: components, data models, error handling, tests, and correctness properties |
-| [Tasks](specs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
-| [Threat model](specs/threat-model.md) | Assets, adversaries, protections, and known limits                                                       |
-| [ADR index](specs/adr/README.md)      | Each architecture decision, its status, and its reasoning                                                |
+| [Vision](docs/vision.md)             | Why Briarcrypt exists, who it is for, what the first release includes, and what it will not do               |
+| [Requirements](docs/requirements.md) | What must be true, as numbered, testable acceptance criteria                                             |
+| [Design](docs/design.md)             | How the requirements are met: components, data models, error handling, tests, and correctness properties |
+| [Tasks](docs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
+| [Threat model](docs/threat-model.md) | Assets, adversaries, protections, and known limits                                                       |
+| [ADR index](docs/decisions/README.md)      | Each architecture decision, its status, and its reasoning                                                |
 
 ## Development
 

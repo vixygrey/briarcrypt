@@ -2,11 +2,11 @@
 
 ## Introduction
 
-Briarcrypt is a local-first Rust CLI and TUI for managing passwords, API keys, secret notes, one-time codes, and passkeys. This document states what Briarcrypt must do, in testable form. [Vision](vision.md) explains why. [Design](design.md) explains how. [Tasks](tasks.md) sequences the work. [ADRs](adr/README.md) record the decisions the design depends on.
+Briarcrypt is a local-first Rust CLI and TUI for managing passwords, API keys, secret notes, one-time codes, and passkeys. This document states what Briarcrypt must do, in testable form. [Vision](vision.md) explains why. [Design](design.md) explains how. [Tasks](tasks.md) sequences the work. [ADRs](decisions/README.md) record the decisions the design depends on.
 
 Each requirement has a number. Each acceptance criterion has a number of the form `N.M`. Design sections, tests, ADRs, and GitHub Issues cite criteria by that number. Do not renumber a criterion once another document cites it. Append new criteria, and retire obsolete ones by marking them _Withdrawn_ instead of deleting them.
 
-Every MLP architecture decision is settled in an Accepted ADR in `specs/adr/`. Only post-MLP [ADR 0014](adr/0014-unlock-agent.md) (Requirement 21), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md) (Requirement 22), and [ADR 0017](adr/0017-offline-recovery-key.md) (Requirement 23) remain Proposed until after the beta release.
+Every MLP architecture decision is settled in an Accepted ADR in `docs/decisions/`. Only post-MLP [ADR 0014](decisions/0014-unlock-agent.md) (Requirement 21), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md) (Requirement 22), and [ADR 0017](decisions/0017-offline-recovery-key.md) (Requirement 23) remain Proposed until after the beta release.
 
 Scope for the first release (the minimum lovable product, MLP) is defined in the [vision](vision.md#minimum-lovable-product). Requirements marked _(post-MLP)_ are recorded so that the design does not preclude them.
 
@@ -17,14 +17,14 @@ Scope for the first release (the minimum lovable product, MLP) is defined in the
 - **Vault_Service**: The Core component that creates, unlocks, reads, modifies, and persists a Vault.
 - **Vault**: The set of Secret_Records and the keys that protect them, stored in a Vault_Directory.
 - **Vault_Directory**: The user-selected local directory holding `vault.rsk`, `vault.rsk.bak`, and `vault.lock`.
-- **Vault_File**: The file `vault.rsk`, the active encrypted Snapshot in the binary envelope of [ADR 0001](adr/0001-encrypted-vault-format.md).
+- **Vault_File**: The file `vault.rsk`, the active encrypted Snapshot in the binary envelope of [ADR 0001](decisions/0001-encrypted-vault-format.md).
 - **Backup_File**: The file `vault.rsk.bak`, the previous authenticated generation of the Vault_File.
 - **Snapshot**: One complete encrypted copy of the Vault contents, rewritten in full on each change.
 - **Secret_Record**: One stored item: a password login, API key or token, secret note, OTP credential, passkey, or SSH key.
 - **Master_Password**: The password a user types to unlock a Vault. It is normalized to Unicode NFC before key derivation and is never persisted.
 - **DEK**: The random 32-byte data-encryption key that encrypts the Snapshot for a given `key_epoch`.
 - **KEK**: The key material derived from the Master_Password with Argon2id (or from a Hardware_Credential's `hmac-secret`), from which HKDF-SHA256 derives a 32-byte slot wrapping key and a 32-byte slot key commitment.
-- **Wrapping_Slot**: One stored, authenticated wrapping of the DEK and its 32-byte key commitment under one unlock method. Every Vault has exactly one password slot (type 1) and up to seven additional slots (hardware slots of type 2, and post-MLP at most one recovery slot of type 3; [ADR 0010](adr/0010-hardware-unlock.md), [ADR 0017](adr/0017-offline-recovery-key.md)).
+- **Wrapping_Slot**: One stored, authenticated wrapping of the DEK and its 32-byte key commitment under one unlock method. Every Vault has exactly one password slot (type 1) and up to seven additional slots (hardware slots of type 2, and post-MLP at most one recovery slot of type 3; [ADR 0010](decisions/0010-hardware-unlock.md), [ADR 0017](decisions/0017-offline-recovery-key.md)).
 - **Unlock_Failure**: The single error returned for a wrong Master_Password, a slot key-commitment mismatch, corrupted wrapping metadata, or failed payload authentication.
 - **Frontend**: Either the CLI or the TUI.
 - **CLI**: The non-interactive, scriptable command-line interface.
@@ -36,9 +36,9 @@ Scope for the first release (the minimum lovable product, MLP) is defined in the
 - **Hardware_Credential**: A hardware security key, such as a YubiKey, used as an unlock method.
 - **Import_Adapter**: A component that parses one provider's export into Secret_Records.
 - **Sync_Engine**: The optional component that exchanges the Vault_File with a Git remote.
-- **Unlock_Agent**: The optional per-user background process, specified in [ADR 0014](adr/0014-unlock-agent.md), that holds a Vault's DEK for a limited time and performs operations for the CLI.
-- **Recovery_Key**: The post-MLP opt-in 256-bit offline secret generated by Briarcrypt, displayed once to the user, and used to unwrap a type 3 Wrapping_Slot and reset a forgotten Master_Password ([ADR 0017](adr/0017-offline-recovery-key.md)).
-- **KDBX_File**: A KeePass database file in KDBX format version 4 ([ADR 0016](adr/0016-kdbx-export-and-sync-target.md)).
+- **Unlock_Agent**: The optional per-user background process, specified in [ADR 0014](decisions/0014-unlock-agent.md), that holds a Vault's DEK for a limited time and performs operations for the CLI.
+- **Recovery_Key**: The post-MLP opt-in 256-bit offline secret generated by Briarcrypt, displayed once to the user, and used to unwrap a type 3 Wrapping_Slot and reset a forgotten Master_Password ([ADR 0017](decisions/0017-offline-recovery-key.md)).
+- **KDBX_File**: A KeePass database file in KDBX format version 4 ([ADR 0016](decisions/0016-kdbx-export-and-sync-target.md)).
 - **KDBX_Bridge**: The post-MLP Core component that writes Secret_Records to a KDBX_File and reads changes back from it.
 - **Export_Password**: The password that protects a KDBX_File. It is never persisted by Briarcrypt.
 - **KDBX_Base**: A local encrypted record of the Vault state at the last successful export or import for one KDBX_File, used as the common ancestor in a merge.
@@ -62,7 +62,7 @@ Scope for the first release (the minimum lovable product, MLP) is defined in the
 7. WHEN a user changes the Master_Password (`passwd`) after a successful unlock, THE Vault_Service SHALL derive a new slot wrapping key and key commitment from a new salt (applying any requested Argon2id parameter increase within the ADR 0002 bounds), wrap the same DEK under a fresh nonce, re-encrypt the Snapshot under a fresh nonce without changing `key_epoch`, and publish the result atomically.
 8. WHEN a vault is created, THE CLI SHALL warn that losing the Master_Password makes the Vault unrecoverable.
 9. THE Vault_Service SHALL provide no recovery path that bypasses the Master_Password or an enrolled Hardware_Credential in the MLP (an opt-in offline Recovery_Key is specified for post-MLP in Requirement 23).
-10. WHEN a user requests a vault rekey (`rekey`) after authenticating with the current Master_Password, THE Vault_Service SHALL generate a new DEK from the operating system's cryptographic random number generator, increment `key_epoch` by one, derive a new password Wrapping_Slot (applying any requested Argon2id parameter increase within the ADR 0002 bounds), remove all hardware Wrapping_Slots, re-encrypt the Snapshot under the new DEK, and publish the new Vault_File and Backup_File atomically ([ADR 0015](adr/0015-vault-rekeying.md)).
+10. WHEN a user requests a vault rekey (`rekey`) after authenticating with the current Master_Password, THE Vault_Service SHALL generate a new DEK from the operating system's cryptographic random number generator, increment `key_epoch` by one, derive a new password Wrapping_Slot (applying any requested Argon2id parameter increase within the ADR 0002 bounds), remove all hardware Wrapping_Slots, re-encrypt the Snapshot under the new DEK, and publish the new Vault_File and Backup_File atomically ([ADR 0015](decisions/0015-vault-rekeying.md)).
 11. WHEN a user creates a vault, changes the Master_Password, or rekeys the vault with a Master_Password that the offline strength estimator scores below the threshold in ADR 0002, THE CLI SHALL warn the user and SHALL require explicit confirmation interactively or `--allow-weak-password` non-interactively.
 12. IF a Master_Password contains a NUL byte (`\0`), THEN THE Vault_Service SHALL reject it before key derivation.
 
@@ -110,7 +110,7 @@ Scope for the first release (the minimum lovable product, MLP) is defined in the
 
 #### Acceptance Criteria
 
-1. THE Vault_Service SHALL support the Secret_Record kinds password login, API key or token, secret note, OTP credential, passkey, and SSH key ([ADR 0005](adr/0005-record-schema.md)).
+1. THE Vault_Service SHALL support the Secret_Record kinds password login, API key or token, secret note, OTP credential, passkey, and SSH key ([ADR 0005](decisions/0005-record-schema.md)).
 2. THE Vault_Service SHALL store for every Secret_Record a unique ID, kind, name, creation time, and last-modified time, and SHALL store optional tags, a description (up to 4,096 bytes), notes, custom fields, and an expiration time.
 3. WHEN a Secret_Record is created, THE Vault_Service SHALL assign it a random unique ID.
 4. IF a Secret_Record has an empty name, an invalid expiration time, more than one `group:` tag or an empty `group:` tag path, or a field longer than its documented limit, THEN THE Vault_Service SHALL reject it and leave the Vault unchanged.
@@ -145,11 +145,11 @@ Scope for the first release (the minimum lovable product, MLP) is defined in the
 1. WHEN a user requests a generated password, THE Password_Generator SHALL produce it from the operating system's cryptographic random number generator without modulo bias.
 2. WHEN a user selects a length and one or more character classes, THE Password_Generator SHALL produce a password of exactly that length using only the selected classes.
 3. WHEN a user selects more than one character class, THE Password_Generator SHALL include at least one character from each selected class.
-4. IF the requested length is outside the bounds set by [ADR 0008](adr/0008-password-generation.md), or no character class is selected, or the length is shorter than the number of selected classes, THEN THE Password_Generator SHALL reject the request with an error.
+4. IF the requested length is outside the bounds set by [ADR 0008](decisions/0008-password-generation.md), or no character class is selected, or the length is shorter than the number of selected classes, THEN THE Password_Generator SHALL reject the request with an error.
 5. WHERE the user selects excluded characters, THE Password_Generator SHALL NOT include them in the output.
 6. THE Password_Generator SHALL NOT write a generated password or passphrase to any log.
 7. WHEN a user requests a passphrase of N words, THE Password_Generator SHALL produce N words, each chosen uniformly and independently from the embedded word list, joined by the selected separator.
-8. IF the requested word count is outside the bounds set by [ADR 0008](adr/0008-password-generation.md), THEN THE Password_Generator SHALL reject the request with an error.
+8. IF the requested word count is outside the bounds set by [ADR 0008](decisions/0008-password-generation.md), THEN THE Password_Generator SHALL reject the request with an error.
 9. WHEN a user requests an explanation, THE Password_Generator SHALL report the entropy in bits computed from the alphabet size and length, or from the word-list size and word count.
 
 ### Requirement 7: Scriptable CLI
@@ -191,10 +191,10 @@ Scope for the first release (the minimum lovable product, MLP) is defined in the
 1. WHEN a user copies a secret value, THE Clipboard_Service SHALL place it on the system clipboard and schedule clearing after the configured interval, which defaults to 45 seconds.
 2. WHEN the clearing deadline arrives, THE Clipboard_Service SHALL clear the clipboard only if it still contains the value Briarcrypt copied.
 3. IF the clipboard contains a different value at the deadline, THEN THE Clipboard_Service SHALL leave it unchanged.
-4. WHEN a CLI copy command returns before the deadline, THE Clipboard_Service SHALL still clear the clipboard at the deadline through a detached watcher (holding only a hash on macOS, or serving the selection from a zeroizing buffer on Linux X11 and Wayland until ownership changes or the deadline arrives), or THE CLI SHALL tell the user that it cannot ([ADR 0007](adr/0007-clipboard-clearing.md)).
+4. WHEN a CLI copy command returns before the deadline, THE Clipboard_Service SHALL still clear the clipboard at the deadline through a detached watcher (holding only a hash on macOS, or serving the selection from a zeroizing buffer on Linux X11 and Wayland until ownership changes or the deadline arrives), or THE CLI SHALL tell the user that it cannot ([ADR 0007](decisions/0007-clipboard-clearing.md)).
 5. WHEN a Frontend copies a value, THE Frontend SHALL show the clearing deadline and state that clipboard history managers can retain the value.
 6. IF the platform clipboard is unavailable or the copy fails, THEN THE Clipboard_Service SHALL return an error and SHALL NOT print the secret as a fallback.
-7. IF the configured interval is not a positive duration within the bounds in [ADR 0006](adr/0006-cli-input-sessions-and-config.md) (5 to 600 seconds), THEN THE Clipboard_Service SHALL reject the Config value.
+7. IF the configured interval is not a positive duration within the bounds in [ADR 0006](decisions/0006-cli-input-sessions-and-config.md) (5 to 600 seconds), THEN THE Clipboard_Service SHALL reject the Config value.
 8. THE Clipboard_Service SHALL be the only component that writes secret values to the clipboard, and both Frontends SHALL use it.
 9. IF clearing cannot be guaranteed and the CLI is running non-interactively without the explicit allow-no-clear option, THEN THE CLI SHALL refuse to copy the value.
 
@@ -218,7 +218,7 @@ Scope for the first release (the minimum lovable product, MLP) is defined in the
 
 **User Story:** As a user, I want to keep my passkey credentials with my other secrets, so that I can manage them in one place.
 
-Scope note: this requirement covers storing and managing passkey records ([ADR 0011](adr/0011-passkey-scope.md)). Acting as a FIDO2 authenticator is planned after the MLP and needs its own ADR.
+Scope note: this requirement covers storing and managing passkey records ([ADR 0011](decisions/0011-passkey-scope.md)). Acting as a FIDO2 authenticator is planned after the MLP and needs its own ADR.
 
 #### Acceptance Criteria
 
@@ -233,7 +233,7 @@ Scope note: this requirement covers storing and managing passkey records ([ADR 0
 
 **User Story:** As a user, I want to unlock with a hardware key, so that I have a second option that does not depend on typing a password.
 
-Scope note: [ADR 0010](adr/0010-hardware-unlock.md) defines the multi-slot envelope in format version 1 and the FIDO2 `hmac-secret` slot. Details of the hardware slot that depend on real devices are confirmed by a prototype before implementation.
+Scope note: [ADR 0010](decisions/0010-hardware-unlock.md) defines the multi-slot envelope in format version 1 and the FIDO2 `hmac-secret` slot. Details of the hardware slot that depend on real devices are confirmed by a prototype before implementation.
 
 #### Acceptance Criteria
 
@@ -264,13 +264,13 @@ Scope note: [ADR 0010](adr/0010-hardware-unlock.md) defines the multi-slot envel
 10. WHERE the user selects dry run, THE Import_Adapter SHALL report what would be imported and the Vault_Service SHALL NOT modify the Vault.
 11. WHEN an Import_Adapter reads an archive-based export, THE Import_Adapter SHALL read only the expected data entry within the documented size limits and SHALL NOT write any archive entry to disk.
 12. IF an export contains an item kind that Briarcrypt does not support, including a passkey, THEN THE Import_Adapter SHALL report it as unsupported and SHALL continue with the supported items.
-13. WHEN an export from 1Password, Bitwarden, LastPass, or Apple Passwords contains custom fields, item notes, password history, login-attached OTP seeds, or SSH keys within the version 1 limits of [ADR 0005](adr/0005-record-schema.md), THE Import_Adapter SHALL map them into `custom_fields`, `notes`, `password_history`, `login.otp`, and `ssh_key` records instead of reporting them as unsupported.
+13. WHEN an export from 1Password, Bitwarden, LastPass, or Apple Passwords contains custom fields, item notes, password history, login-attached OTP seeds, or SSH keys within the version 1 limits of [ADR 0005](decisions/0005-record-schema.md), THE Import_Adapter SHALL map them into `custom_fields`, `notes`, `password_history`, `login.otp`, and `ssh_key` records instead of reporting them as unsupported.
 
 ### Requirement 14: Encrypted Git synchronization
 
 **User Story:** As a user with several machines, I want optional Git sync of my encrypted vault, so that I can share it without trusting the remote.
 
-Scope note: [ADR 0013](adr/0013-git-sync.md) fixes the artifact layout, the three-way merge against a local base file, and the transport (the user's `git` executable in the MLP).
+Scope note: [ADR 0013](decisions/0013-git-sync.md) fixes the artifact layout, the three-way merge against a local base file, and the transport (the user's `git` executable in the MLP).
 
 #### Acceptance Criteria
 
@@ -287,7 +287,7 @@ Scope note: [ADR 0013](adr/0013-git-sync.md) fixes the artifact layout, the thre
 11. THE Sync_Engine SHALL NOT force-push.
 12. THE Sync_Engine SHALL reach Git only through a transport interface, so that the transport can be replaced without changing merge or authentication behavior.
 13. WHEN a user clones a synced Vault onto a machine with no existing Vault_File (`sync clone`), THE Sync_Engine SHALL warn that no local revision checkpoint exists yet, require authenticating the fetched Snapshot with the Master_Password or an enrolled Hardware_Credential in memory, and write both the Vault_File and the local sync base file atomically only after authentication succeeds.
-14. WHEN a fetched remote Snapshot has a higher `key_epoch` than the local Vault, THE Sync_Engine SHALL report that the Vault was rekeyed, prompt for the new Master_Password to authenticate the remote Snapshot, merge any unsynced local record changes into the new epoch, and publish the merged Vault_File and local sync base file under the new DEK ([ADR 0015](adr/0015-vault-rekeying.md)).
+14. WHEN a fetched remote Snapshot has a higher `key_epoch` than the local Vault, THE Sync_Engine SHALL report that the Vault was rekeyed, prompt for the new Master_Password to authenticate the remote Snapshot, merge any unsynced local record changes into the new epoch, and publish the merged Vault_File and local sync base file under the new DEK ([ADR 0015](decisions/0015-vault-rekeying.md)).
 
 ### Requirement 15: Secret hygiene
 
@@ -365,13 +365,13 @@ Scope note: [ADR 0013](adr/0013-git-sync.md) fixes the artifact layout, the thre
 2. THE Core SHALL use maintained cryptographic libraries for Argon2id, XChaCha20-Poly1305, and random number generation, and SHALL NOT implement its own cryptographic primitives.
 3. WHEN a change adds a dependency that handles key material or authentication, THE Project SHALL record the choice in an ADR.
 4. THE Project SHALL link every implementation pull request to a GitHub Issue that cites the requirement numbers it satisfies.
-5. THE Project SHALL keep Architecture Decision Records in `specs/adr/` with the status and issue links defined in the ADR index.
+5. THE Project SHALL keep Architecture Decision Records in `docs/decisions/` with the status and issue links defined in the ADR index.
 
 ### Requirement 21: Optional unlock agent *(post-MLP)*
 
 **User Story:** As a frequent CLI user, I want to unlock once for a limited time, so that I do not retype the Master_Password for every command.
 
-Scope note: this requirement is specified now and implemented after the beta. [ADR 0014](adr/0014-unlock-agent.md) must be Accepted first. Nothing in the MLP starts or connects to an Unlock_Agent.
+Scope note: this requirement is specified now and implemented after the beta. [ADR 0014](decisions/0014-unlock-agent.md) must be Accepted first. Nothing in the MLP starts or connects to an Unlock_Agent.
 
 #### Acceptance Criteria
 
@@ -394,7 +394,7 @@ Scope note: this requirement is specified now and implemented after the beta. [A
 
 **User Story:** As a user who needs my secrets on a phone, I want Briarcrypt to write and read a KeePass database file, so that KeePass apps can use my secrets without a Briarcrypt mobile app.
 
-Scope note: this requirement is specified now and implemented after the beta ([#37](https://github.com/vixygrey/briarcrypt/issues/37)). [ADR 0016](adr/0016-kdbx-export-and-sync-target.md) must be Accepted first. The version 1 record schema in [ADR 0005](adr/0005-record-schema.md) already includes the fields and ID guarantees this bridge needs.
+Scope note: this requirement is specified now and implemented after the beta ([#37](https://github.com/vixygrey/briarcrypt/issues/37)). [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md) must be Accepted first. The version 1 record schema in [ADR 0005](decisions/0005-record-schema.md) already includes the fields and ID guarantees this bridge needs.
 
 #### Acceptance Criteria
 
@@ -418,7 +418,7 @@ Scope note: this requirement is specified now and implemented after the beta ([#
 
 **User Story:** As a user who wants a backup against forgetting my master password without buying a hardware key, I want an opt-in offline recovery key that I can print and store in a safe.
 
-Scope note: this requirement is specified now and implemented after the beta ([#41](https://github.com/vixygrey/briarcrypt/issues/41)). [ADR 0017](adr/0017-offline-recovery-key.md) must be Accepted first. Format version 1 reserves slot type 3 ([ADR 0010](adr/0010-hardware-unlock.md)) so this feature needs no format version 2 migration. Nothing in the MLP writes a type 3 slot.
+Scope note: this requirement is specified now and implemented after the beta ([#41](https://github.com/vixygrey/briarcrypt/issues/41)). [ADR 0017](decisions/0017-offline-recovery-key.md) must be Accepted first. Format version 1 reserves slot type 3 ([ADR 0010](decisions/0010-hardware-unlock.md)) so this feature needs no format version 2 migration. Nothing in the MLP writes a type 3 slot.
 
 #### Acceptance Criteria
 

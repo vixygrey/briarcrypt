@@ -2,13 +2,13 @@
 
 Briarcrypt is a Rust CLI and TUI for managing passwords, OTP, TOTP, passkeys,
 and other secrets. Product specifications and architecture decision records live
-under `specs/`.
+under `docs/`.
 
 ## Issue-based work
 
 GitHub Issues are the authoritative task backlog. Use one issue per implementation
 task, document scope and acceptance criteria in its issue, and reference its issue
-number in commits and pull requests. Record architecture decisions in `specs/adr/`
+number in commits and pull requests. Record architecture decisions in `docs/decisions/`
 and link relevant decisions from issues.
 
 Push only topic branches. Open a PR for every change, wait for required CI to

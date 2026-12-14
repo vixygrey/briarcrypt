@@ -26,14 +26,14 @@ reaches `main` unchanged.
 
 ## Specifications and decisions
 
-Product intent lives in `specs/`: [vision](specs/vision.md), [requirements](specs/requirements.md),
-[design](specs/design.md), [tasks](specs/tasks.md), and the [threat model](specs/threat-model.md).
+Product intent lives in `docs/`: [vision](docs/vision.md), [requirements](docs/requirements.md),
+[design](docs/design.md), [tasks](docs/tasks.md), and the [threat model](docs/threat-model.md).
 Requirements are numbered, and each acceptance criterion has an `N.M` number. Every issue and pull
 request cites the criteria it satisfies. A change that alters behavior updates the requirement, the
 design, and the plan in the same pull request.
 
-Architecture decisions are recorded as ADRs in `specs/adr/`, following the process in the
-[ADR index](specs/adr/README.md). An implementation issue names the ADRs it depends on and starts
+Architecture decisions are recorded as ADRs in `docs/decisions/`, following the process in the
+[ADR index](docs/decisions/README.md). An implementation issue names the ADRs it depends on and starts
 only after each is Accepted. Accepted ADRs change only through a new ADR, except for typos and links.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) is the contributor-facing summary of this page, and [SECURITY.md](SECURITY.md) covers vulnerability reports.

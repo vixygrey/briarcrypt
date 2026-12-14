@@ -7,11 +7,11 @@ Closes #
 
 ## Requirements
 
-<!-- Criteria from specs/requirements.md that this change satisfies, or why none apply. -->
+<!-- Criteria from docs/requirements.md that this change satisfies, or why none apply. -->
 
 ## Decision records affected
 
-<!-- Link spec and ADR updates in specs/, or explain why none are needed. -->
+<!-- Link spec and ADR updates in docs/, or explain why none are needed. -->
 
 ## Verification
 

@@ -7,7 +7,7 @@ This plan orders the work that satisfies the [requirements](requirements.md) fol
 Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 
 - One issue per independently verifiable slice. Each slice becomes one small pull request from a short-lived topic branch. Commits are Conventional Commits and include the issue number.
-- Post-MLP tasks 15, 18, and 19 depend on Proposed ADRs ([ADR 0014](adr/0014-unlock-agent.md), [ADR 0016](adr/0016-kdbx-export-and-sync-target.md), and [ADR 0017](adr/0017-offline-recovery-key.md)), which must be Accepted before implementation starts (see the [ADR index](adr/README.md)).
+- Post-MLP tasks 15, 18, and 19 depend on Proposed ADRs ([ADR 0014](decisions/0014-unlock-agent.md), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), and [ADR 0017](decisions/0017-offline-recovery-key.md)), which must be Accepted before implementation starts (see the [ADR index](decisions/README.md)).
 - Where a slice is larger than one pull request, file child issues and keep each pull request single-purpose.
 - Property tests use `proptest` with at least 100 cases. Each carries the comment `Feature: briarcrypt, Property N: <title>`.
 

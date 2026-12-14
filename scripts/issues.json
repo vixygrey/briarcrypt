@@ -1,5 +1,5 @@
 {
-  "comment": "Source of the hand-written parts of the GitHub issue bodies. Slice checklists come from specs/tasks.md. Edit this file and run scripts/sync-issues.py.",
+  "comment": "Source of the hand-written parts of the GitHub issue bodies. Slice checklists come from docs/tasks.md. Edit this file and run scripts/sync-issues.py.",
   "ignore": [
     "1.1",
     "1.2",
@@ -316,7 +316,7 @@
       "acceptance": [
         "Confirmed leaks are fixed with regression tests (15.1).",
         "The README states every limitation in Requirement 19 (19.1 to 19.8), including DEK re-wrapping vs. `rekey`, `exec` child environment exposure, export disposal, and clipboard history.",
-        "Findings and decisions are linked to issues or ADRs, and `specs/threat-model.md` is current."
+        "Findings and decisions are linked to issues or ADRs, and `docs/threat-model.md` is current."
       ],
       "verification": "Run the security regression checks, grep the codebase for `expose()` call sites, and review the README and threat model.",
       "depends_on": [
