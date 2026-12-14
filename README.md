@@ -89,16 +89,16 @@ cargo build --locked -p briarcrypt-core
 cargo deny check
 ```
 
-CI runs these commands on Linux alongside workflow linting and spec layout checks.
+CI runs these commands on Linux alongside workflow linting and document layout checks.
 
 ### How changes are made
 
 - GitHub Issues own the tasks. Each issue cites the requirement numbers it satisfies and the ADRs it depends on.
 - Work happens on a short-lived topic branch from current `main`. Each pull request is small and single-purpose, and CI must pass before it lands through the `Land` workflow, which keeps every commit's signature. Nothing is pushed to `main` directly.
-- Commits are atomic and follow Conventional Commits, with the issue number included.
+- Commits are atomic, signed, and follow Conventional Commits, with the issue in a `Refs: #N` footer.
 - A change that alters behavior updates the requirements, design, and plan in the same pull request.
 
-[`CONVENTIONS.md`](CONVENTIONS.md) has the details.
+[`AGENTS.md`](AGENTS.md) has the full workflow, with each step in jj and in git, and [`CONVENTIONS.md`](CONVENTIONS.md) summarizes it.
 
 ## Security, contributing, and AI use
 

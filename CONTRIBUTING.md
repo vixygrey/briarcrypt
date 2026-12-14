@@ -1,13 +1,13 @@
 # Contributing to Briarcrypt
 
-Thank you for considering a contribution. Briarcrypt is a password manager, so changes are reviewed with care and every behavior is traced to a written requirement. This page explains how to work with that process.
+Thank you for considering a contribution. Briarcrypt is a password manager, so changes are reviewed with care and every behavior is traced to a written requirement. This page is the short version for people; [AGENTS.md](AGENTS.md) has the full rules, which apply to people and agents alike.
 
 ## Before you start
 
 - Read the [vision](docs/vision.md) to see what Briarcrypt will and will not do.
 - Skim the [requirements](docs/requirements.md) and the [design](docs/design.md) for the area you want to change.
 - Check the [ADR index](docs/decisions/README.md). An accepted ADR is binding. A proposed ADR is open for discussion and must be accepted before code depends on it.
-- Look for an existing issue. If there is none, open one before writing code. Describe the problem and the requirement criteria it affects.
+- Look for an existing issue. If there is none, open one before writing code, with the form that fits: **Grievance** (bug report), **Petition** (feature request), or **Writ** (planned work). Describe the problem and the requirement criteria it affects.
 
 Report security problems privately, as described in [SECURITY.md](SECURITY.md). Do not open a public issue for them.
 
@@ -15,7 +15,9 @@ Report security problems privately, as described in [SECURITY.md](SECURITY.md). 
 
 Install the development toolchain pinned in `rust-toolchain.toml` with `rustfmt`, `clippy`, and `cargo-deny`. The workspace declares Rust 1.88 as its minimum supported version.
 
-Name topic branches `<type>/<short-description>`, where the type is one of the commit types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, or `revert`.
+Name topic branches `<type>/<issue-number>-<short-slug>`, for example `feat/12-vault-header`, where the type is one of the commit types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`, or `sec`.
+
+Use [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) by default, with `git` as the fallback; the repository is colocated, so both see the same history. [AGENTS.md](AGENTS.md#commands) gives each step in both, and how to make jj sign commits.
 
 Run these before you push. They are the same checks CI runs.
 
@@ -32,10 +34,10 @@ cargo deny check
 
 1. **One issue per task.** GitHub Issues own the task description and acceptance criteria. Each issue cites the requirement criteria it satisfies (for example `3.6`) and names the ADRs it depends on.
 2. **Short-lived topic branch.** Branch from current `main`. Keep the branch small and single-purpose. Never push to `main`.
-3. **Atomic commits.** Each commit is one coherent change that can be verified on its own. Use [Conventional Commits](https://www.conventionalcommits.org/) and include the issue number, for example `feat(vault): decode the envelope header (#31)`.
+3. **Atomic, signed commits.** Each commit is one coherent change that can be verified on its own, signed with a key on your GitHub account. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), with the issue in a `Refs: #N` footer rather than the subject, for example `feat(vault): decode the envelope header` with `Refs: #31`.
 4. **Pull request.** Fill in the template, link the issue with `Closes #N`, list the requirement criteria, and describe how you tested the change.
 5. **CI must pass.** The required checks are `project` and `zizmor`. Review the CodeQL results too.
-6. **Land.** Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures. GitHub's merge button isn't used, because it can't keep them signed. [AGENTS.md](AGENTS.md#landing-pull-requests) has the steps.
+6. **Land.** Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures. GitHub's merge button isn't used, because it can't keep them signed. [AGENTS.md](AGENTS.md#pull-requests) has the steps.
 
 If a feature needs several changes, land slices that are valid on their own. Do not hold a long-lived branch open.
 
