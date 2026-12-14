@@ -1,0 +1,50 @@
+name: Petition (feature request)
+description: Ask for a new capability or a change to how Briarcrypt works.
+title: "petition: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A petition is a feature request. A change to behavior starts as a change to the documents, so a petition that states the problem clearly is the best start.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: Who it helps, and how.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: Optional. How you would solve it, and any alternatives you considered.
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decision records
+      description: Any record in specs/adr/ this would touch, if you know.
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Requirements
+      description: Optional. The criteria from specs/requirements.md this would satisfy or change, for example `3.6` and `3.7`.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Scope and acceptance criteria
+      description: Optional. What is in and out of scope, and how to tell the work is done.
+      value: |
+        - [ ]
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: Optional. The command or manual check that proves the criteria.
