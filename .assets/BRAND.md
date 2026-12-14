@@ -13,9 +13,12 @@ All of them share one palette, one type system, and one voice, set in the estate
 | **Glyph** | 🗝️ |
 | **Hook** | A thorn-ringed vault for the terminal. |
 
-**Motif.** A stone crypt topped with a cross, with briar vines climbing its walls and a glowing crimson keyhole in the sealed door.
+**Motif.**
+A stone crypt topped with a cross, with briar vines climbing its walls and a glowing crimson keyhole in the sealed door.
 
-**Why.** Secrets go into the crypt and stay there. The keyhole is the one way in, which matches a single encrypted vault file.
+**Why.**
+Secrets go into the crypt and stay there.
+The keyhole is the one way in, which matches a single encrypted vault file.
 
 ## Assets
 
@@ -34,9 +37,11 @@ Use the PNGs, not the SVGs, in READMEs: SVG text depends on the viewer's install
 
 - The GitHub description starts with the glyph, then the hook, then a plain sentence saying what the project is.
 - Keep it dry and witty rather than edgy: "unholy by night," not horror.
-- The theme never hides technical facts. Commands, APIs, errors, and machine-readable output stay plain, as the master guide's [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules) require.
+- The theme never hides technical facts.
+  Commands, APIs, errors, and machine-readable output stay plain, as the master guide's [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules) require.
 - Use briars, thorns, and wards sparingly in artwork, headlines, and introductory prose.
-- Name security operations literally: **vault**, **record**, **master password**, **unlock**, **rekey**, and **recovery**. A failed unlock is a failed unlock, not a broken ward.
+- Name security operations literally: **vault**, **record**, **master password**, **unlock**, **rekey**, and **recovery**.
+  A failed unlock is a failed unlock, not a broken ward.
 - State what happened and what the user can safely do next.
 - Do not imply that a planned feature is already available.
 
