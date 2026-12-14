@@ -38,6 +38,7 @@ cargo test --workspace --locked --features test-kdf
 cargo build --locked
 cargo build --locked -p briarcrypt-core
 cargo deny check
+rumdl check .
 ```
 
 ## How a change is made

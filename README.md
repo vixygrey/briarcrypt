@@ -133,6 +133,7 @@ cargo test --workspace --locked --features test-kdf
 cargo build --locked
 cargo build --locked -p briarcrypt-core
 cargo deny check
+rumdl check .
 ```
 
 CI runs these commands on Linux alongside workflow linting and document layout checks.

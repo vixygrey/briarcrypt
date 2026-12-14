@@ -225,10 +225,12 @@ cargo test --workspace --locked --features test-kdf
 cargo build --locked
 cargo build --locked -p briarcrypt-core
 cargo deny check
+rumdl check .
 ```
 
 Run them all before every pull request; the CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`, with workflow lint and the document layout check, and runs the store and CLI tests on macOS too.
 The `test-kdf` feature makes key derivation cheap in tests only.
+`rumdl check .` lints the Markdown with the estate's shared rules in `.markdownlint.jsonc`, every rule but line length (Quickening ADR-0015); install the rumdl release the CI workflow names.
 
 - Rust 2024 edition.
   `rust-toolchain.toml` pins the Rust release the project builds with, and Dependabot moves it to each new stable release.

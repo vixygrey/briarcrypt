@@ -51,6 +51,15 @@ jobs:
           for adr in docs/decisions/[0-9][0-9][0-9][0-9]-*.md; do
             grep -q "$(basename "$adr")" docs/decisions/README.md || { echo "ADR missing from index: $adr"; exit 1; }
           done
+      - name: Install rumdl
+        uses: rvben/rumdl@237760b9734bb27a55594226f9a5aa91eeb33d90 # v0.4.2
+        with:
+          # The release the action's tag names. Dependabot moves only the SHA, so
+          # move this with it in Dependabot's pull request.
+          version: "0.4.2"
+          install-only: "true"
+      - name: Lint Markdown
+        run: rumdl check --no-cache .
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked --features test-kdf
