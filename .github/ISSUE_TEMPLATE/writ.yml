@@ -1,0 +1,45 @@
+name: Writ (planned work)
+description: Work the maintainers have decided to do in Briarcrypt, such as docs, chores, refactors, and follow-ups.
+title: "writ: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A writ is planned work: a change the maintainers have decided to make that is neither a bug report nor a feature request. Every change starts with an issue, so docs, chores, refactors, and follow-ups each get one.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What needs doing, and what is wrong or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: How to tell the work is done.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decision records
+      description: Any record in specs/adr/ this touches, or why none applies.
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Requirements
+      description: The criteria from specs/requirements.md this satisfies, for example `3.6`, or "none apply".
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: The command or manual check that proves the acceptance criteria.

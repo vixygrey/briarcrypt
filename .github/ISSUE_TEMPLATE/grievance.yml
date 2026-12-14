@@ -1,0 +1,63 @@
+name: Grievance (bug report)
+description: Something in Briarcrypt behaves wrongly. Security problems go through private vulnerability reporting instead.
+title: "grievance: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A grievance is a bug report. Please describe the problem plainly. Security problems belong in private vulnerability reporting, not here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, including any error output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence of steps that shows the problem.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The version you ran, or the commit you built from.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, and any other tool involved, with versions.
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decision records
+      description: Any record in specs/adr/ this touches, if you know.
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Requirements affected
+      description: The criteria from specs/requirements.md that the behavior violates, for example `3.6`, or "none apply".
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Scope and acceptance criteria
+      description: Optional. What the fix must change, and how to tell it is done.
+      value: |
+        - [ ]
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: Optional. The regression test or reproduction command that proves the fix.
