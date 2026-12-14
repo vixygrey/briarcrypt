@@ -4,30 +4,62 @@
 
 **A thorn-ringed vault for the terminal.**
 
-Briarcrypt is a local-first password and secret manager written in Rust. The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own. Work from scripts or a keyboard-driven TUI. If you opt into Git sync, only the encrypted file leaves your machine.
+Briarcrypt is a local-first password and secret manager written in Rust.
+The design keeps passwords, API keys, secret notes, one-time code credentials, passkey records, and SSH keys in one encrypted vault file you own.
+Work from scripts or a keyboard-driven TUI.
+If you opt into Git sync, only the encrypted file leaves your machine.
 
 > **Status: early development.** `briarcrypt init`, `add`, `get`, `list`, `search`, `edit`, and `rm` work with development vaults. The features below describe the broader design in [`docs/`](docs/). Do not store real secrets with Briarcrypt yet.
 
-Run `briarcrypt init` from a terminal to enter and confirm a master password without echo. For scripts, pass a UTF-8 password line via `briarcrypt init --password-stdin` or an inherited descriptor via `briarcrypt init --password-fd 3`. Do not put the password in command-line arguments.
+Run `briarcrypt init` from a terminal to enter and confirm a master password without echo.
+For scripts, pass a UTF-8 password line via `briarcrypt init --password-stdin` or an inherited descriptor via `briarcrypt init --password-fd 3`.
+Do not put the password in command-line arguments.
 
-`briarcrypt add --kind note --from-json - --password-fd 3` reads a piped record document and a password from an already-open descriptor 3. For a note, the document has the shape `{"name":"Example","data":{"body":"example text"}}`. Other kinds use their [kind-specific data fields](docs/design.md#data-models). Optional metadata keys are `tags`, `description`, `notes`, `custom_fields`, and `expires_at`. Briarcrypt assigns the ID and timestamps, and prints only the ID on success. Use `--from-json FILE` or `--record-fd N` to keep stdin available for the password. A JSON input file is plaintext.
+`briarcrypt add --kind note --from-json - --password-fd 3` reads a piped record document and a password from an already-open descriptor 3.
+For a note, the document has the shape `{"name":"Example","data":{"body":"example text"}}`.
+Other kinds use their [kind-specific data fields](docs/design.md#data-models).
+Optional metadata keys are `tags`, `description`, `notes`, `custom_fields`, and `expires_at`.
+Briarcrypt assigns the ID and timestamps, and prints only the ID on success.
+Use `--from-json FILE` or `--record-fd N` to keep stdin available for the password.
+A JSON input file is plaintext.
 
-`briarcrypt get Entry` writes the default field to a pipe or file. It refuses raw terminal output unless you pass `--reveal`. Use `--field NAME` to select a field or `--no-newline` to write the value exactly. `briarcrypt get --json Entry Other` unlocks once and returns both records in a [versioned JSON document](docs/design.md#cli). JSON omits secret values unless `--reveal` is passed, and never includes passkey private keys or OTP seeds.
+`briarcrypt get Entry` writes the default field to a pipe or file.
+It refuses raw terminal output unless you pass `--reveal`.
+Use `--field NAME` to select a field or `--no-newline` to write the value exactly.
+`briarcrypt get --json Entry Other` unlocks once and returns both records in a [versioned JSON document](docs/design.md#cli).
+JSON omits secret values unless `--reveal` is passed, and never includes passkey private keys or OTP seeds.
 
-`briarcrypt list` lists records, and `briarcrypt search QUERY` filters them by case-insensitive metadata. Both mark expired records and accept `--json` for scripting. Neither displays secret values; use `get` when you need one.
+`briarcrypt list` lists records, and `briarcrypt search QUERY` filters them by case-insensitive metadata.
+Both mark expired records and accept `--json` for scripting.
+Neither displays secret values; use `get` when you need one.
 
-`briarcrypt edit SELECTOR --from-json FILE` replaces a record using the same document shape as `add`. The vault keeps its ID, kind, creation time, and password history. Include all metadata you want to keep. `briarcrypt rm SELECTOR` removes a record from the active vault; earlier backups and Git history can still contain it. Both reject ambiguous selectors and concurrent modifications.
+`briarcrypt edit SELECTOR --from-json FILE` replaces a record using the same document shape as `add`.
+The vault keeps its ID, kind, creation time, and password history.
+Include all metadata you want to keep.
+`briarcrypt rm SELECTOR` removes a record from the active vault; earlier backups and Git history can still contain it.
+Both reject ambiguous selectors and concurrent modifications.
 
 ## Inside the vault
 
-- **Store secrets locally.** One encrypted vault file per vault. No account, no hosted service, no network call unless you turn on sync.
-- **Cover the usual secret types.** Password logins (with optional attached OTP and password history), API keys and tokens (with password history), secret notes, TOTP and HOTP credentials, passkey records (stored and managed in the first release; acting as a browser or OS authenticator is planned after the beta), and SSH keys, each with names, tags, a description, notes, custom fields, and an optional expiration.
-- **Work in scripts and at the prompt.** The CLI never takes a secret as a command-line argument, supports batch JSON fetches (`get --json`), and can inject secrets as environment variables into a single child process (`briarcrypt exec`). The TUI masks values until you reveal them and locks itself after an idle timeout.
-- **Copy safely.** Copied values are cleared from the clipboard after 45 seconds by default, and only if the clipboard still holds the value Briarcrypt copied.
-- **Unlock with a master password or a hardware key.** The master password is NFC-normalized and derived with Argon2id, with an HKDF key commitment checked before decryption. A FIDO2 hardware key can be added as a second unlock method, never as the only one.
+- **Store secrets locally.**
+  One encrypted vault file per vault.
+  No account, no hosted service, no network call unless you turn on sync.
+- **Cover the usual secret types.**
+  Password logins (with optional attached OTP and password history), API keys and tokens (with password history), secret notes, TOTP and HOTP credentials, passkey records (stored and managed in the first release; acting as a browser or OS authenticator is planned after the beta), and SSH keys, each with names, tags, a description, notes, custom fields, and an optional expiration.
+- **Work in scripts and at the prompt.**
+  The CLI never takes a secret as a command-line argument, supports batch JSON fetches (`get --json`), and can inject secrets as environment variables into a single child process (`briarcrypt exec`).
+  The TUI masks values until you reveal them and locks itself after an idle timeout.
+- **Copy safely.**
+  Copied values are cleared from the clipboard after 45 seconds by default, and only if the clipboard still holds the value Briarcrypt copied.
+- **Unlock with a master password or a hardware key.**
+  The master password is NFC-normalized and derived with Argon2id, with an HKDF key commitment checked before decryption.
+  A FIDO2 hardware key can be added as a second unlock method, never as the only one.
 - **Generate passwords and passphrases** from the operating system's random number generator.
-- **Import** from 1Password, Bitwarden, LastPass, and Apple Passwords. An import is all or nothing and never writes a plaintext copy to disk.
-- **Sync through Git, optionally.** Only the encrypted vault file travels, using the system `git` executable in the first release. The remote is untrusted: Briarcrypt authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
+- **Import** from 1Password, Bitwarden, LastPass, and Apple Passwords.
+  An import is all or nothing and never writes a plaintext copy to disk.
+- **Sync through Git, optionally.**
+  Only the encrypted vault file travels, using the system `git` executable in the first release.
+  The remote is untrusted: Briarcrypt authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
 
 The full list of planned behavior, with numbered acceptance criteria, is in the [requirements](docs/requirements.md).
 
@@ -46,24 +78,35 @@ The design uses well-known building blocks and no custom cryptography.
 
 The formats and parameters are fixed in the [architecture decision records](docs/decisions/README.md).
 
-The name change does not change the v1 vault format. Its legacy magic bytes and cryptographic labels stay fixed. Once the CLI is available, development vaults in the old default directory can be selected explicitly. The new default directory is `briarcrypt`, and configuration variables now use `BRIARCRYPT_`.
+The name change does not change the v1 vault format.
+Its legacy magic bytes and cryptographic labels stay fixed.
+Once the CLI is available, development vaults in the old default directory can be selected explicitly.
+The new default directory is `briarcrypt`, and configuration variables now use `BRIARCRYPT_`.
 
 ## What the thorns can't keep out
 
-Briarcrypt states its limits up front. The [threat model](docs/threat-model.md) has the full list. The short version:
+Briarcrypt states its limits up front.
+The [threat model](docs/threat-model.md) has the full list.
+The short version:
 
 - A weak master password can be guessed offline from a stolen vault file.
-- Losing the master password (when no enrolled hardware key is available) loses the vault in the first release. An opt-in offline recovery key is planned after the beta ([ADR 0017](docs/decisions/0017-offline-recovery-key.md)).
+- Losing the master password (when no enrolled hardware key is available) loses the vault in the first release.
+  An opt-in offline recovery key is planned after the beta ([ADR 0017](docs/decisions/0017-offline-recovery-key.md)).
 - Authenticated encryption detects changes but not a swap to an older valid vault.
 - A compromised machine, same-user malware, a keylogger, or a clipboard history manager is outside what Briarcrypt can defend.
-- Deleting a secret does not remove it from earlier backups or Git history. Routine password rotation (`passwd`) and hardware slot removal re-wrap the same data key, so someone with an old password (or a lost key and its PIN) and any old snapshot can decrypt past and future snapshots of that epoch and forge snapshots until you run `briarcrypt rekey`, rotate affected secrets, and replace exposed Git history.
+- Deleting a secret does not remove it from earlier backups or Git history.
+  Routine password rotation (`passwd`) and hardware slot removal re-wrap the same data key, so someone with an old password (or a lost key and its PIN) and any old snapshot can decrypt past and future snapshots of that epoch and forge snapshots until you run `briarcrypt rekey`, rotate affected secrets, and replace exposed Git history.
 - `briarcrypt exec` passes secrets in the environment of the spawned child process, where code inside that process tree can read them while it runs.
-- Provider export files are plaintext. Dispose of them securely after importing.
+- Provider export files are plaintext.
+  Dispose of them securely after importing.
 - Version 1 does not use a FIPS-validated cryptographic module.
 
 ## Platforms
 
-Linux and macOS are the first targets. Windows is a later decision. The vault directory must be on a local filesystem. Network filesystems are not supported by the durability guarantees.
+Linux and macOS are the first targets.
+Windows is a later decision.
+The vault directory must be on a local filesystem.
+Network filesystems are not supported by the durability guarantees.
 
 ## Documentation
 
@@ -78,7 +121,8 @@ Linux and macOS are the first targets. Windows is a later decision. The vault di
 
 ## Development
 
-Install the development toolchain pinned in `rust-toolchain.toml` with `rustfmt`, `clippy`, and [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny). The workspace declares Rust 1.88 as its minimum supported version.
+Install the development toolchain pinned in `rust-toolchain.toml` with `rustfmt`, `clippy`, and [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny).
+The workspace declares Rust 1.88 as its minimum supported version.
 
 ```sh
 cargo fmt --all --check
@@ -93,8 +137,11 @@ CI runs these commands on Linux alongside workflow linting and document layout c
 
 ### How changes are made
 
-- GitHub Issues own the tasks. Each issue cites the requirement numbers it satisfies and the ADRs it depends on.
-- Work happens on a short-lived topic branch from current `main`. Each pull request is small and single-purpose, and CI must pass before it lands through the `Land` workflow, which keeps every commit's signature. Nothing is pushed to `main` directly.
+- GitHub Issues own the tasks.
+  Each issue cites the requirement numbers it satisfies and the ADRs it depends on.
+- Work happens on a short-lived topic branch from current `main`.
+  Each pull request is small and single-purpose, and CI must pass before it lands through the `Land` workflow, which keeps every commit's signature.
+  Nothing is pushed to `main` directly.
 - Commits are atomic, signed, and follow Conventional Commits, with the issue in a `Refs: #N` footer.
 - A change that alters behavior updates the requirements, design, and plan in the same pull request.
 
@@ -108,7 +155,8 @@ CI runs these commands on Linux alongside workflow linting and document layout c
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT.
+See [`LICENSE`](LICENSE).
 
 ---
 

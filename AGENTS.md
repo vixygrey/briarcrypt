@@ -30,22 +30,29 @@ Add a row whenever a decision record governs a specific area of the code.
 
 Documents are layered; derived documents must never contradict their sources.
 
-1. `docs/decisions/NNNN-*.md`: design decisions. **Never edit an accepted decision's substance.** Write a new record that supersedes or amends it, and mark the old one, as the [index](docs/decisions/README.md) describes; it also covers the open format version 1 records and how an ADR moves from Proposed to Accepted.
+1. `docs/decisions/NNNN-*.md`: design decisions.
+   **Never edit an accepted decision's substance.**
+   Write a new record that supersedes or amends it, and mark the old one, as the [index](docs/decisions/README.md) describes; it also covers the open format version 1 records and how an ADR moves from Proposed to Accepted.
 2. [`docs/requirements.md`](docs/requirements.md): numbered, testable acceptance criteria (`N.M`), settled by the decisions.
 3. [`docs/design.md`](docs/design.md) and the [threat model](docs/threat-model.md): how the requirements are met, and what is and isn't protected.
 4. [`docs/tasks.md`](docs/tasks.md), then everything else: the plan, the other documents, and the code.
 
-Behavior changes start in the documents. Code follows.
+Behavior changes start in the documents.
+Code follows.
 When you change a source document, update every derived document **in the same change**.
 
 ## Writing style
 
 - **One sentence per line** in prose, so diffs stay readable.
-- State targets as targets and measurements as measurements. Never present an unmeasured figure as a result.
-- Put costs and limitations next to the feature they belong to. Be candid about weak spots.
-- Plain, direct language. Avoid "magic", "seamless", "simply", "just", and "AI-powered".
+- State targets as targets and measurements as measurements.
+  Never present an unmeasured figure as a result.
+- Put costs and limitations next to the feature they belong to.
+  Be candid about weak spots.
+- Plain, direct language.
+  Avoid "magic", "seamless", "simply", "just", and "AI-powered".
 - Every themed word has a plain meaning nearby, and the [Theme rules](#theme-rules) below decide where the theme may appear.
-- No em dashes, filler praise, or sales language. Name the mechanism, the number, and the source.
+- No em dashes, filler praise, or sales language.
+  Name the mechanism, the number, and the source.
 
 ## Theme rules
 
@@ -59,14 +66,25 @@ If Briarcrypt adopts stricter rules of its own, record them in a decision record
 Quality is not traded for speed or effort in this repository.
 The correct solution is the only acceptable solution, however much work it takes.
 
-- **No hacks, workarounds, or shortcuts.** Fix the root cause, not the symptom.
-- **No deferred correctness.** Do not leave `TODO`, `FIXME`, or "temporary" code that papers over a known problem. If something is out of scope, it gets its own issue, and the current change stays correct without it.
-- **Never silence a signal.** Do not disable, skip, or weaken tests, lints, CI checks, or compiler warnings to get a change through. A suppressed lint needs a comment explaining why the lint is wrong in that exact place.
-- **Never swallow errors.** No ignored results, empty catch-alls, or fallbacks that hide a failure.
-- **No special cases to pass a test.** Tests verify behavior; code never detects or bends around them.
-- **Fix the design when the design is wrong.** If the right solution conflicts with a decision record, stop, write a new record first, then implement.
-- **If the right fix is bigger than the task, say so.** Stop, explain what the correct solution requires, and get agreement to widen the scope. Do not ship a smaller workaround in its place.
-- Effort, time, and the size of a diff are never reasons to choose a lesser solution. When in doubt, ask rather than compromise.
+- **No hacks, workarounds, or shortcuts.**
+  Fix the root cause, not the symptom.
+- **No deferred correctness.**
+  Do not leave `TODO`, `FIXME`, or "temporary" code that papers over a known problem.
+  If something is out of scope, it gets its own issue, and the current change stays correct without it.
+- **Never silence a signal.**
+  Do not disable, skip, or weaken tests, lints, CI checks, or compiler warnings to get a change through.
+  A suppressed lint needs a comment explaining why the lint is wrong in that exact place.
+- **Never swallow errors.**
+  No ignored results, empty catch-alls, or fallbacks that hide a failure.
+- **No special cases to pass a test.**
+  Tests verify behavior; code never detects or bends around them.
+- **Fix the design when the design is wrong.**
+  If the right solution conflicts with a decision record, stop, write a new record first, then implement.
+- **If the right fix is bigger than the task, say so.**
+  Stop, explain what the correct solution requires, and get agreement to widen the scope.
+  Do not ship a smaller workaround in its place.
+- Effort, time, and the size of a diff are never reasons to choose a lesser solution.
+  When in doubt, ask rather than compromise.
 
 ## Version control
 
@@ -117,7 +135,8 @@ With git, install the hooks once, so they scan staged changes before each commit
 
 ### Trunk-based development
 
-- `main` is the trunk. It is always releasable: it builds, every test passes, and the docs are consistent.
+- `main` is the trunk.
+  It is always releasable: it builds, every test passes, and the docs are consistent.
 - All work happens on short-lived branches (bookmarks, in jj) cut from the latest `main`, merged back within a day or two.
 - Name branches `<type>/<issue-number>-<short-slug>`, for example `feat/12-config-loader` or `docs/15-install-guide`.
 - Rebase on `main` to stay current; never merge `main` into a branch.
@@ -130,17 +149,22 @@ With git, install the hooks once, so they scan staged changes before each commit
 
 Every change, including documentation, starts with a GitHub issue.
 
-1. **Open or find the issue first.** File it with the form that fits: Grievance (bug report), Petition (feature request), or Writ (planned work). It states the problem, why it matters, the acceptance criteria, the requirement criteria it satisfies (for example `3.6`), and the decision records it touches. An implementation issue starts only once every ADR it depends on is Accepted.
+1. **Open or find the issue first.**
+   File it with the form that fits: Grievance (bug report), Petition (feature request), or Writ (planned work).
+   It states the problem, why it matters, the acceptance criteria, the requirement criteria it satisfies (for example `3.6`), and the decision records it touches.
+   An implementation issue starts only once every ADR it depends on is Accepted.
 2. **Agree on the approach** in the issue when the change involves a design choice, before writing code.
 3. **Branch from `main`** using the issue number in the branch name.
 4. **Link everything back:** commits reference the issue in a `Refs: #N` footer, and the pull request closes it with `Closes #N`.
 
-If you cannot create or find an issue, stop and ask a human to create one. Do not start the work without it.
+If you cannot create or find an issue, stop and ask a human to create one.
+Do not start the work without it.
 The one exception is Dependabot's update pull requests, which describe themselves.
 
 ### Atomic commits
 
-- One logical change per commit. Every commit builds, passes lint, and passes all tests on its own, so bisecting always works.
+- One logical change per commit.
+  Every commit builds, passes lint, and passes all tests on its own, so bisecting always works.
 - Documents and the code that implements them go in the same commit when they change together.
 - Separate refactors from behavior changes: the refactor commit first, then the change.
 - Fold fixes into the commit they belong to before opening a pull request, so no `wip` or `address review` commits reach `main`.
@@ -165,7 +189,8 @@ Refs: #<issue>
 ### Pull requests
 
 - **Title:** a Conventional Commit summary.
-- **Body:** `Closes #N`; what changed and why; the requirement criteria it satisfies; the decision records affected; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened. The pull request template has a heading for each.
+- **Body:** `Closes #N`; what changed and why; the requirement criteria it satisfies; the decision records affected; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened.
+  The pull request template has a heading for each.
 - **Size:** small enough to review in one sitting.
 - **Land** with the `Land` workflow, which pushes the pull request's head commit to `main` as a fast-forward, so the commits keep their hashes and their authors' signatures:
   1. Rebase the branch on the current `main`, and wait for every required check to pass on its head commit.
@@ -173,9 +198,11 @@ Refs: #<issue>
   3. Its `check` job runs `quickening land-check <number>`, which refuses the pull request, saying what to do next, unless every rule on `main` holds for it.
   4. The maintainer approves the `push` job, which pushes the checked commit with the `land` environment's deploy key.
      GitHub marks the pull request merged and closes its issue.
-- **Why a workflow.** GitHub's "Rebase and merge" rewrites each commit and can't sign the result, and "Squash and merge" signs with GitHub's key and lands one commit in place of the atomic ones.
+- **Why a workflow.**
+  GitHub's "Rebase and merge" rewrites each commit and can't sign the result, and "Squash and merge" signs with GitHub's key and lands one commit in place of the atomic ones.
   A fast-forward push needs a bypass, and only the deploy key holds one, because a bypass held by an account goes with every credential that acts as it.
-- **The cost.** `land-check` stands in for every rule the deploy key bypasses, so it refuses any rule or setting it can't verify, and a new rule on `main` blocks landing until `land-check` verifies it.
+- **The cost.**
+  `land-check` stands in for every rule the deploy key bypasses, so it refuses any rule or setting it can't verify, and a new rule on `main` blocks landing until `land-check` verifies it.
   Anyone who can approve the `push` job, or add a deploy key, can still put a commit on `main`; both stay with the maintainer.
 
 ### GitHub CLI
@@ -203,7 +230,9 @@ cargo deny check
 Run them all before every pull request; the CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`, with workflow lint and the document layout check, and runs the store and CLI tests on macOS too.
 The `test-kdf` feature makes key derivation cheap in tests only.
 
-- Rust 2024 edition. `rust-toolchain.toml` pins the Rust release the project builds with, and Dependabot moves it to each new stable release. `Cargo.toml`'s `rust-version` is the oldest Rust the project supports; raise it only when the code needs a newer release.
+- Rust 2024 edition.
+  `rust-toolchain.toml` pins the Rust release the project builds with, and Dependabot moves it to each new stable release.
+  `Cargo.toml`'s `rust-version` is the oldest Rust the project supports; raise it only when the code needs a newer release.
 - Every error is typed and carries what happened, why, and what to do next.
 - No `unwrap()` or `expect()` outside tests, except for invariants documented in a comment.
 - An `#[allow(...)]` needs a comment explaining why the lint is wrong in that exact place.

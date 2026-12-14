@@ -1,18 +1,23 @@
 # Security Policy
 
-Briarcrypt is a password manager, so security reports matter more here than in most projects. Thank you for taking the time to report one carefully.
+Briarcrypt is a password manager, so security reports matter more here than in most projects.
+Thank you for taking the time to report one carefully.
 
 ## Status and supported versions
 
-Briarcrypt is in early development. The executable can initialize a development vault, but is not ready to store real secrets. Until the first beta is tagged, only the current `main` branch is supported.
+Briarcrypt is in early development.
+The executable can initialize a development vault, but is not ready to store real secrets.
+Until the first beta is tagged, only the current `main` branch is supported.
 
 Do not store real secrets with a pre-release build.
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately. Do not open a public issue, pull request, or discussion for a suspected vulnerability.
+Report vulnerabilities privately.
+Do not open a public issue, pull request, or discussion for a suspected vulnerability.
 
-Use GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**. This creates a private advisory visible only to you and the maintainer.
+Use GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**.
+This creates a private advisory visible only to you and the maintainer.
 
 A useful report contains:
 
@@ -21,7 +26,8 @@ A useful report contains:
 - steps or a small test case that reproduces it
 - the impact you expect, and any fix you suggest
 
-Use test vaults and synthetic data. Never send a real vault file, master password, provider export, or key material.
+Use test vaults and synthetic data.
+Never send a real vault file, master password, provider export, or key material.
 
 If you used an AI tool to find or write up the issue, confirm the problem yourself before reporting and include a working reproduction.
 
@@ -31,7 +37,8 @@ If you used an AI tool to find or write up the issue, confirm the problem yourse
 - A first assessment, and a request for more detail if needed, within 14 days.
 - Coordinated disclosure: the fix is prepared privately, released, and then published as a GitHub security advisory that credits you unless you prefer otherwise.
 
-Briarcrypt is maintained by one person, so these are targets and not guarantees. If you hear nothing after 7 days, please follow up on the advisory.
+Briarcrypt is maintained by one person, so these are targets and not guarantees.
+If you hear nothing after 7 days, please follow up on the advisory.
 
 ## Scope
 
@@ -58,7 +65,9 @@ A report that restates a documented limit is still welcome if you think the limi
 
 ## Cryptography
 
-Briarcrypt uses maintained libraries for Argon2id and XChaCha20-Poly1305 and does not implement its own primitives. The design has not been independently audited. Version 1 does not use a FIPS-validated cryptographic module.
+Briarcrypt uses maintained libraries for Argon2id and XChaCha20-Poly1305 and does not implement its own primitives.
+The design has not been independently audited.
+Version 1 does not use a FIPS-validated cryptographic module.
 
 ## Dependencies and scanning
 
