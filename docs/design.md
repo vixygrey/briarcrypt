@@ -2,7 +2,9 @@
 
 ## Overview
 
-This document describes how Briarcrypt satisfies the [requirements](requirements.md). All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](decisions/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](decisions/0014-unlock-agent.md), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), and [ADR 0017](decisions/0017-offline-recovery-key.md) remain Proposed. The threat model is in [threat-model.md](threat-model.md).
+This document describes how Briarcrypt satisfies the [requirements](requirements.md).
+All MLP architecture decisions are settled in Accepted ADRs in the [ADR index](decisions/README.md) and are summarized here rather than repeated; only post-MLP [ADR 0014](decisions/0014-unlock-agent.md), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), and [ADR 0017](decisions/0017-offline-recovery-key.md) remain Proposed.
+The threat model is in [threat-model.md](threat-model.md).
 
 ### Key decisions
 
@@ -30,7 +32,9 @@ This document describes how Briarcrypt satisfies the [requirements](requirements
 - The Core has no dependency on terminal libraries (Requirement 8.6, 20.2).
 - Every Vault change goes through one publication path (Requirements 3, 5.1, 13.3, 14.8).
 - Secrets travel through typed wrappers that redact on display (Requirement 15.4).
-- Format version 1 stays open until the first beta tag. Before that tag no vault exists outside developer machines, so ADR 0005 can complete the v1 record schema without a migration. After the tag, version 1 is frozen and any change needs a new version (Requirement 2.9).
+- Format version 1 stays open until the first beta tag.
+  Before that tag no vault exists outside developer machines, so ADR 0005 can complete the v1 record schema without a migration.
+  After the tag, version 1 is frozen and any change needs a new version (Requirement 2.9).
 
 ## Architecture
 
@@ -77,7 +81,9 @@ flowchart TD
     CB --> OSCLIP[(OS clipboard)]
 ```
 
-The Core owns every rule that affects secrets. The Frontends parse input, render output, and call the Core. They contain no cryptography and no storage logic.
+The Core owns every rule that affects secrets.
+The Frontends parse input, render output, and call the Core.
+They contain no cryptography and no storage logic.
 
 ### Process and trust boundaries
 
@@ -182,37 +188,68 @@ impl UnlockedVault {
 }
 ```
 
-`apply` accepts add, edit, or delete. The store acquires the lock, authenticates the latest Snapshot, and checks the caller's record version before replacing or deleting a record. The version covers its modification time and serialized contents, so edits in the same second still conflict if the record changed. Password and token history keeps the most recent 20 values. If the local clock moves backward, a new history entry uses at least the newest existing history timestamp to preserve list ordering. The read-only `UnlockedVault` holds the authenticated Snapshot, not the DEK. Import batches and HOTP counter updates use the same publication path when added.
+`apply` accepts add, edit, or delete.
+The store acquires the lock, authenticates the latest Snapshot, and checks the caller's record version before replacing or deleting a record.
+The version covers its modification time and serialized contents, so edits in the same second still conflict if the record changed.
+Password and token history keeps the most recent 20 values.
+If the local clock moves backward, a new history entry uses at least the newest existing history timestamp to preserve list ordering.
+The read-only `UnlockedVault` holds the authenticated Snapshot, not the DEK.
+Import batches and HOTP counter updates use the same publication path when added.
 
 ### Filesystem trait
 
-All writes go through a `Filesystem` trait with `open_exclusive`, `write`, `sync_file`, `rename`, `rename_noreplace`, `sync_dir`, and `lock`. The real implementation uses the operating system. The test implementation records every call and can fail or "crash" after any call. This is what makes Requirement 3 testable (Properties 8 and 9).
+All writes go through a `Filesystem` trait with `open_exclusive`, `write`, `sync_file`, `rename`, `rename_noreplace`, `sync_dir`, and `lock`.
+The real implementation uses the operating system.
+The test implementation records every call and can fail or "crash" after any call.
+This is what makes Requirement 3 testable (Properties 8 and 9).
 
 ### Crypto and the KDF policy
 
-`KdfPolicy` carries the Argon2id minimums, maximums, and creation defaults from ADR 0002: 65,536 KiB, 3 iterations, 1 lane at creation, with bounds up to 1,048,576 KiB, 10 iterations, 4 lanes. Production code uses a constant policy. Tests may construct a cheaper policy only behind a `test-kdf` feature that the release build rejects. A separate set of tests runs at full production cost so that the real bounds stay exercised.
+`KdfPolicy` carries the Argon2id minimums, maximums, and creation defaults from ADR 0002: 65,536 KiB, 3 iterations, 1 lane at creation, with bounds up to 1,048,576 KiB, 10 iterations, 4 lanes.
+Production code uses a constant policy.
+Tests may construct a cheaper policy only behind a `test-kdf` feature that the release build rejects.
+A separate set of tests runs at full production cost so that the real bounds stay exercised.
 
-The `CryptoRng` trait wraps the operating system RNG. Tests inject a seeded RNG to get reproducible vectors, and one test asserts that the production type is backed by the OS RNG (Requirement 1.2 and 6.1 cannot be tested by observation).
+The `CryptoRng` trait wraps the operating system RNG.
+Tests inject a seeded RNG to get reproducible vectors, and one test asserts that the production type is backed by the OS RNG (Requirement 1.2 and 6.1 cannot be tested by observation).
 
 ### Envelope codec
 
-`envelope::decode(bytes) -> Result<Envelope, FormatError>` validates in this order: total size bound, magic, version, `key_epoch >= 1`, header size bound, slot count, slot order and types, slot body lengths (132 bytes for password slots, 139 + credential ID length for hardware slots), Argon2id bounds on the password slot, declared payload length against remaining bytes, and no trailing bytes. It returns before any allocation sized by an untrusted field and before any key derivation. `envelope::encode` writes the exact layout of ADR 0010. Property 2 states that `decode(encode(e)) == e`.
+`envelope::decode(bytes) -> Result<Envelope, FormatError>` validates in this order: total size bound, magic, version, `key_epoch >= 1`, header size bound, slot count, slot order and types, slot body lengths (132 bytes for password slots, 139 + credential ID length for hardware slots), Argon2id bounds on the password slot, declared payload length against remaining bytes, and no trailing bytes.
+It returns before any allocation sized by an untrusted field and before any key derivation.
+`envelope::encode` writes the exact layout of ADR 0010.
+Property 2 states that `decode(encode(e)) == e`.
 
 ### Record model and snapshot
 
-See [Data models](#data-models). Validation (`SecretRecord::validate`) enforces non-empty names, field length limits, and valid expiration times. It runs before every publication so an invalid record never reaches disk.
+See [Data models](#data-models).
+Validation (`SecretRecord::validate`) enforces non-empty names, field length limits, and valid expiration times.
+It runs before every publication so an invalid record never reaches disk.
 
 ### Password_Generator
 
-`generate_os(&GeneratorRequest)` returns a redacted secret plus entropy and warning information. `generate` accepts an injected `CryptoRng` for deterministic verification. Password mode samples each selected class after exclusions, fills the remaining positions uniformly from the combined alphabet, and applies a Fisher-Yates shuffle. Its alphabet-space figure is an upper bound because required class coverage changes the distribution. Passphrase mode samples independently from the complete embedded EFF long list and joins the words with the separator verbatim. The original list contains hyphenated words, so splitting on a separator is not always a reliable way to count words. See ADR 0008 for bounds and [third-party notices](../crates/briarcrypt-core/data/THIRD_PARTY_NOTICES.md) for attribution.
+`generate_os(&GeneratorRequest)` returns a redacted secret plus entropy and warning information.
+`generate` accepts an injected `CryptoRng` for deterministic verification.
+Password mode samples each selected class after exclusions, fills the remaining positions uniformly from the combined alphabet, and applies a Fisher-Yates shuffle.
+Its alphabet-space figure is an upper bound because required class coverage changes the distribution.
+Passphrase mode samples independently from the complete embedded EFF long list and joins the words with the separator verbatim.
+The original list contains hyphenated words, so splitting on a separator is not always a reliable way to count words.
+See ADR 0008 for bounds and [third-party notices](../crates/briarcrypt-core/data/THIRD_PARTY_NOTICES.md) for attribution.
 
 ### OTP_Engine
 
-HOTP follows RFC 4226 and TOTP follows RFC 6238 with SHA-1, SHA-256, and SHA-512. TOTP takes the time as an input (`totp(seed, algo, digits, period, unix_time)`) so tests need no clock. `remaining_seconds(period, unix_time)` returns a value in `1..=period`. HOTP use goes through `apply(Change::AdvanceHotpCounter)` and the code is returned only after the publication succeeds (Requirement 10.4). `otpauth://` parsing is a pure function with a matching serializer. See ADR 0009.
+HOTP follows RFC 4226 and TOTP follows RFC 6238 with SHA-1, SHA-256, and SHA-512.
+TOTP takes the time as an input (`totp(seed, algo, digits, period, unix_time)`) so tests need no clock.
+`remaining_seconds(period, unix_time)` returns a value in `1..=period`.
+HOTP use goes through `apply(Change::AdvanceHotpCounter)` and the code is returned only after the publication succeeds (Requirement 10.4).
+`otpauth://` parsing is a pure function with a matching serializer.
+See ADR 0009.
 
 ### Passkey_Manager
 
-Stores and lists passkey records and deletes them through `apply`. It exposes no accessor that returns private key bytes to a Frontend. Whether Briarcrypt also acts as an authenticator is decided in ADR 0011 and is outside the MLP.
+Stores and lists passkey records and deletes them through `apply`.
+It exposes no accessor that returns private key bytes to a Frontend.
+Whether Briarcrypt also acts as an authenticator is decided in ADR 0011 and is outside the MLP.
 
 ### Clipboard_Service
 
@@ -220,15 +257,24 @@ Stores and lists passkey records and deletes them through `apply`. It exposes no
 pub trait ClipboardBackend { fn read(&self) -> Result<Option<Secret<String>>, ClipError>; fn write(&mut self, v: &Secret<String>) -> Result<(), ClipError>; fn clear(&mut self) -> Result<(), ClipError>; }
 ```
 
-`copy(value, interval)` writes the value and schedules a clear. The TUI schedules in-process. For the short-lived CLI, `copy` starts a detached watcher receiving its input over standard input, never through argv: on macOS, the system pasteboard holds the bytes and the watcher receives only the SHA-256 hash and deadline, clearing at the deadline if the pasteboard hash still matches; on Linux (X11 and Wayland), selections require a live owner, so the watcher holds the secret in a zeroizing buffer (core dumps disabled, best-effort `mlock`), serves paste requests, exits immediately if another application takes selection ownership, and clears and zeroizes at the deadline. If clearing cannot be guaranteed, the CLI tells the user (Requirement 9.4) and, when non-interactive without `--allow-no-clear`, refuses to copy (Requirement 9.9). See ADR 0007.
+`copy(value, interval)` writes the value and schedules a clear.
+The TUI schedules in-process.
+For the short-lived CLI, `copy` starts a detached watcher receiving its input over standard input, never through argv: on macOS, the system pasteboard holds the bytes and the watcher receives only the SHA-256 hash and deadline, clearing at the deadline if the pasteboard hash still matches; on Linux (X11 and Wayland), selections require a live owner, so the watcher holds the secret in a zeroizing buffer (core dumps disabled, best-effort `mlock`), serves paste requests, exits immediately if another application takes selection ownership, and clears and zeroizes at the deadline.
+If clearing cannot be guaranteed, the CLI tells the user (Requirement 9.4) and, when non-interactive without `--allow-no-clear`, refuses to copy (Requirement 9.9).
+See ADR 0007.
 
 ### Import_Adapters
 
-Each adapter implements `parse(reader) -> Result<ImportPlan, ImportError>`. `ImportPlan` contains normalized `SecretRecord`s, a list of unsupported field names with counts, and possible duplicates. Parsing happens fully in memory. Only `VaultService::apply(Change::Import(plan))` writes, as a single publication. A dry run stops after producing the plan.
+Each adapter implements `parse(reader) -> Result<ImportPlan, ImportError>`.
+`ImportPlan` contains normalized `SecretRecord`s, a list of unsupported field names with counts, and possible duplicates.
+Parsing happens fully in memory.
+Only `VaultService::apply(Change::Import(plan))` writes, as a single publication.
+A dry run stops after producing the plan.
 
 ### Sync_Engine
 
-Opt-in and explicit (`briarcrypt sync`), with no daemon. It never reads the Master_Password and works with the DEK of the unlocked vault.
+Opt-in and explicit (`briarcrypt sync`), with no daemon.
+It never reads the Master_Password and works with the DEK of the unlocked vault.
 
 ```rust
 pub trait GitTransport {
@@ -239,29 +285,57 @@ pub trait GitTransport {
 }
 ```
 
-The MLP has one implementation, `GitCli`, which runs the user's `git` executable with arguments passed directly (never through a shell) and never force-pushes. A fake implementation serves tests. A `gix` implementation can be added behind a Cargo feature when ADR 0013's adoption criteria are met.
+The MLP has one implementation, `GitCli`, which runs the user's `git` executable with arguments passed directly (never through a shell) and never force-pushes.
+A fake implementation serves tests.
+A `gix` implementation can be added behind a Cargo feature when ADR 0013's adoption criteria are met.
 
 Second-machine setup (`briarcrypt sync clone <remote>`) refuses if a local `vault.rsk` already exists, warns that no prior local checkpoint exists, fetches `vault.rsk` into memory, authenticates it with the user's Master_Password or enrolled hardware credential, reports `key_epoch` and `revision`, and writes both `vault.rsk` and `vault.rsk.base` atomically under `vault.lock`.
 
-Pull flow: fetch, check `remote.key_epoch` against `local.key_epoch` (reject if lower; prompt for the new Master_Password and transition epochs under ADR 0015 if higher; authenticate with the unlocked DEK if equal and reject on failure), compare the remote `revision` with the one in `vault.rsk.base` (warn and confirm if lower), three-way merge by record `id` against the base (merging HOTP-counter-only differences to `max(local, remote)`), merge the wrapping slot list as one unit (notifying the user when a remote slot-list change is adopted), return remaining conflicts as data for the user to resolve, publish through the standard path with `revision` above both sides, then write the new `vault.rsk.base` and push. Without a base file there is no ancestor: records on one side only are kept, differing records are conflicts, and deletions are not detected.
+Pull flow: fetch, check `remote.key_epoch` against `local.key_epoch` (reject if lower; prompt for the new Master_Password and transition epochs under ADR 0015 if higher; authenticate with the unlocked DEK if equal and reject on failure), compare the remote `revision` with the one in `vault.rsk.base` (warn and confirm if lower), three-way merge by record `id` against the base (merging HOTP-counter-only differences to `max(local, remote)`), merge the wrapping slot list as one unit (notifying the user when a remote slot-list change is adopted), return remaining conflicts as data for the user to resolve, publish through the standard path with `revision` above both sides, then write the new `vault.rsk.base` and push.
+Without a base file there is no ancestor: records on one side only are kept, differing records are conflicts, and deletions are not detected.
 
 ### Config
 
-`Config::load` resolves each setting independently from command-line options, environment variables, the TOML file, then built-in defaults. The resolved value records its source. The supported TOML keys are `vault`, `clipboard_seconds`, and `autolock_seconds`; unknown keys are rejected and error messages do not print supplied values. Relative vault overrides are relative to the process's working directory.
+`Config::load` resolves each setting independently from command-line options, environment variables, the TOML file, then built-in defaults.
+The resolved value records its source.
+The supported TOML keys are `vault`, `clipboard_seconds`, and `autolock_seconds`; unknown keys are rejected and error messages do not print supplied values.
+Relative vault overrides are relative to the process's working directory.
 
-The file lives at `$XDG_CONFIG_HOME/briarcrypt/config.toml` (fallback `~/.config/briarcrypt/config.toml`) on Linux and `~/Library/Application Support/briarcrypt/config.toml` on macOS. Relative XDG base paths are ignored. A missing file contributes no settings, and reading configuration never creates a file. Explicit creation writes mode 0600 without replacing an existing file. See ADR 0006 for the vault path and timeout defaults.
+The file lives at `$XDG_CONFIG_HOME/briarcrypt/config.toml` (fallback `~/.config/briarcrypt/config.toml`) on Linux and `~/Library/Application Support/briarcrypt/config.toml` on macOS.
+Relative XDG base paths are ignored.
+A missing file contributes no settings, and reading configuration never creates a file.
+Explicit creation writes mode 0600 without replacing an existing file.
+See ADR 0006 for the vault path and timeout defaults.
 
 ### CLI
 
-A matching full 32-character hex ID takes precedence. Otherwise the CLI considers ID-prefix and case-insensitive name matches together. One record matching both rules counts once; different matching records produce conflict exit code 13. Use a full ID to disambiguate.
+A matching full 32-character hex ID takes precedence.
+Otherwise the CLI considers ID-prefix and case-insensitive name matches together.
+One record matching both rules counts once; different matching records produce conflict exit code 13.
+Use a full ID to disambiguate.
 
-`get --json [--reveal] SELECTOR...` writes `{"schema_version":1,"records":[...]}`. Records appear in selector order, including repeated selectors. The command resolves the entire batch before writing anything; a missing or ambiguous selector fails the batch. Records include IDs, kinds, names, tags, timestamps, custom field labels and nonsecret values, and kind-specific metadata. Descriptions, notes, secret custom field values, and secret payload values (including password history) appear only with `--reveal`. Passkey private keys and OTP seeds are never emitted by `get`.
+`get --json [--reveal] SELECTOR...` writes `{"schema_version":1,"records":[...]}`.
+Records appear in selector order, including repeated selectors.
+The command resolves the entire batch before writing anything; a missing or ambiguous selector fails the batch.
+Records include IDs, kinds, names, tags, timestamps, custom field labels and nonsecret values, and kind-specific metadata.
+Descriptions, notes, secret custom field values, and secret payload values (including password history) appear only with `--reveal`.
+Passkey private keys and OTP seeds are never emitted by `get`.
 
-Raw `get` writes one field followed by a newline, unless `--no-newline` is set. Text fields are unquoted; structured fields such as tags, URLs, and password history use compact JSON. Use `--field custom:NAME` to select a custom field whose name overlaps a built-in field.
+Raw `get` writes one field followed by a newline, unless `--no-newline` is set.
+Text fields are unquoted; structured fields such as tags, URLs, and password history use compact JSON.
+Use `--field custom:NAME` to select a custom field whose name overlaps a built-in field.
 
-`list` and `search QUERY` preserve vault order. Text output has one line per record: full ID, kind, `active` or `expired`, and a quoted name separated by tabs. Passkey rows append the relying party ID, display name, and creation time. `--json` uses the same schema version and redacted record shape as `get --json`, with an additional `expired` boolean per record. Neither command has a reveal mode. A search with no matches succeeds with no text rows or an empty JSON record array.
+`list` and `search QUERY` preserve vault order.
+Text output has one line per record: full ID, kind, `active` or `expired`, and a quoted name separated by tabs.
+Passkey rows append the relying party ID, display name, and creation time.
+`--json` uses the same schema version and redacted record shape as `get --json`, with an additional `expired` boolean per record.
+Neither command has a reveal mode.
+A search with no matches succeeds with no text rows or an empty JSON record array.
 
-`edit SELECTOR` accepts the same complete record document and input sources as `add`, using the existing record's kind. It captures the base version before reading the replacement and prints the unchanged ID on success. `rm SELECTOR` publishes a deletion with no stdout and warns on stderr that earlier backups and Git history can still contain the record. Both recheck the captured version under the write lock; an intervening change or deletion is a conflict.
+`edit SELECTOR` accepts the same complete record document and input sources as `add`, using the existing record's kind.
+It captures the base version before reading the replacement and prints the unchanged ID on success.
+`rm SELECTOR` publishes a deletion with no stdout and warns on stderr that earlier backups and Git history can still contain the record.
+Both recheck the captured version under the write lock; an intervening change or deletion is a conflict.
 
 Command surface (ADR 0006 settles input, output, defaults, and exit codes):
 
@@ -283,23 +357,38 @@ Command surface (ADR 0006 settles input, output, defaults, and exit codes):
 | `briarcrypt sync`, `briarcrypt sync clone <remote>`   | Git sync or second-machine clone setup               | 14           |
 | `briarcrypt tui` (or no subcommand on a terminal) | Start the TUI                                        | 8            |
 
-Exit codes: 0 success, 2 usage error, 10 Unlock_Failure, 11 not found, 12 lock contention, 13 conflict, 14 input or output error, 15 corrupt or unsupported vault. A command that needs the password but has no terminal, no stdin, and no file descriptor fails with a usage error instead of hanging.
+Exit codes: 0 success, 2 usage error, 10 Unlock_Failure, 11 not found, 12 lock contention, 13 conflict, 14 input or output error, 15 corrupt or unsupported vault.
+A command that needs the password but has no terminal, no stdin, and no file descriptor fails with a usage error instead of hanging.
 
 ### Unlock_Agent (post-MLP)
 
-Specified in ADR 0014 and Requirement 21. It is a third consumer of `Vault_Service`, not a new storage path: the agent holds the DEK, and each request reads, authenticates, decrypts, answers, and zeroizes the snapshot under the same `vault.lock`. The CLI gains `briarcrypt unlock` and `briarcrypt lock`. The agent code lives in the `briarcrypt` binary crate so that Core stays free of sockets and `unsafe`.
+Specified in ADR 0014 and Requirement 21.
+It is a third consumer of `Vault_Service`, not a new storage path: the agent holds the DEK, and each request reads, authenticates, decrypts, answers, and zeroizes the snapshot under the same `vault.lock`.
+The CLI gains `briarcrypt unlock` and `briarcrypt lock`.
+The agent code lives in the `briarcrypt` binary crate so that Core stays free of sockets and `unsafe`.
 
 ### KDBX_Bridge (post-MLP)
 
-Specified in [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md) and Requirement 22. It lives in `briarcrypt-core` with no terminal dependency. Stage 1 (`briarcrypt export kdbx <path>`) writes an encrypted KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) through an exclusive temporary file and atomic rename, using each record's 16-byte `id` as the entry UUID and mapping `group:<path>` tags to KDBX groups. Stage 2 (`briarcrypt import kdbx <path>`) authenticates the KDBX file with `Export_Password`, performs a three-way merge by entry UUID against a local DEK-encrypted `KDBX_Base` file in `Vault_Directory`, publishes through `Vault_Service::apply`, and rewrites the KDBX file while preserving unrepresentable KDBX data.
+Specified in [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md) and Requirement 22.
+It lives in `briarcrypt-core` with no terminal dependency.
+Stage 1 (`briarcrypt export kdbx <path>`) writes an encrypted KDBX 4 file (ChaCha20, Argon2id at or above ADR 0002 defaults, inner protected stream for secrets) through an exclusive temporary file and atomic rename, using each record's 16-byte `id` as the entry UUID and mapping `group:<path>` tags to KDBX groups.
+Stage 2 (`briarcrypt import kdbx <path>`) authenticates the KDBX file with `Export_Password`, performs a three-way merge by entry UUID against a local DEK-encrypted `KDBX_Base` file in `Vault_Directory`, publishes through `Vault_Service::apply`, and rewrites the KDBX file while preserving unrepresentable KDBX data.
 
 ### Offline Recovery Key (post-MLP)
 
-Specified in [ADR 0017](decisions/0017-offline-recovery-key.md) and Requirement 23. Format version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) in the envelope codec so post-MLP vaults can enroll at most one opt-in 256-bit offline `Recovery_Key` without a format migration. `briarcrypt recovery enable` authenticates with the Master_Password, generates the key from `CryptoRng`, displays it once with a checksum, and writes the type 3 slot. `briarcrypt recovery reset-password` verifies the recovery slot's key commitment, unwraps the DEK, replaces the password slot at index 0, removes the consumed type 3 slot, and publishes through `Vault_Service`. `rekey` removes any type 3 slot.
+Specified in [ADR 0017](decisions/0017-offline-recovery-key.md) and Requirement 23.
+Format version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) in the envelope codec so post-MLP vaults can enroll at most one opt-in 256-bit offline `Recovery_Key` without a format migration.
+`briarcrypt recovery enable` authenticates with the Master_Password, generates the key from `CryptoRng`, displays it once with a checksum, and writes the type 3 slot.
+`briarcrypt recovery reset-password` verifies the recovery slot's key commitment, unwraps the DEK, replaces the password slot at index 0, removes the consumed type 3 slot, and publishes through `Vault_Service`.
+`rekey` removes any type 3 slot.
 
 ### TUI
 
-An event loop with three screens: unlock, list (with incremental search), and record detail or edit. Secret values are masked until the user presses a reveal key. A timer locks the vault after the auto-lock timeout. A panic hook and a drop guard restore the terminal. The TUI keeps edits in a draft that survives resize and is committed through `apply` when the user saves.
+An event loop with three screens: unlock, list (with incremental search), and record detail or edit.
+Secret values are masked until the user presses a reveal key.
+A timer locks the vault after the auto-lock timeout.
+A panic hook and a drop guard restore the terminal.
+The TUI keeps edits in a draft that survives resize and is committed through `apply` when the user saves.
 
 Its default colors are the Estate palette's, by role, as [ADR 0019](decisions/0019-tui-estate-palette.md) sets them, and color is never the only indication of focus, selection, state, or severity.
 
@@ -341,7 +430,12 @@ Its default colors are the Estate palette's, by role, as [ADR 0019](decisions/00
 | `passkey` | `rp_id`, `user_handle`, `credential_id`, `display_name`, `private_key`                                                          |
 | `ssh_key` | `private_key`, `public_key`, `key_type`, `fingerprint`, optional `passphrase`                                                   |
 
-`id` is 16 random bytes (32 lowercase hex characters) assigned once at creation, never changed or reused, and usable as an external identifier such as a KDBX entry UUID. `revision` is an authenticated counter that increases by one on every publication. Sync uses it to warn about rollback (Requirement 14.6). Limits are set by ADR 0005. The total Snapshot limit of 64 MiB is fixed by ADR 0001. Unknown `kind` values and unknown fields are errors in version 1 (strict parsing) so that old readers never silently drop data.
+`id` is 16 random bytes (32 lowercase hex characters) assigned once at creation, never changed or reused, and usable as an external identifier such as a KDBX entry UUID.
+`revision` is an authenticated counter that increases by one on every publication.
+Sync uses it to warn about rollback (Requirement 14.6).
+Limits are set by ADR 0005.
+The total Snapshot limit of 64 MiB is fixed by ADR 0001.
+Unknown `kind` values and unknown fields are errors in version 1 (strict parsing) so that old readers never silently drop data.
 
 ### Vault_Directory
 
@@ -355,7 +449,10 @@ Its default colors are the Estate palette's, by role, as [ADR 0019](decisions/00
 
 ### Envelope
 
-As in ADR 0001 amended by ADR 0010 and ADR 0015 (with slot type 3 reserved for ADR 0017): magic (`RUSKEY\0`), format version (`1`), vault ID (16 bytes), `key_epoch` (4 bytes, `>= 1`), slot count (`1..=8`), a slot list (one password slot at index 0, then zero to seven additional slots of type 2 hardware and at most one reserved type 3 recovery slot), payload nonce (24 bytes), payload length (8 bytes), payload ciphertext. Password slot (132 bytes): salt (16), Argon2id parameters (12), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48). Hardware slot (139 bytes + credential ID length): flags (1), credential ID length (2), credential ID (`1..=1024`), hmac-secret salt (32), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48). Reserved recovery slot (type 3, 120 bytes): salt (16), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48).
+As in ADR 0001 amended by ADR 0010 and ADR 0015 (with slot type 3 reserved for ADR 0017): magic (`RUSKEY\0`), format version (`1`), vault ID (16 bytes), `key_epoch` (4 bytes, `>= 1`), slot count (`1..=8`), a slot list (one password slot at index 0, then zero to seven additional slots of type 2 hardware and at most one reserved type 3 recovery slot), payload nonce (24 bytes), payload length (8 bytes), payload ciphertext.
+Password slot (132 bytes): salt (16), Argon2id parameters (12), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48).
+Hardware slot (139 bytes + credential ID length): flags (1), credential ID length (2), credential ID (`1..=1024`), hmac-secret salt (32), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48).
+Reserved recovery slot (type 3, 120 bytes): salt (16), HKDF key commitment (32), wrap nonce (24), wrapped DEK (48).
 
 ### Error model
 
@@ -374,7 +471,8 @@ pub enum VaultError {
 }
 ```
 
-No variant carries secret data, and none formats one. `UnlockFailure` has no payload so callers cannot tell its causes apart.
+No variant carries secret data, and none formats one.
+`UnlockFailure` has no payload so callers cannot tell its causes apart.
 
 ## Error Handling
 
@@ -400,7 +498,11 @@ Error text goes through a single renderer that takes only the error variant, nev
 
 ## Secret handling in memory
 
-Passwords, keys, and decrypted values live in `Secret<T>`, a wrapper that zeroizes on drop, redacts `Debug` and `Display`, and exposes the value only through an explicit `expose()` call. `expose()` call sites are listed by a CI grep so reviews can focus on them. Comparisons of tags and secrets use a constant-time function. Core dumps are disabled at startup where the platform allows it. Rust cannot guarantee that every copy is erased (for example terminal buffers, swap, or reallocated `String`s), so these steps reduce exposure and the threat model says so.
+Passwords, keys, and decrypted values live in `Secret<T>`, a wrapper that zeroizes on drop, redacts `Debug` and `Display`, and exposes the value only through an explicit `expose()` call.
+`expose()` call sites are listed by a CI grep so reviews can focus on them.
+Comparisons of tags and secrets use a constant-time function.
+Core dumps are disabled at startup where the platform allows it.
+Rust cannot guarantee that every copy is erased (for example terminal buffers, swap, or reallocated `String`s), so these steps reduce exposure and the threat model says so.
 
 ## Requirement coverage
 
@@ -447,15 +549,20 @@ Passwords, keys, and decrypted values live in `Secret<T>`, a wrapper that zeroiz
 | Benchmarks      | `criterion`                                                           | Requirement 16                                                       |
 | Fuzz            | `cargo-fuzz` on `envelope::decode`, import parsers, `otpauth` parsing | Crash and allocation bugs on untrusted input                         |
 
-Property tests use the cheap `test-kdf` policy for speed. A small set of tests uses the production policy. Each property test carries a comment `Feature: briarcrypt, Property N: <title>`.
+Property tests use the cheap `test-kdf` policy for speed.
+A small set of tests uses the production policy.
+Each property test carries a comment `Feature: briarcrypt, Property N: <title>`.
 
 ### Configuration, documentation, and workflow requirements
 
-Requirements 16.3, 16.4, 17.2, 19, and 20.2 to 20.5 are about documents and process. They are checked by review and by CI smoke checks (for example, that the README links the threat model, that no MCP dependency appears in `Cargo.toml`, and that `cargo` runs with `--locked`). They are not property-tested.
+Requirements 16.3, 16.4, 17.2, 19, and 20.2 to 20.5 are about documents and process.
+They are checked by review and by CI smoke checks (for example, that the README links the threat model, that no MCP dependency appears in `Cargo.toml`, and that `cargo` runs with `--locked`).
+They are not property-tested.
 
 ## Correctness Properties
 
-A property is a statement that must hold for every generated input. Each is implemented by exactly one property-based test using `proptest` with at least 100 cases.
+A property is a statement that must hold for every generated input.
+Each is implemented by exactly one property-based test using `proptest` with at least 100 cases.
 
 ### Property 1: Vault round trip
 
@@ -525,7 +632,8 @@ _For any_ record with an empty name, duplicate custom field names, multiple or e
 
 ### Property 12: Generated passwords satisfy their request
 
-_For any_ valid request (length within bounds, one or more classes, optional exclusions), the generated password has exactly the requested length, uses only allowed characters, includes at least one character from each selected class, and contains no excluded character. _For any_ invalid request (length out of bounds, no classes, length below the class count), generation returns an error.
+_For any_ valid request (length within bounds, one or more classes, optional exclusions), the generated password has exactly the requested length, uses only allowed characters, includes at least one character from each selected class, and contains no excluded character.
+_For any_ invalid request (length out of bounds, no classes, length below the class count), generation returns an error.
 
 **Validates: Requirements 6.2, 6.3, 6.4, 6.5**
 
@@ -537,7 +645,8 @@ _For any_ Unix time, period, and seed, `remaining_seconds` is in `1..=period`, a
 
 ### Property 14: `otpauth` round trip and safe rejection
 
-_For any_ valid OTP credential, parsing the serialized `otpauth://` URI returns the same credential. _For any_ malformed URI or Base32 seed, parsing returns an error whose text does not contain the seed.
+_For any_ valid OTP credential, parsing the serialized `otpauth://` URI returns the same credential.
+_For any_ malformed URI or Base32 seed, parsing returns an error whose text does not contain the seed.
 
 **Validates: Requirements 10.5, 10.6**
 
@@ -573,13 +682,17 @@ _For any_ record list, the CLI's JSON output parses back into an equal list, the
 
 ### Property 20: Import is all or nothing
 
-_For any_ export, if any entry is invalid or the export is malformed, or the run is a dry run, the vault file bytes are unchanged. _For any_ export containing unsupported fields, the report lists their names and counts and no values. _For any_ imported record that matches an existing record by kind, name, and username, the existing record is unchanged and the match is reported.
+_For any_ export, if any entry is invalid or the export is malformed, or the run is a dry run, the vault file bytes are unchanged.
+_For any_ export containing unsupported fields, the report lists their names and counts and no values.
+_For any_ imported record that matches an existing record by kind, name, and username, the existing record is unchanged and the match is reported.
 
 **Validates: Requirements 13.2, 13.4, 13.5, 13.9, 13.10**
 
 ### Property 21: Sync authenticates first and never picks a winner
 
-_For any_ remote byte string at the local `key_epoch` that fails authentication under the local DEK, or has a lower `key_epoch`, the local vault is unchanged. _For any_ pair of divergent histories, the Sync_Engine reports a conflict and both sides remain recoverable, except when an OTP credential differs only in its HOTP counter, which merges to `max(local, remote)`. _For any_ divergent histories in which only one side changed the wrapping slot list, the merged vault carries that side's slot list and records a slot-change notice when the remote list was taken.
+_For any_ remote byte string at the local `key_epoch` that fails authentication under the local DEK, or has a lower `key_epoch`, the local vault is unchanged.
+_For any_ pair of divergent histories, the Sync_Engine reports a conflict and both sides remain recoverable, except when an OTP credential differs only in its HOTP counter, which merges to `max(local, remote)`.
+_For any_ divergent histories in which only one side changed the wrapping slot list, the merged vault carries that side's slot list and records a slot-change notice when the remote list was taken.
 
 **Validates: Requirements 14.4, 14.5, 14.6, 14.7, 14.10, 14.13, 14.14**
 
@@ -591,7 +704,8 @@ _For any_ sequence of hardware enrollments and removals on a vault, removing the
 
 ### Property 23: Passphrases satisfy their request
 
-*For any* valid word count and separator, the output equals the independently selected list words joined with that separator verbatim, including separators that also occur within words. *For any* out-of-bounds word count, generation returns an error.
+*For any* valid word count and separator, the output equals the independently selected list words joined with that separator verbatim, including separators that also occur within words.
+*For any* out-of-bounds word count, generation returns an error.
 
 **Validates: Requirements 6.7, 6.8**
 

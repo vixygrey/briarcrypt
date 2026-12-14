@@ -2,22 +2,39 @@
 
 ## Overview
 
-Briarcrypt is a local-first Rust CLI and TUI for managing passwords, API keys, secret notes, one-time codes, passkeys, and SSH keys. The user owns the vault file and the keys. The vault is one encrypted file on the user's disk. Optional Git synchronization moves only that encrypted file between machines and treats the remote as untrusted.
+Briarcrypt is a local-first Rust CLI and TUI for managing passwords, API keys, secret notes, one-time codes, passkeys, and SSH keys.
+The user owns the vault file and the keys.
+The vault is one encrypted file on the user's disk.
+Optional Git synchronization moves only that encrypted file between machines and treats the remote as untrusted.
 
 Briarcrypt is for people who live in a terminal and want a password manager that fits there, without an account, a cloud service, or a browser extension, and whose security claims they can read and check.
 
 ## The problem
 
-Mainstream password managers assume a browser, a hosted account, and trust in the vendor's servers. Terminal-centered people end up with plaintext dotfiles, environment variables, or shell history for API keys and tokens, and a separate app for passwords and authenticator codes. Existing terminal tools usually cover one kind of secret, or leave sync, clipboard handling, and migration to the user.
+Mainstream password managers assume a browser, a hosted account, and trust in the vendor's servers.
+Terminal-centered people end up with plaintext dotfiles, environment variables, or shell history for API keys and tokens, and a separate app for passwords and authenticator codes.
+Existing terminal tools usually cover one kind of secret, or leave sync, clipboard handling, and migration to the user.
 
 ## Principles
 
-- **Security first.** Protect secrets at rest and minimize plaintext exposure during use. Prefer a simple design whose properties can be stated and tested over a clever one.
-- **User control.** The vault works offline and without an account. Git sync is opt-in and moves only encrypted data. There is no hidden network call.
-- **Terminal workflows.** Fast, keyboard-driven access in a CLI that works in scripts and a TUI that works interactively. Both use the same Core.
-- **Stated limits.** Document what Briarcrypt does not protect against. Do not imply that Git can recover a lost password, that clipboard clearing is guaranteed, or that the tool is FIPS-validated.
-- **Interoperability.** Use established standards (RFC 4226, RFC 6238, FIDO2) and migrate from popular password managers.
-- **Small trusted surface.** Use maintained cryptographic libraries, not custom primitives. Keep development tooling out of the shipped program.
+- **Security first.**
+  Protect secrets at rest and minimize plaintext exposure during use.
+  Prefer a simple design whose properties can be stated and tested over a clever one.
+- **User control.**
+  The vault works offline and without an account.
+  Git sync is opt-in and moves only encrypted data.
+  There is no hidden network call.
+- **Terminal workflows.**
+  Fast, keyboard-driven access in a CLI that works in scripts and a TUI that works interactively.
+  Both use the same Core.
+- **Stated limits.**
+  Document what Briarcrypt does not protect against.
+  Do not imply that Git can recover a lost password, that clipboard clearing is guaranteed, or that the tool is FIPS-validated.
+- **Interoperability.**
+  Use established standards (RFC 4226, RFC 6238, FIDO2) and migrate from popular password managers.
+- **Small trusted surface.**
+  Use maintained cryptographic libraries, not custom primitives.
+  Keep development tooling out of the shipped program.
 
 ## Audience
 
@@ -30,7 +47,8 @@ Mainstream password managers assume a browser, a hosted account, and trust in th
 
 ## Minimum lovable product
 
-The minimum lovable product (MLP) is the first beta release (issue #23). It includes:
+The minimum lovable product (MLP) is the first beta release (issue #23).
+It includes:
 
 - Encrypted vault creation, password unlock (with NFC normalization and key commitment), atomic saves, backup recovery, and full DEK rotation (`rekey`).
 - Password logins (with optional attached OTP and password history), API keys and tokens (with password history), secret notes, OTP credentials, passkey records, and SSH keys, with names, tags, descriptions, notes, custom fields, and optional expiration.
@@ -43,19 +61,24 @@ The minimum lovable product (MLP) is the first beta release (issue #23). It incl
 - Opt-in encrypted Git sync with second-machine clone setup, conflict reporting, and a rollback warning.
 - Published threat model, supported platforms (Linux and macOS), and benchmarks.
 
-The MLP manages passkey records but does not sign in with them ([ADR 0011](decisions/0011-passkey-scope.md)). Hardware unlock uses additional wrapping slots in format version 1 ([ADR 0010](decisions/0010-hardware-unlock.md)), so it needs no later migration. The password slot is always present.
+The MLP manages passkey records but does not sign in with them ([ADR 0011](decisions/0011-passkey-scope.md)).
+Hardware unlock uses additional wrapping slots in format version 1 ([ADR 0010](decisions/0010-hardware-unlock.md)), so it needs no later migration.
+The password slot is always present.
 
 ## Non-goals
 
-- Briarcrypt's own browser autofill, browser extensions, or mobile apps. Phone access is planned after the MLP through existing KeePass mobile clients by exporting and syncing a KDBX 4 file (see After the MLP).
+- Briarcrypt's own browser autofill, browser extensions, or mobile apps.
+  Phone access is planned after the MLP through existing KeePass mobile clients by exporting and syncing a KDBX 4 file (see After the MLP).
 - A hosted service, accounts, or a Briarcrypt-operated sync server.
 - Team features such as shared vaults, roles, or audit logs.
 - Protection against a compromised host, a keylogger, or an attacker who can read the unlocked process.
-- Custom cryptographic primitives, or unauthenticated password recovery that bypasses the vault's cryptographic keys. An opt-in offline 256-bit recovery key is planned after the beta ([ADR 0017](decisions/0017-offline-recovery-key.md), [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
+- Custom cryptographic primitives, or unauthenticated password recovery that bypasses the vault's cryptographic keys.
+  An opt-in offline 256-bit recovery key is planned after the beta ([ADR 0017](decisions/0017-offline-recovery-key.md), [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
 - Windows support in the first release.
 - FIPS-validated cryptography in the first release (assessed after the MLP in [#28](https://github.com/vixygrey/briarcrypt/issues/28)).
 - Acting as a passkey authenticator for browsers in the MLP (planned after it, ADR 0011).
-- A background agent that holds unlocked keys in the MLP. An opt-in agent is planned after the beta (ADR 0014).
+- A background agent that holds unlocked keys in the MLP.
+  An opt-in agent is planned after the beta (ADR 0014).
 
 ## Success criteria
 
@@ -74,7 +97,8 @@ Each criterion maps to requirements that make it testable.
 
 ## Constraints
 
-- Rust for the application. Maintained cryptographic libraries only.
+- Rust for the application.
+  Maintained cryptographic libraries only.
 - Linux and macOS first.
 - Everything works with no network.
 
@@ -92,7 +116,10 @@ Each criterion maps to requirements that make it testable.
 
 ## Open questions
 
-- Should Briarcrypt offer a plaintext export for portability, and with what warnings? Current position: not in the MLP. The vault file plus the master password is the portable form. After the MLP, the planned portability route is an encrypted KDBX 4 export ([ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), [#37](https://github.com/vixygrey/briarcrypt/issues/37)); a plaintext export is still not planned.
+- Should Briarcrypt offer a plaintext export for portability, and with what warnings?
+  Current position: not in the MLP.
+  The vault file plus the master password is the portable form.
+  After the MLP, the planned portability route is an encrypted KDBX 4 export ([ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), [#37](https://github.com/vixygrey/briarcrypt/issues/37)); a plaintext export is still not planned.
 
 ## After the MLP
 

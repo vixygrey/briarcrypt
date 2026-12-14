@@ -2,16 +2,25 @@
 
 ## Overview
 
-This plan orders the work that satisfies the [requirements](requirements.md) following the [design](design.md). It is a planning outline, not a second tracker. GitHub Issues own actionable tasks, acceptance criteria, status, and discussion. Each slice below names its issue, the requirements it satisfies, the ADRs that must be Accepted first, and the design properties its tests implement. The checkbox state here mirrors issue state and is updated when an issue closes. The checklists in the group issues are generated from this file by `scripts/sync-issues.py`.
+This plan orders the work that satisfies the [requirements](requirements.md) following the [design](design.md).
+It is a planning outline, not a second tracker.
+GitHub Issues own actionable tasks, acceptance criteria, status, and discussion.
+Each slice below names its issue, the requirements it satisfies, the ADRs that must be Accepted first, and the design properties its tests implement.
+The checkbox state here mirrors issue state and is updated when an issue closes.
+The checklists in the group issues are generated from this file by `scripts/sync-issues.py`.
 
 Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 
-- One issue per independently verifiable slice. Each slice becomes one small pull request from a short-lived topic branch. Commits are Conventional Commits and include the issue number.
+- One issue per independently verifiable slice.
+  Each slice becomes one small pull request from a short-lived topic branch.
+  Commits are Conventional Commits and include the issue number.
 - Post-MLP tasks 15, 18, and 19 depend on Proposed ADRs ([ADR 0014](decisions/0014-unlock-agent.md), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), and [ADR 0017](decisions/0017-offline-recovery-key.md)), which must be Accepted before implementation starts (see the [ADR index](decisions/README.md)).
 - Where a slice is larger than one pull request, file child issues and keep each pull request single-purpose.
-- Property tests use `proptest` with at least 100 cases. Each carries the comment `Feature: briarcrypt, Property N: <title>`.
+- Property tests use `proptest` with at least 100 cases.
+  Each carries the comment `Feature: briarcrypt, Property N: <title>`.
 
-The first beta (issue #23) is the first release that holds user data. Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
+The first beta (issue #23) is the first release that holds user data.
+Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
 
 ## Tasks
 
@@ -150,7 +159,8 @@ The first beta (issue #23) is the first release that holds user data. Format ver
     - _Requirements: 17.1, 17.2, 17.8, 19.4_
 
 - [ ] 14. After the minimum lovable product
-  - [ ] 14.1 [Assess FIPS-approved cryptography support](https://github.com/vixygrey/briarcrypt/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in an ADR, and scope implementation and verification. This does not change the v1 design or block the MLP.
+  - [ ] 14.1 [Assess FIPS-approved cryptography support](https://github.com/vixygrey/briarcrypt/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in an ADR, and scope implementation and verification.
+    This does not change the v1 design or block the MLP.
     - _Requirements: 19.7_
 
 - [ ] 15. Optional unlock agent *(post-MLP, #33)*
@@ -183,9 +193,14 @@ The first beta (issue #23) is the first release that holds user data. Format ver
 
 ## Notes
 
-- GitHub Issues own the dependencies. After checkpoint 3.4, CLI, passkey storage, hardware prototyping, and Git transport planning can run in parallel in separate worktrees. Complete #12 before starting clipboard (#14), OTP (#16), or import (#18), and finish clipboard before starting the TUI (#13). Integrate OTP into the TUI after its vault screens are ready.
-- Task 8.1 must finish before task 13.1, because the hardware slot body is frozen with format version 1 at the beta tag. The slot list and password slot are fixed by ADR 0010 and do not wait for it.
-- Optional task 12.3 is marked with `*`. Property tests are not optional.
+- GitHub Issues own the dependencies.
+  After checkpoint 3.4, CLI, passkey storage, hardware prototyping, and Git transport planning can run in parallel in separate worktrees.
+  Complete #12 before starting clipboard (#14), OTP (#16), or import (#18), and finish clipboard before starting the TUI (#13).
+  Integrate OTP into the TUI after its vault screens are ready.
+- Task 8.1 must finish before task 13.1, because the hardware slot body is frozen with format version 1 at the beta tag.
+  The slot list and password slot are fixed by ADR 0010 and do not wait for it.
+- Optional task 12.3 is marked with `*`.
+  Property tests are not optional.
 
 ## Task Dependency Graph
 
