@@ -1,20 +1,29 @@
 # Architecture Decision Records
 
-An ADR records one decision that shapes Briarcrypt's architecture, security, or persisted formats, with the options considered and the consequences accepted. [Design](../design.md) cites ADRs. [Requirements](../requirements.md) name the ADRs that settle open behavior.
+An ADR records one decision that shapes Briarcrypt's architecture, security, or persisted formats, with the options considered and the consequences accepted.
+[Design](../design.md) cites ADRs.
+[Requirements](../requirements.md) name the ADRs that settle open behavior.
 
 ## Process
 
-1. Open or pick the GitHub Issue that needs the decision. GitHub Issues own the task; the ADR owns the reasoning.
+1. Open or pick the GitHub Issue that needs the decision.
+   GitHub Issues own the task; the ADR owns the reasoning.
 2. Copy [0000-template.md](0000-template.md) to `NNNN-short-title.md` with the next free number.
 3. Set `Status: Proposed`, and link the issue and the requirements affected.
-4. Open a pull request that contains only the ADR (and any document changes that follow from it). Review it like code.
-5. On merge with `Status: Accepted`, set the date. Each ADR header records `Status`, `Date`, `Issue`, and `Requirements`, plus optional relationship lines:
-   - `Supersedes: NNNN` when a new ADR replaces an entire earlier ADR. The old ADR changes its status line to `Superseded by NNNN`.
-   - `Amends: NNNN` when a new ADR replaces specific sections or parameters of an earlier Accepted ADR. Add an inline callout note at the amended section of the earlier ADR pointing readers to the amending ADR.
+4. Open a pull request that contains only the ADR (and any document changes that follow from it).
+   Review it like code.
+5. On merge with `Status: Accepted`, set the date.
+   Each ADR header records `Status`, `Date`, `Issue`, and `Requirements`, plus optional relationship lines:
+   - `Supersedes: NNNN` when a new ADR replaces an entire earlier ADR.
+     The old ADR changes its status line to `Superseded by NNNN`.
+   - `Amends: NNNN` when a new ADR replaces specific sections or parameters of an earlier Accepted ADR.
+     Add an inline callout note at the amended section of the earlier ADR pointing readers to the amending ADR.
    - `Extends: NNNN` when a new ADR builds on an earlier ADR without invalidating any part of it.
-6. Accepted ADRs are corrected in place only for typos, broken links, and inline amendment callouts. While format version 1 remains open before the beta tag ([ADR 0005](0005-record-schema.md)), format-level adjustments may be folded into the open version 1 ADRs by pull request.
+6. Accepted ADRs are corrected in place only for typos, broken links, and inline amendment callouts.
+   While format version 1 remains open before the beta tag ([ADR 0005](0005-record-schema.md)), format-level adjustments may be folded into the open version 1 ADRs by pull request.
 
-Do not implement behavior that depends on a Proposed ADR. An implementation issue lists the ADRs it depends on and cannot start until each is Accepted.
+Do not implement behavior that depends on a Proposed ADR.
+An implementation issue lists the ADRs it depends on and cannot start until each is Accepted.
 
 ## Statuses
 

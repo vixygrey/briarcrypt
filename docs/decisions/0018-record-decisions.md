@@ -1,9 +1,6 @@
 # Briarcrypt records its design decisions as numbered ADRs
 
-Status: Accepted
-Date: 2026-12-14
-Issue: [#105](https://github.com/vixygrey/briarcrypt/issues/105)
-Requirements: 20.5
+Status: Accepted Date: 2026-12-14 Issue: [#105](https://github.com/vixygrey/briarcrypt/issues/105) Requirements: 20.5
 
 ## Context
 
@@ -13,9 +10,11 @@ Issue #105 asks Briarcrypt to record it at the next free number, keeping Briarcr
 
 ## Options considered
 
-- **Record the practice as an ADR (chosen):** one short record that the documents can cite. Costs one record, and states a practice already in use.
+- **Record the practice as an ADR (chosen):** one short record that the documents can cite.
+  Costs one record, and states a practice already in use.
 - **Leave it to the index:** the index describes the process, but a process is not a decision, and nothing records why it was chosen or what it costs.
-- **Renumber the existing records to put this one first:** matches other rooms, but breaks every link and every issue that cites an ADR by number. Rejected.
+- **Renumber the existing records to put this one first:** matches other rooms, but breaks every link and every issue that cites an ADR by number.
+  Rejected.
 
 ## Decision
 

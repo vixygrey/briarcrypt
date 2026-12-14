@@ -1,9 +1,6 @@
 # The TUI's default theme uses the Estate palette
 
-Status: Accepted
-Date: 2026-12-14
-Issue: [#105](https://github.com/vixygrey/briarcrypt/issues/105)
-Requirements: none (no requirement sets TUI colors)
+Status: Accepted Date: 2026-12-14 Issue: [#105](https://github.com/vixygrey/briarcrypt/issues/105) Requirements: none (no requirement sets TUI colors)
 
 ## Context
 
@@ -29,7 +26,8 @@ WCAG AA asks for 4.5:1 for normal text.
 
 ## Options considered
 
-- **Estate, mapped onto the TUI's roles (chosen):** one palette across every room, maintained in one place. Costs this record and a mapping that follows Estate when it changes.
+- **Estate, mapped onto the TUI's roles (chosen):** one palette across every room, maintained in one place.
+  Costs this record and a mapping that follows Estate when it changes.
 - **Keep Briarcrypt's own terminal palette:** no work now, but a second palette to keep in step, which the master guide asks rooms not to have.
 - **No colors at all, only the terminal's:** always matches the user's terminal, but gives up the estate's look where the theme is allowed.
 

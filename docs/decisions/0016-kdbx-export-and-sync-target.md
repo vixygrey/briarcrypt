@@ -1,24 +1,30 @@
 # KDBX export and sync target
 
-Status: Proposed
-Issue: [#37](https://github.com/vixygrey/briarcrypt/issues/37) (post-MLP)
-Requirements: 13.1, 19.1, 22
-Related: [ADR 0001](0001-encrypted-vault-format.md), [ADR 0002](0002-password-key-wrapping.md), [ADR 0003](0003-atomic-vault-updates.md), [ADR 0004](0004-crate-structure-and-dependencies.md), [ADR 0005](0005-record-schema.md), [ADR 0013](0013-git-sync.md)
+Status: Proposed Issue: [#37](https://github.com/vixygrey/briarcrypt/issues/37) (post-MLP) Requirements: 13.1, 19.1, 22 Related: [ADR 0001](0001-encrypted-vault-format.md), [ADR 0002](0002-password-key-wrapping.md), [ADR 0003](0003-atomic-vault-updates.md), [ADR 0004](0004-crate-structure-and-dependencies.md), [ADR 0005](0005-record-schema.md), [ADR 0013](0013-git-sync.md)
 
 ## Context
 
-Briarcrypt has no mobile app, and the [vision](../vision.md) lists mobile apps as a non-goal. Users still need their logins on a phone with autofill. Building a native Android or iOS app (autofill service, Credential Manager provider, biometric unlock, and a Git client) is a second product.
+Briarcrypt has no mobile app, and the [vision](../vision.md) lists mobile apps as a non-goal.
+Users still need their logins on a phone with autofill.
+Building a native Android or iOS app (autofill service, Credential Manager provider, biometric unlock, and a Git client) is a second product.
 
-The KeePass ecosystem already has mature mobile and desktop clients. KeePassDX on Android offers autofill, biometric unlock, HOTP and TOTP, and passkey management, and reads KDBX 4 files encrypted with ChaCha20 and Argon2id. Keepass2Android, KeePassXC (desktop), and Strongbox (iOS) read the same format. KDBX 4 keeps entry titles, URLs, custom fields, and notes inside the ciphertext, which matches Briarcrypt's metadata boundary ([ADR 0001](0001-encrypted-vault-format.md)) far better than the per-file layout of `pass`.
+The KeePass ecosystem already has mature mobile and desktop clients.
+KeePassDX on Android offers autofill, biometric unlock, HOTP and TOTP, and passkey management, and reads KDBX 4 files encrypted with ChaCha20 and Argon2id.
+Keepass2Android, KeePassXC (desktop), and Strongbox (iOS) read the same format.
+KDBX 4 keeps entry titles, URLs, custom fields, and notes inside the ciphertext, which matches Briarcrypt's metadata boundary ([ADR 0001](0001-encrypted-vault-format.md)) far better than the per-file layout of `pass`.
 
 The version 1 record schema in [ADR 0005](0005-record-schema.md) is frozen at the beta tag with the fields needed for a one-to-one mapping to KDBX entries (stable 16-byte record IDs, separate `notes` and `description`, `custom_fields`, embedded `login.otp`, `password_history` on `login` and `api_key`, and the `group:` tag convention), so adding the KDBX bridge after the MLP needs no format version 2.
 
 ## Options considered
 
-1. **Build a Briarcrypt mobile app.** Rejected: too large, and it reverses a stated non-goal.
-2. **Write a `pass`-compatible store.** Rejected: one GPG file per entry exposes names and record counts, which ADR 0001 rejects.
-3. **Implement the Bitwarden server API.** Rejected: Vaultwarden already covers that model, and the API is large and changes outside Briarcrypt's control.
-4. **Adopt KDBX as Briarcrypt's native format.** Rejected: it gives up the multi-slot envelope, key-commitment rules, and rollback checkpoint that Briarcrypt controls.
+1. **Build a Briarcrypt mobile app.**
+   Rejected: too large, and it reverses a stated non-goal.
+2. **Write a `pass`-compatible store.**
+   Rejected: one GPG file per entry exposes names and record counts, which ADR 0001 rejects.
+3. **Implement the Bitwarden server API.**
+   Rejected: Vaultwarden already covers that model, and the API is large and changes outside Briarcrypt's control.
+4. **Adopt KDBX as Briarcrypt's native format.**
+   Rejected: it gives up the multi-slot envelope, key-commitment rules, and rollback checkpoint that Briarcrypt controls.
 5. **Keep Briarcrypt's format as the primary vault and add KDBX 4 as a post-MLP export and two-way sync target.** _(chosen)_
 
 ## Decision (proposed)
@@ -29,15 +35,18 @@ Use option 5, delivered in two stages after the beta release.
 
 - A Briarcrypt mobile app or browser extension.
 - Making KDBX the primary or only storage format.
-- Network transport for the KDBX file. The user chooses how the file travels (Syncthing, a file share, or USB); Briarcrypt reads and writes a local path.
+- Network transport for the KDBX file.
+  The user chooses how the file travels (Syncthing, a file share, or USB); Briarcrypt reads and writes a local path.
 - KDBX 3.1 or older formats, KDB, key files, challenge-response composite keys, and binary attachments in the first version of the bridge.
 
 ### Stage 1: one-way encrypted export (`briarcrypt export kdbx <path>`)
 
 - Writes a KDBX 4 file containing every `Secret_Record` that has a mapping, without modifying the Vault (Requirement 22.1).
 - Reads `Export_Password` from a non-echoing terminal prompt, standard input, or an inherited file descriptor, never from a command-line argument (Requirement 22.2), and enforces the single-stdin rule of [ADR 0006](0006-cli-input-sessions-and-config.md).
-- Encrypts the KDBX 4 outer layer with ChaCha20 and derives the composite key with Argon2id using parameters no lower than the creation defaults in [ADR 0002](0002-password-key-wrapping.md) (65,536 KiB, 3 iterations, 1 lane). Protects every secret field in the inner XML stream with KDBX inner protected-stream encryption (ChaCha20) (Requirement 22.3).
-- Writes the target file through the atomic pattern of [ADR 0003](0003-atomic-vault-updates.md): an exclusively created temporary file in the target directory with mode 0600, `fsync`, rename over `<path>`, and directory `fsync`, with no plaintext temporary file (Requirements 22.4, 22.5). The target path lives outside `Vault_Directory` and does not use `vault.lock`.
+- Encrypts the KDBX 4 outer layer with ChaCha20 and derives the composite key with Argon2id using parameters no lower than the creation defaults in [ADR 0002](0002-password-key-wrapping.md) (65,536 KiB, 3 iterations, 1 lane).
+  Protects every secret field in the inner XML stream with KDBX inner protected-stream encryption (ChaCha20) (Requirement 22.3).
+- Writes the target file through the atomic pattern of [ADR 0003](0003-atomic-vault-updates.md): an exclusively created temporary file in the target directory with mode 0600, `fsync`, rename over `<path>`, and directory `fsync`, with no plaintext temporary file (Requirements 22.4, 22.5).
+  The target path lives outside `Vault_Directory` and does not use `vault.lock`.
 - Replaces an existing target file only if it authenticates under `Export_Password` and carries Briarcrypt's vault marker matching this vault's 16-byte Vault ID; otherwise refuses unless `--replace` is given (Requirement 22.6).
 - Uses each record's 16-byte `id` directly as its KDBX entry UUID (Requirement 22.7, [ADR 0005](0005-record-schema.md)).
 - Reports any record kind or field with no KDBX mapping by count and name only, never by value (Requirement 22.8).
@@ -70,7 +79,8 @@ Confirm exact attribute names against current KeePassXC and KeePassDX releases b
 
 - Authenticates the KDBX 4 file with `Export_Password` before reading any entry; authentication failure leaves the Vault unchanged (Requirement 22.10).
 - Performs a three-way merge by entry UUID against `KDBX_Base` (the local encrypted record of the Vault state at the last KDBX export or merge for that target), following the conflict rules of [ADR 0013](0013-git-sync.md): a change on one side takes that side; a change on both sides, or a change on one and a deletion on the other, is a conflict the user resolves; timestamps never pick a winner (Requirement 22.11).
-- Detects KDBX-side deletions from the KDBX `<DeletedObjects>` list when present and from absence relative to `KDBX_Base` otherwise. If no `KDBX_Base` exists yet, differing entries are reported as conflicts and no record is deleted (Requirement 22.12).
+- Detects KDBX-side deletions from the KDBX `<DeletedObjects>` list when present and from absence relative to `KDBX_Base` otherwise.
+  If no `KDBX_Base` exists yet, differing entries are reported as conflicts and no record is deleted (Requirement 22.12).
 - Validates all imported and merged records under Requirement 4.4 before writing, supports `--dry-run`, publishes the merged Vault through the Requirement 3 lock and atomic path, and then rewrites the KDBX file and updates `KDBX_Base` (Requirement 22.13).
 - Stores `KDBX_Base` in `Vault_Directory` encrypted under the Vault's DEK with mode 0600, written under `vault.lock` and never transferred by Git sync (Requirement 22.14).
 - Reports any KDBX data that Briarcrypt cannot represent (such as binary attachments, unknown XML elements, or auto-type rules) by name and preserves it intact when rewriting the KDBX file (Requirement 22.15).
@@ -82,7 +92,8 @@ Confirm exact attribute names against current KeePassXC and KeePassDX releases b
 
 ## Consequences
 
-Users get mobile autofill and cross-client portability through existing KeePass apps without bloating the MLP or adding a format migration later. The exported KDBX file is a separate encrypted copy whose confidentiality depends on `Export_Password` and on the KeePass client that opens it; the threat model must add the KDBX file as an asset and document its limits when this ADR is accepted.
+Users get mobile autofill and cross-client portability through existing KeePass apps without bloating the MLP or adding a format migration later.
+The exported KDBX file is a separate encrypted copy whose confidentiality depends on `Export_Password` and on the KeePass client that opens it; the threat model must add the KDBX file as an asset and document its limits when this ADR is accepted.
 
 ## Verification
 
