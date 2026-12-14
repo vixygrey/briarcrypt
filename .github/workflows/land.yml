@@ -31,6 +31,8 @@ jobs:
       checks: read
     uses: vixygrey/quickening/.github/workflows/landing.yml@324d463eadc41993d23906fe31dc38fb018b15e3 # v0.2.0
     with:
-      pull-request: ${{ inputs.pull-request }}
+      # A manually started workflow passes its inputs on as text, and Landing takes a
+      # number, so convert it (vixygrey/quickening#73).
+      pull-request: ${{ fromJSON(inputs.pull-request) }}
     # No secrets are passed: Landing's push job reads LAND_DEPLOY_KEY from this
     # repository's land environment, and nothing else.
