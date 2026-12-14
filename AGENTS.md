@@ -192,9 +192,9 @@ Say what the command will do and wait for a yes; approval for one command never 
 ## Rust checks
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --all-targets --locked -- -D warnings
-cargo test --locked --features test-kdf
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked --features test-kdf
 cargo build --locked
 cargo build --locked -p briarcrypt-core
 cargo deny check

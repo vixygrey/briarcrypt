@@ -1,24 +1,32 @@
+# Runs the checks AGENTS.md names on every pull request and every push to main, with
+# Briarcrypt's own: workflow lint, the dependency policy, the document layout, the core
+# crate built alone, and the store and CLI tests on macOS.
+# Actions are pinned to full commit SHAs; Dependabot keeps them current.
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  project:
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
-        with:
-          components: clippy, rustfmt
+      - name: Install the Rust release rust-toolchain.toml pins
+        run: rustup toolchain install
       - name: Lint GitHub Actions workflows
         run: |
           curl -sSfL -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
@@ -43,12 +51,9 @@ jobs:
           for adr in docs/decisions/[0-9][0-9][0-9][0-9]-*.md; do
             grep -q "$(basename "$adr")" docs/decisions/README.md || { echo "ADR missing from index: $adr"; exit 1; }
           done
-      - name: Check Rust formatting
-        run: cargo fmt --all -- --check
-      - name: Lint Rust
-        run: cargo clippy --all-targets --locked -- -D warnings
-      - name: Test Rust
-        run: cargo test --locked --features test-kdf
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked --features test-kdf
       - name: Build Rust executable
         run: cargo build --locked
       - name: Build Rust core without the frontend
@@ -60,7 +65,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      - name: Install the Rust release rust-toolchain.toml pins
+        run: rustup toolchain install
       - run: cargo test --locked -p briarcrypt-core --test store
       - run: cargo test --locked -p briarcrypt --test init --test add --test get --test browse --test mutate
       - run: cargo test --locked -p briarcrypt-core --lib config::tests

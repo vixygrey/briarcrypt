@@ -22,9 +22,9 @@ Use [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) by default, with `git` as the
 Run these before you push. They are the same checks CI runs.
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --all-targets --locked -- -D warnings
-cargo test --locked
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked --features test-kdf
 cargo build --locked
 cargo build --locked -p briarcrypt-core
 cargo deny check
@@ -36,7 +36,7 @@ cargo deny check
 2. **Short-lived topic branch.** Branch from current `main`. Keep the branch small and single-purpose. Never push to `main`.
 3. **Atomic, signed commits.** Each commit is one coherent change that can be verified on its own, signed with a key on your GitHub account. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), with the issue in a `Refs: #N` footer rather than the subject, for example `feat(vault): decode the envelope header` with `Refs: #31`.
 4. **Pull request.** Fill in the template, link the issue with `Closes #N`, list the requirement criteria, and describe how you tested the change.
-5. **CI must pass.** The required checks are `project` and `zizmor`. Review the CodeQL results too.
+5. **CI must pass.** The required checks are `Checks` and `zizmor`. Review the CodeQL results too.
 6. **Land.** Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures. GitHub's merge button isn't used, because it can't keep them signed. [AGENTS.md](AGENTS.md#pull-requests) has the steps.
 
 If a feature needs several changes, land slices that are valid on their own. Do not hold a long-lived branch open.

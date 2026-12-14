@@ -9,7 +9,7 @@ has the full workflow, with each step in jj and in git.
 ## GitHub integration
 
 Do not push directly to `main`. Push changes to a topic branch, open a pull
-request linked to its GitHub Issue, and wait for the required `project` CI and
+request linked to its GitHub Issue, and wait for the required `Checks` CI and
 `zizmor` checks to pass on an up-to-date branch. Land the PR with the `Land`
 workflow, never GitHub's merge button, which can't keep commits signed; GitHub
 deletes the landed branch. CodeQL scanning runs separately and should be

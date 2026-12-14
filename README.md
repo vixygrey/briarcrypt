@@ -81,9 +81,9 @@ Linux and macOS are the first targets. Windows is a later decision. The vault di
 Install the development toolchain pinned in `rust-toolchain.toml` with `rustfmt`, `clippy`, and [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny). The workspace declares Rust 1.88 as its minimum supported version.
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --all-targets --locked -- -D warnings
-cargo test --locked
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked --features test-kdf
 cargo build --locked
 cargo build --locked -p briarcrypt-core
 cargo deny check
