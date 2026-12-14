@@ -568,117 +568,117 @@ Each is implemented by exactly one property-based test using `proptest` with at 
 
 _For any_ Master_Password (without NUL bytes) and any canonically equivalent Unicode representation (NFC or NFD) of that password, and _for any_ valid list of Secret_Records across all six record kinds, creating a vault, adding the records, locking, and unlocking with the equivalent password returns a record list equal to the one stored, including the exact bytes of every secret value.
 
-**Validates: Requirements 1.1, 1.4, 4.1, 4.6, 5.1, 5.2**
+**Validates:** Requirements 1.1, 1.4, 4.1, 4.6, 5.1, 5.2
 
 ### Property 2: Envelope round trip
 
 _For any_ valid envelope value, including `key_epoch >= 1` and any allowed number and order of wrapping slots, `decode(encode(envelope))` returns an equal envelope, and `encode` produces exactly the byte layout of ADR 0001 as amended by ADR 0010 and ADR 0015, with no trailing bytes.
 
-**Validates: Requirements 2.1**
+**Validates:** Requirements 2.1
 
 ### Property 3: Authenticated header, key commitment, and payload
 
 _For any_ valid vault file and any single-byte change inside the authenticated region (including the 32-byte slot key commitment) that leaves the envelope structurally valid, and _for any_ wrong password, unlock returns `UnlockFailure` (the same value in every case), and no plaintext is parsed.
 
-**Validates: Requirements 1.4, 1.5, 2.4, 2.10**
+**Validates:** Requirements 1.4, 1.5, 2.4, 2.10
 
 ### Property 4: Structural rejection before key derivation
 
 _For any_ byte string that is truncated, has trailing bytes, has an unsupported version, has `key_epoch == 0`, declares a length beyond the limit, or declares Argon2id parameters outside the ADR 0002 bounds, and _for any_ Master_Password containing a NUL byte, the operation rejects the input before performing any key derivation or any allocation larger than the documented bound.
 
-**Validates: Requirements 1.12, 2.2, 2.3, 2.8, 12.8**
+**Validates:** Requirements 1.12, 2.2, 2.3, 2.8, 12.8
 
 ### Property 5: Fresh nonces on every write
 
 _For any_ vault state, saving it twice produces two files whose payload nonces differ and whose ciphertexts differ.
 
-**Validates: Requirements 2.5**
+**Validates:** Requirements 2.5
 
 ### Property 6: Plaintext does not appear in the file
 
 _For any_ set of records whose strings are at least 16 bytes of random content, and _for any_ Master_Password of at least 16 random bytes, no such string, and not the password, appears as a byte subsequence in `vault.rsk`, `vault.rsk.bak`, or any temporary file at any point of a save.
 
-**Validates: Requirements 1.6, 2.6, 3.13**
+**Validates:** Requirements 1.6, 2.6, 3.13
 
 ### Property 7: Password change and rekey preserve content
 
 _For any_ vault and any new Master_Password different from the old one: after `change_password` (including with increased Argon2id parameters within ADR 0002 bounds), the new password unlocks the vault and returns identical records, `key_epoch` and the DEK are unchanged, the old password returns `UnlockFailure`, and the salt, key commitment, wrap nonce, and payload nonce all differ from before; after `rekey`, the new password unlocks the vault and returns identical records, `key_epoch` increases by 1, the DEK differs from before, all hardware slots are removed, and both the old password and the old DEK fail authentication.
 
-**Validates: Requirements 1.7, 1.10**
+**Validates:** Requirements 1.7, 1.10
 
 ### Property 8: Crash safety of publication
 
 _For any_ vault state, any change, and any point at which the `Filesystem` test implementation fails or simulates a crash during publication, the directory afterward contains an active file or a backup that authenticates and equals either the previous or the new generation, and a failure before the rename leaves the active file byte-identical to the previous one.
 
-**Validates: Requirements 3.5, 3.6, 3.7**
+**Validates:** Requirements 3.5, 3.6, 3.7
 
 ### Property 9: Failures are never reported as success
 
 _For any_ change and any injected write, close, sync, or rename error or uncertain result, the operation returns an error and never reports that the change was saved.
 
-**Validates: Requirements 3.8**
+**Validates:** Requirements 3.8
 
 ### Property 10: Store equals a reference model
 
 _For any_ sequence of add, edit (including stale-base edits and `login` password or `api_key` token edits), delete, resolve (by exact ID, hex prefix, or case-insensitive name), and search operations, the records returned by the vault equal those of an in-memory reference model: IDs are assigned once and never reused, every stored record has the mandatory fields, a stale-base edit returns `Conflict` without changing the vault, editing a `login` password or `api_key` token prepends the prior value to `password_history` (capped at 20 entries), ambiguous name or prefix lookups return `Conflict`, and search returns exactly the records that match by NFC case-insensitive substring across the documented searchable fields.
 
-**Validates: Requirements 4.2, 4.3, 4.7, 4.8, 4.9, 4.10, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6**
+**Validates:** Requirements 4.2, 4.3, 4.7, 4.8, 4.9, 4.10, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6
 
 ### Property 11: Invalid records change nothing
 
 _For any_ record with an empty name, duplicate custom field names, multiple or empty `group:` tags, non-empty `notes` on a `note` record, an invalid expiration time, or an over-limit field, the add or edit is rejected and the vault file bytes are unchanged.
 
-**Validates: Requirements 4.4, 4.7, 4.8**
+**Validates:** Requirements 4.4, 4.7, 4.8
 
 ### Property 12: Generated passwords satisfy their request
 
 _For any_ valid request (length within bounds, one or more classes, optional exclusions), the generated password has exactly the requested length, uses only allowed characters, includes at least one character from each selected class, and contains no excluded character.
 _For any_ invalid request (length out of bounds, no classes, length below the class count), generation returns an error.
 
-**Validates: Requirements 6.2, 6.3, 6.4, 6.5**
+**Validates:** Requirements 6.2, 6.3, 6.4, 6.5
 
 ### Property 13: TOTP time-step behavior
 
 _For any_ Unix time, period, and seed, `remaining_seconds` is in `1..=period`, and the code is equal for every time within one step and is computed from step index `floor(time / period)`.
 
-**Validates: Requirements 10.7, 10.8**
+**Validates:** Requirements 10.7, 10.8
 
 ### Property 14: `otpauth` round trip and safe rejection
 
 _For any_ valid OTP credential, parsing the serialized `otpauth://` URI returns the same credential.
 _For any_ malformed URI or Base32 seed, parsing returns an error whose text does not contain the seed.
 
-**Validates: Requirements 10.5, 10.6**
+**Validates:** Requirements 10.5, 10.6
 
 ### Property 15: Clipboard clears only what it copied
 
 _For any_ sequence of external clipboard writes between a copy and its deadline, the Clipboard_Service clears the clipboard if and only if its content at the deadline equals the value Briarcrypt copied.
 
-**Validates: Requirements 9.2, 9.3**
+**Validates:** Requirements 9.2, 9.3
 
 ### Property 16: Clipboard interval validation
 
 _For any_ duration value, the Clipboard_Service accepts it exactly when it is positive and within the documented bounds, and rejects every other value.
 
-**Validates: Requirements 9.7**
+**Validates:** Requirements 9.7
 
 ### Property 17: Configuration precedence
 
 _For any_ combination of values present in the command line, environment, Config file, and defaults, the resolved setting equals the highest-precedence value present.
 
-**Validates: Requirements 7.7, 18.1**
+**Validates:** Requirements 7.7, 18.1
 
 ### Property 18: Secrets are redacted
 
 _For any_ secret value and any secret-bearing type or error, the `Debug` output, `Display` output, and rendered error text do not contain the value.
 
-**Validates: Requirements 7.6, 15.4**
+**Validates:** Requirements 7.6, 15.4
 
 ### Property 19: JSON output round trip
 
 _For any_ record list, the CLI's JSON output parses back into an equal list, the output carries a schema version, and it omits secret values unless explicitly requested.
 
-**Validates: Requirements 5.8, 7.4**
+**Validates:** Requirements 5.8, 7.4
 
 ### Property 20: Import is all or nothing
 
@@ -686,7 +686,7 @@ _For any_ export, if any entry is invalid or the export is malformed, or the run
 _For any_ export containing unsupported fields, the report lists their names and counts and no values.
 _For any_ imported record that matches an existing record by kind, name, and username, the existing record is unchanged and the match is reported.
 
-**Validates: Requirements 13.2, 13.4, 13.5, 13.9, 13.10**
+**Validates:** Requirements 13.2, 13.4, 13.5, 13.9, 13.10
 
 ### Property 21: Sync authenticates first and never picks a winner
 
@@ -694,20 +694,20 @@ _For any_ remote byte string at the local `key_epoch` that fails authentication 
 _For any_ pair of divergent histories, the Sync_Engine reports a conflict and both sides remain recoverable, except when an OTP credential differs only in its HOTP counter, which merges to `max(local, remote)`.
 _For any_ divergent histories in which only one side changed the wrapping slot list, the merged vault carries that side's slot list and records a slot-change notice when the remote list was taken.
 
-**Validates: Requirements 14.4, 14.5, 14.6, 14.7, 14.10, 14.13, 14.14**
+**Validates:** Requirements 14.4, 14.5, 14.6, 14.7, 14.10, 14.13, 14.14
 
 ### Property 22: The password slot is never removed
 
 _For any_ sequence of hardware enrollments and removals on a vault, removing the password slot is always refused, at least one unlock method always remains, and the DEK and format version are unchanged after every step.
 
-**Validates: Requirements 12.1, 12.4, 12.7**
+**Validates:** Requirements 12.1, 12.4, 12.7
 
 ### Property 23: Passphrases satisfy their request
 
-*For any* valid word count and separator, the output equals the independently selected list words joined with that separator verbatim, including separators that also occur within words.
-*For any* out-of-bounds word count, generation returns an error.
+_For any_ valid word count and separator, the output equals the independently selected list words joined with that separator verbatim, including separators that also occur within words.
+_For any_ out-of-bounds word count, generation returns an error.
 
-**Validates: Requirements 6.7, 6.8**
+**Validates:** Requirements 6.7, 6.8
 
 ### Properties not used
 

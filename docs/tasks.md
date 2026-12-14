@@ -163,29 +163,33 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
     This does not change the v1 design or block the MLP.
     - _Requirements: 19.7_
 
-- [ ] 15. Optional unlock agent *(post-MLP, #33)*
+- [ ] 15. Optional unlock agent _(post-MLP, #33)_
   - [ ] 15.1 Accept ADR 0014 after benchmark results (#22) and beta feedback; update the threat model
     - _Requirements: 21.1, 19.1_
   - [ ] 15.2 Implement the agent: socket directory checks, peer-credential check, DEK-only state, timeouts, lock, protocol with strict parsing, and hardening in the binary crate's `unsafe` module
     - _Requirements: 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 21.14_
   - [ ] 15.3 Integrate `unlock` and `lock` into the CLI with fallback prompting, forced re-authentication for sensitive commands, and protocol version mismatch handling; add integration tests and a protocol fuzz target
     - _Requirements: 21.1, 21.11, 21.12, 21.13_
-- [ ] 16. Passkey authenticator bridge *(post-MLP, #34)*
+
+- [ ] 16. Passkey authenticator bridge _(post-MLP, #34)_
   - [ ] 16.1 Write and accept an ADR that scopes the bridge: applicable standards and versions, the platform or browser integration, and the threat model for a signing capability
     - _Requirements: 11.1, 19.1_
-- [ ] 17. Gitoxide transport *(post-MLP, recurring review, #35)*
+
+- [ ] 17. Gitoxide transport _(post-MLP, recurring review, #35)_
   - [ ] 17.1 Review gitoxide against the adoption criteria in ADR 0013 at least every six months and before each minor release, recording the result in the issue; when all criteria are met, write the adoption ADR
     - _Requirements: 14.12_
   - [ ] 17.2 Implement a `gix` `GitTransport` behind a Cargo feature, run the shared sync integration tests against it, and make it the default once they pass
     - _Requirements: 14.9, 14.11, 14.12_
-- [ ] 18. KDBX export and sync target *(post-MLP, #37)*
+
+- [ ] 18. KDBX export and sync target _(post-MLP, #37)_
   - [ ] 18.1 Accept ADR 0016 for the KDBX 4 bridge: field and group mapping, export password handling, replacement marker, the local `KDBX_Base` file, and threat model updates
     - _Requirements: 13.1, 19.1, 22.1_
   - [ ] 18.2 Stage 1: implement one-way encrypted KDBX 4 export (`briarcrypt export kdbx`) with atomic writes, UUID mapping, and an unsupported-field report
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9_
   - [ ] 18.3 Stage 2: implement reading changes back from a KDBX 4 file (`briarcrypt import kdbx`) with three-way merge against `KDBX_Base`, conflict reporting, preservation of unrepresentable KDBX data, interoperability tests, and a KDBX reader fuzz target
     - _Requirements: 22.10, 22.11, 22.12, 22.13, 22.14, 22.15_
-- [ ] 19. Opt-in offline recovery key *(post-MLP, #41)*
+
+- [ ] 19. Opt-in offline recovery key _(post-MLP, #41)_
   - [ ] 19.1 Accept ADR 0017 for the opt-in offline recovery key: human-readable encoding and checksum, single-use reset vs. auto-rotation behavior, and threat model updates
     - _Requirements: 1.9, 19.1, 19.4, 23.1_
   - [ ] 19.2 Implement type 3 recovery slot enrollment, password reset via recovery key, revocation, `rekey` clearing, and sync slot-change notifications in `briarcrypt-core` and the CLI (`briarcrypt recovery enable`, `reset-password`, `disable`)

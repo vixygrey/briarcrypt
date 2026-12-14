@@ -13,13 +13,13 @@ Each requirement has a number.
 Each acceptance criterion has a number of the form `N.M`.
 Design sections, tests, ADRs, and GitHub Issues cite criteria by that number.
 Do not renumber a criterion once another document cites it.
-Append new criteria, and retire obsolete ones by marking them _Withdrawn_ instead of deleting them.
+Append new criteria, and retire obsolete ones by marking them *Withdrawn* instead of deleting them.
 
 Every MLP architecture decision is settled in an Accepted ADR in `docs/decisions/`.
 Only post-MLP [ADR 0014](decisions/0014-unlock-agent.md) (Requirement 21), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md) (Requirement 22), and [ADR 0017](decisions/0017-offline-recovery-key.md) (Requirement 23) remain Proposed until after the beta release.
 
 Scope for the first release (the minimum lovable product, MLP) is defined in the [vision](vision.md#minimum-lovable-product).
-Requirements marked _(post-MLP)_ are recorded so that the design does not preclude them.
+Requirements marked *(post-MLP)* are recorded so that the design does not preclude them.
 
 ## Glossary
 

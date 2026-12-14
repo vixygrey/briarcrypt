@@ -11,7 +11,7 @@ Requirement 18 needs a resolved configuration model, including a default vault l
 
 ## Options considered
 
-**Secret input**
+### Secret input
 
 1. Prompt on the terminal, with echo off, plus standard input and an inherited file descriptor for scripts.
 2. Environment variables.
@@ -19,7 +19,7 @@ Requirement 18 needs a resolved configuration model, including a default vault l
 3. A password file path.
    Allowed only as a file descriptor or `-` for stdin, not a stored path, to avoid long-lived plaintext files.
 
-**Sessions**
+### Sessions
 
 1. No session.
    Every command unlocks.
@@ -28,7 +28,7 @@ Requirement 18 needs a resolved configuration model, including a default vault l
    Removes repeated password typing, but a resident secret process needs socket permissions, timeouts, and peer verification, and widens the attack surface.
 3. TUI only keeps its own session in process.
 
-**Default vault path**
+### Default vault path
 
 Use a platform data directory (`$XDG_DATA_HOME/briarcrypt` or `~/.local/share/briarcrypt` on Linux, `~/Library/Application Support/briarcrypt` on macOS), overridden by `--vault`, `BRIARCRYPT_VAULT`, or Config.
 

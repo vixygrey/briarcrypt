@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD033 MD041 -->
+<!-- MD033 and MD041 are off: the README opens with the masthead image, which needs HTML for its width, before the title. -->
 <img src=".assets/briarcrypt-masthead.png" alt="Briarcrypt, the crypt: a briar-wrapped crypt with a glowing keyhole under a full moon" width="100%">
 
 # 🗝️ Briarcrypt

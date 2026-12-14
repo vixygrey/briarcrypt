@@ -37,7 +37,7 @@ This ADR specifies the agent so it can be built after the beta without redesign.
 
 Use option 2, off by default, after the beta.
 
-**Enabling and lifecycle**
+### Enabling and lifecycle
 
 - Disabled unless `agent.enabled = true` in Config.
   While disabled, the CLI never starts or connects to an agent.
@@ -49,7 +49,7 @@ Use option 2, off by default, after the beta.
 - If the agent is enabled but unreachable or expired, the CLI says so and prompts for the password.
   It never fails silently or retries in a loop.
 
-**Resident state**
+### Resident state
 
 - The agent holds the DEK and the vault path only.
   It does not keep the decrypted snapshot between requests.
@@ -57,7 +57,7 @@ Use option 2, off by default, after the beta.
 - The agent performs all operations itself, using the same `Vault_Service`, the same `vault.lock`, and the same publication path as the CLI (Requirement 3).
   A CLI without an agent can still run concurrently, because both take the lock.
 
-**Transport and access control**
+### Transport and access control
 
 - A Unix domain socket in a per-user directory: `$XDG_RUNTIME_DIR/briarcrypt` on Linux and a per-user private directory on macOS (verify the exact location when implementing).
   The directory must be owned by the current user with mode 0700, or the agent refuses to start.
@@ -69,18 +69,18 @@ Use option 2, off by default, after the beta.
   A version mismatch gives an error that names `briarcrypt lock` as the fix.
 - Secret values appear in a response only when the request asks for them explicitly.
 
-**Hardening (best effort, reported when unavailable)**
+### Hardening (best effort, reported when unavailable)
 
 - Disable core dumps and ptrace attach (`PR_SET_DUMPABLE` on Linux, `PT_DENY_ATTACH` on macOS), lock key pages in memory, and zeroize on exit and on every signal the agent can handle.
 - The platform calls live in the single `unsafe` module of the `briarcrypt` binary crate (ADR 0004).
   If locking memory fails (for example a low `RLIMIT_MEMLOCK`), the agent starts, prints a warning, and the CLI shows it.
 - The agent never logs secrets, request bodies, or response bodies.
 
-**Re-authentication**
+### Re-authentication
 
 - Changing the master password, enrolling or removing a hardware credential, and restoring a backup require typing the password even when the agent is unlocked.
 
-**Out of scope**
+### Out of scope
 
 - The TUI keeps its own in-process session.
   Connecting it to the agent is a later decision.

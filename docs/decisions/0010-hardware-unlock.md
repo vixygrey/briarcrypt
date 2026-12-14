@@ -15,7 +15,7 @@ Losing a hardware key must not lock the user out, and removing the last unlock m
 
 ## Options considered
 
-**Protocol**
+### Protocol
 
 1. **FIDO2/CTAP2 `hmac-secret`.**
    The authenticator returns 32 deterministic bytes for a credential and a salt Briarcrypt supplies.
@@ -29,7 +29,7 @@ Losing a hardware key must not lock the user out, and removing the last unlock m
 4. **Hardware as a second factor combined with the password into one key.**
    The key alone cannot unlock, and losing it loses the vault.
 
-**Format**
+### Format
 
 A. Keep the single-slot envelope, and add version 2 plus a migration later.
 B. Define a slot list in version 1 now. _(chosen)_

@@ -16,7 +16,7 @@ The snapshot carries an authenticated `revision` counter (ADR 0005).
 
 ## Options considered
 
-**Artifact layout**
+### Artifact layout
 
 1. Commit `vault.rsk` as one binary blob.
    Simple.
@@ -24,20 +24,20 @@ The snapshot carries an authenticated `revision` counter (ADR 0005).
 2. Commit per-record files.
    Rejected by ADR 0001 because names and counts leak.
 
-**Conflict handling**
+### Conflict handling
 
 1. Fail on any divergence and make the user pick a side manually.
    Safe, crude.
 2. Authenticate both versions with the DEK, decrypt both in memory, and merge by record `id` against a common ancestor.
    Conflicting edits are surfaced to the user.
 
-**Rollback detection**
+### Rollback detection
 
 1. None.
    Accept the ADR 0001 limit.
 2. Compare the authenticated `revision` against the highest revision this machine has seen.
 
-**Git transport**
+### Git transport
 
 - **A. Run the user's `git` executable.**
   Credentials, SSH agent, `url.*.insteadOf`, and proxy settings follow the user's setup with no extra code.

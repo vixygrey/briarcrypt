@@ -36,4 +36,3 @@ Accepted ADRs change only through a new ADR, except for typos and links.
 
 Write documents in plain, direct prose.
 Do not use em dashes, filler praise, or sales language.
-
