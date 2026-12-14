@@ -301,6 +301,8 @@ Specified in [ADR 0017](decisions/0017-offline-recovery-key.md) and Requirement 
 
 An event loop with three screens: unlock, list (with incremental search), and record detail or edit. Secret values are masked until the user presses a reveal key. A timer locks the vault after the auto-lock timeout. A panic hook and a drop guard restore the terminal. The TUI keeps edits in a draft that survives resize and is committed through `apply` when the user saves.
 
+Its default colors are the Estate palette's, by role, as [ADR 0019](decisions/0019-tui-estate-palette.md) sets them, and color is never the only indication of focus, selection, state, or severity.
+
 ## Data Models
 
 ### Snapshot (JSON inside the ciphertext), defined in ADR 0005
