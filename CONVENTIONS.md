@@ -3,7 +3,7 @@
 GitHub Issues own task descriptions and acceptance criteria.
 Link each implementation task and pull request to its issue.
 Keep commits atomic: each commit represents one coherent change that can be verified independently, is signed, follows Conventional Commits, and references its issue in a `Refs: #N` footer.
-[AGENTS.md](AGENTS.md) has the full workflow, with each step in jj and in git.
+[AGENTS.md](AGENTS.md) has the full workflow, with the command for each step.
 
 ## GitHub integration
 

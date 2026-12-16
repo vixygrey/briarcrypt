@@ -25,8 +25,7 @@ The workspace declares Rust 1.88 as its minimum supported version.
 
 Name topic branches `<type>/<issue-number>-<short-slug>`, for example `feat/12-vault-header`, where the type is one of the commit types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`, or `sec`.
 
-Use [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) by default, with `git` as the fallback; the repository is colocated, so both see the same history.
-[AGENTS.md](AGENTS.md#commands) gives each step in both, and how to make jj sign commits.
+[AGENTS.md](AGENTS.md#commands) gives the git command for each step, how to sign commits, and the hooks to install first.
 
 Run these before you push.
 They are the same checks CI runs.

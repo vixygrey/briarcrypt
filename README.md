@@ -148,7 +148,7 @@ CI runs these commands on Linux alongside workflow linting and document layout c
 - Commits are atomic, signed, and follow Conventional Commits, with the issue in a `Refs: #N` footer.
 - A change that alters behavior updates the requirements, design, and plan in the same pull request.
 
-[`AGENTS.md`](AGENTS.md) has the full workflow, with each step in jj and in git, and [`CONVENTIONS.md`](CONVENTIONS.md) summarizes it.
+[`AGENTS.md`](AGENTS.md) has the full workflow, with the command for each step, and [`CONVENTIONS.md`](CONVENTIONS.md) summarizes it.
 
 ## Security, contributing, and AI use
 
