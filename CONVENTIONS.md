@@ -9,7 +9,7 @@ Keep commits atomic: each commit represents one coherent change that can be veri
 
 Do not push directly to `main`.
 Push changes to a topic branch, open a pull request linked to its GitHub Issue, and wait for the required `Checks` CI and `zizmor` checks to pass on an up-to-date branch.
-Land the PR with the `Land` workflow, never GitHub's merge button, which can't keep commits signed; GitHub deletes the landed branch.
+Land the PR with GitHub's **Create a merge commit** button; GitHub deletes the landed branch.
 CodeQL scanning runs separately and should be reviewed for findings.
 
 ## Trunk-based development
@@ -19,7 +19,7 @@ Start each change from current `main` on a short-lived topic branch; avoid long-
 Keep PRs small and single-purpose, integrating frequently.
 If a feature needs multiple changes, land independently valid slices behind safe defaults rather than holding a branch open.
 The required checks must pass on the latest trunk before landing.
-`Land` fast-forwards `main` to the branch, so each signed, atomic commit reaches `main` unchanged.
+The merge commit leaves the branch's commits as they are, so each signed, atomic commit reaches `main` unchanged.
 
 ## Specifications and decisions
 

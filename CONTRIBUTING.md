@@ -58,8 +58,9 @@ rumdl check .
    The required checks are `Checks` and `zizmor`.
    Review the CodeQL results too.
 6. **Land.**
-   Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures.
-   GitHub's merge button isn't used, because it can't keep them signed.
+   Once every required check passes on a branch that is up to date with `main`, the maintainer lands it with a merge commit.
+   Your commits land unchanged, with your signatures, and GitHub signs the merge commit.
+   Keep the branch current by rebasing it, never by merging `main` into it.
    [AGENTS.md](AGENTS.md#pull-requests) has the steps.
 
 If a feature needs several changes, land slices that are valid on their own.
