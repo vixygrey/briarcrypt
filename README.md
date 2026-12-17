@@ -105,8 +105,9 @@ The short version:
 
 ## Platforms
 
-Linux and macOS are the first targets.
-Windows is a later decision.
+Linux is the first target.
+macOS and Windows are later decisions ([ADR 0020](docs/decisions/0020-linux-first.md)).
+The code has macOS parts, but nothing tests them.
 The vault directory must be on a local filesystem.
 Network filesystems are not supported by the durability guarantees.
 

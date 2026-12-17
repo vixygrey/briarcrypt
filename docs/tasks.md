@@ -80,14 +80,14 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
     - _Requirements: 5.8, 7.4, 7.6, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
   - [ ] 4.4 Generate static shell completions (with no vault unlock or record-name completion) and the manual page; add `assert_cmd` integration tests for every command
     - _Requirements: 7.8_
-  - [ ] 4.5 Checkpoint: all tests pass; try the CLI end to end on Linux and macOS
+  - [ ] 4.5 Checkpoint: all tests pass; try the CLI end to end on Linux
     - Ask the user if questions arise.
 
 - [ ] 5. Clipboard (#14)
   - [ ] 5.1 Implement the Clipboard_Service and `ClipboardBackend` trait with a fake backend
     - Write Property 15 (clears only what it copied) and Property 16 (interval validation).
     - _Requirements: 9.1, 9.2, 9.3, 9.7, 9.8_
-  - [ ] 5.2 Implement macOS (hash-only watcher) and Linux X11/Wayland (zeroizing selection-owner watcher) backends
+  - [ ] 5.2 Implement the Linux X11/Wayland (zeroizing selection-owner watcher) backends
     - Add platform integration tests and record the per-platform limits for the README.
     - _Requirements: 9.4, 9.6, 17.2_
   - [ ] 5.3 Add `briarcrypt copy` and the deadline and limitations notice
@@ -147,7 +147,6 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
     - Update the README with every limitation in Requirement 19.
     - _Requirements: 15.1, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8_
   - [ ] 12.2 Benchmark unlock, list, search, add, and save at 100, 1,000, and 10,000 records; document platforms and recovery (#22)
-    - Add macOS to the CI matrix.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 17.1, 17.2, 17.6_
   - [ ]\* 12.3 Add `cargo-fuzz` targets for the envelope decoder, snapshot parser, `otpauth` parser, and each import parser, including the `.1pux` archive reader (#32)
     - _Requirements: 2.2, 10.6, 13.4_

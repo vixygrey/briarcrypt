@@ -1,6 +1,6 @@
 # Runs the checks AGENTS.md names on every pull request and every push to main, with
-# Briarcrypt's own: workflow lint, the dependency policy, the document layout, the core
-# crate built alone, and the store and CLI tests on macOS.
+# Briarcrypt's own: workflow lint, the dependency policy, the document layout, and the
+# core crate built alone.
 # Actions are pinned to full commit SHAs; Dependabot keeps them current.
 name: CI
 
@@ -67,15 +67,3 @@ jobs:
         run: cargo build --locked
       - name: Build Rust core without the frontend
         run: cargo build --locked -p briarcrypt-core
-
-  store-macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the Rust release rust-toolchain.toml pins
-        run: rustup toolchain install
-      - run: cargo test --locked -p briarcrypt-core --test store
-      - run: cargo test --locked -p briarcrypt --test init --test add --test get --test browse --test mutate
-      - run: cargo test --locked -p briarcrypt-core --lib config::tests

@@ -262,6 +262,7 @@ The TUI schedules in-process.
 For the short-lived CLI, `copy` starts a detached watcher receiving its input over standard input, never through argv: on macOS, the system pasteboard holds the bytes and the watcher receives only the SHA-256 hash and deadline, clearing at the deadline if the pasteboard hash still matches; on Linux (X11 and Wayland), selections require a live owner, so the watcher holds the secret in a zeroizing buffer (core dumps disabled, best-effort `mlock`), serves paste requests, exits immediately if another application takes selection ownership, and clears and zeroizes at the deadline.
 If clearing cannot be guaranteed, the CLI tells the user (Requirement 9.4) and, when non-interactive without `--allow-no-clear`, refuses to copy (Requirement 9.9).
 See ADR 0007.
+The macOS watcher is designed but not built for the MLP (ADR 0020).
 
 ### Import_Adapters
 
@@ -544,7 +545,7 @@ Rust cannot guarantee that every copy is erased (for example terminal buffers, s
 | Golden vectors  | Checked-in `.rsk` files                                               | Format stability, so a future change to version 1 fails a test       |
 | Integration     | `assert_cmd` against the built binary                                 | CLI behavior, exit codes, stdout and stderr separation               |
 | TUI             | `ratatui` test backend                                                | Rendering, masking, key handling                                     |
-| Platform        | CI matrix on Linux and macOS                                          | Clipboard, locking, rename and fsync behavior                        |
+| Platform        | CI on Linux                                                           | Clipboard, locking, rename and fsync behavior                        |
 | Sync            | Local bare Git repositories                                           | Tamper, rollback, and divergent edits                                |
 | Benchmarks      | `criterion`                                                           | Requirement 16                                                       |
 | Fuzz            | `cargo-fuzz` on `envelope::decode`, import parsers, `otpauth` parsing | Crash and allocation bugs on untrusted input                         |

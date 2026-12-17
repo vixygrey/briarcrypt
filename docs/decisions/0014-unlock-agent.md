@@ -95,7 +95,7 @@ The agent needs its own tests for socket permissions, peer checks, timeouts, sta
 
 ## Verification
 
-Example and integration tests for Requirement 21 on Linux and macOS: socket directory checks, wrong-user refusal where testable, idle and lifetime expiry with an injected clock, `lock`, version mismatch, concurrent CLI and agent writes, and fallback to prompting.
+Example and integration tests for Requirement 21 on Linux, and on macOS if it is supported by then ([ADR 0020](0020-linux-first.md)): socket directory checks, wrong-user refusal where testable, idle and lifetime expiry with an injected clock, `lock`, version mismatch, concurrent CLI and agent writes, and fallback to prompting.
 A fuzz target for the protocol parser.
 A manual review against the threat model before release.
 

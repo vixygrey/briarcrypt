@@ -57,5 +57,6 @@ An implementation issue lists the ADRs it depends on and cannot start until each
 | [0017](0017-offline-recovery-key.md) | Opt-in offline recovery key (post-MLP) | Proposed | [#41](https://github.com/vixygrey/briarcrypt/issues/41) | 1, 12, 19, 23 |
 | [0018](0018-record-decisions.md) | Briarcrypt records its design decisions as numbered ADRs | Accepted | [#105](https://github.com/vixygrey/briarcrypt/issues/105) | 20.5 |
 | [0019](0019-tui-estate-palette.md) | The TUI's default theme uses the Estate palette | Accepted | [#105](https://github.com/vixygrey/briarcrypt/issues/105) | none |
+| [0020](0020-linux-first.md) | Linux is the only platform for the MLP | Accepted | [#130](https://github.com/vixygrey/briarcrypt/issues/130) | 17.1, 17.6, 9.4 |
 
 Post-MLP: an ADR that records the gitoxide evaluation and adoption (criteria in ADR 0013), and a FIPS-approved cryptography ADR belongs to [#28](https://github.com/vixygrey/briarcrypt/issues/28) and gets the next free number when that work starts.

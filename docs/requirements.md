@@ -208,7 +208,7 @@ Requirements marked *(post-MLP)* are recorded so that the design does not preclu
 1. WHEN a user copies a secret value, THE Clipboard_Service SHALL place it on the system clipboard and schedule clearing after the configured interval, which defaults to 45 seconds.
 2. WHEN the clearing deadline arrives, THE Clipboard_Service SHALL clear the clipboard only if it still contains the value Briarcrypt copied.
 3. IF the clipboard contains a different value at the deadline, THEN THE Clipboard_Service SHALL leave it unchanged.
-4. WHEN a CLI copy command returns before the deadline, THE Clipboard_Service SHALL still clear the clipboard at the deadline through a detached watcher (holding only a hash on macOS, or serving the selection from a zeroizing buffer on Linux X11 and Wayland until ownership changes or the deadline arrives), or THE CLI SHALL tell the user that it cannot ([ADR 0007](decisions/0007-clipboard-clearing.md)).
+4. WHEN a CLI copy command returns before the deadline, THE Clipboard_Service SHALL still clear the clipboard at the deadline through a detached watcher (serving the selection from a zeroizing buffer on X11 and Wayland until ownership changes or the deadline arrives), or THE CLI SHALL tell the user that it cannot ([ADR 0007](decisions/0007-clipboard-clearing.md)).
 5. WHEN a Frontend copies a value, THE Frontend SHALL show the clearing deadline and state that clipboard history managers can retain the value.
 6. IF the platform clipboard is unavailable or the copy fails, THEN THE Clipboard_Service SHALL return an error and SHALL NOT print the secret as a fallback.
 7. IF the configured interval is not a positive duration within the bounds in [ADR 0006](decisions/0006-cli-input-sessions-and-config.md) (5 to 600 seconds), THEN THE Clipboard_Service SHALL reject the Config value.
@@ -338,12 +338,12 @@ Scope note: [ADR 0013](decisions/0013-git-sync.md) fixes the artifact layout, th
 
 #### Acceptance Criteria
 
-1. THE Project SHALL support Linux and macOS for the MLP.
+1. THE Project SHALL support Linux for the MLP ([ADR 0020](decisions/0020-linux-first.md)).
 2. THE Project SHALL document, for each supported platform, the clipboard behavior, Hardware_Credential behavior, and filesystem durability assumptions.
 3. THE Project SHALL build and test with a stable Rust toolchain using `--locked`.
 4. THE Project SHALL run the format check, lint check with warnings denied, tests, build, and dependency policy check in CI for every pull request.
 5. WHEN a platform lacks a primitive the Vault_Service requires, THE Vault_Service SHALL fail with an error naming the missing primitive and SHALL NOT fall back to a weaker behavior.
-6. THE Project SHALL run its tests in CI on both Linux and macOS before the beta release.
+6. THE Project SHALL run its tests in CI on Linux before the beta release.
 7. THE Project SHALL pin its minimum supported Rust version (`rust-version`) in `Cargo.toml` and its development toolchain in `rust-toolchain.toml`.
 8. WHEN the Project publishes a release binary, THE Project SHALL publish SHA-256 checksums, a cryptographic signature, and build provenance attestation for every release artifact.
 

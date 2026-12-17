@@ -136,14 +136,14 @@
       "adrs": [
         "0007"
       ],
-      "scope": "Implement the shared Clipboard_Service and backend trait, the macOS (hash-only watcher) and Linux X11/Wayland (zeroizing selection-owner watcher) backends, and `briarcrypt copy`. The default interval is 45 seconds and configurable within 5 to 600 seconds.",
+      "scope": "Implement the shared Clipboard_Service and backend trait, the Linux X11/Wayland (zeroizing selection-owner watcher) backends, and `briarcrypt copy`. The default interval is 45 seconds and configurable within 5 to 600 seconds.",
       "acceptance": [
         "The copied value is cleared at the deadline only if the clipboard still holds it, and a newer value is never cleared (9.2, 9.3).",
         "A CLI copy is still cleared after the process exits, or the CLI says it cannot and refuses in non-interactive mode without `--allow-no-clear` (9.4, 9.9).",
         "Frontends show the deadline and the clipboard-history limitation (9.5).",
         "Per-platform limits are recorded for the README (17.2)."
       ],
-      "verification": "Run Properties 15 and 16 with a fake backend, and platform integration tests on Linux and macOS for copy, clear, and external overwrite.",
+      "verification": "Run Properties 15 and 16 with a fake backend, and platform integration tests on Linux for copy, clear, and external overwrite.",
       "depends_on": [
         11,
         12
@@ -169,7 +169,7 @@
         "A lost device is handled by unlocking with the password and enrolling a replacement (12.5).",
         "An absent device is reported and the password is offered (12.6)."
       ],
-      "verification": "Run Property 22, the emulator integration tests, and the manual hardware checklist on Linux and macOS.",
+      "verification": "Run Property 22, the emulator integration tests, and the manual hardware checklist on Linux.",
       "depends_on": [
         10,
         31
@@ -336,11 +336,11 @@
       "adrs": [
         "0003"
       ],
-      "scope": "Benchmark unlock, list, search, add, and save at 100, 1,000, and 10,000 records with key derivation reported separately, publish results and platform support, document recovery procedures, and add macOS to the CI matrix.",
+      "scope": "Benchmark unlock, list, search, add, and save at 100, 1,000, and 10,000 records with key derivation reported separately, publish results and platform support, and document recovery procedures.",
       "acceptance": [
         "Benchmarks have reproducible inputs and recorded results with the machine described (16.1 to 16.3).",
-        "Linux and macOS capabilities and limitations are documented (17.1, 17.2).",
-        "CI runs the tests on Linux and macOS (17.6).",
+        "Linux capabilities and limitations are documented (17.1, 17.2).",
+        "CI runs the tests on Linux (17.6).",
         "Recovery procedures cover interrupted writes and lost unlock factors."
       ],
       "verification": "Run `cargo bench` at a reduced scale and validate the recovery instructions by following them.",
@@ -370,7 +370,7 @@
         "User documentation covers installation, encrypted sync, import, unlock recovery, and known limitations (19.4).",
         "The release checklist links to passing verification and open known issues."
       ],
-      "verification": "Perform a release smoke test on Linux and macOS and review the artifacts.",
+      "verification": "Perform a release smoke test on Linux and review the artifacts.",
       "depends_on": [
         15,
         31,
@@ -401,7 +401,7 @@
       "adrs": [
         "0010"
       ],
-      "scope": "Build a throwaway prototype of FIDO2 `hmac-secret` key wrapping on at least one physical YubiKey, on Linux and macOS. Confirm the details that ADR 0010 marks as provisional: the relying-party ID string, credential type and user verification handling, the maximum credential ID size, and the CTAP library (`ctap-hid-fido2` is the first candidate). Amend ADR 0010 in a pull request if anything changes. This must finish before the format version 1 freeze at the beta tag.",
+      "scope": "Build a throwaway prototype of FIDO2 `hmac-secret` key wrapping on at least one physical YubiKey, on Linux. Confirm the details that ADR 0010 marks as provisional: the relying-party ID string, credential type and user verification handling, the maximum credential ID size, and the CTAP library (`ctap-hid-fido2` is the first candidate). Amend ADR 0010 in a pull request if anything changes. This must finish before the format version 1 freeze at the beta tag.",
       "acceptance": [
         "The provisional hardware slot details in ADR 0010 are confirmed against real devices, or the ADR is amended with the corrected values.",
         "The chosen CTAP library meets the dependency rules of ADR 0004, with the evaluation recorded in the pull request.",
@@ -460,7 +460,7 @@
         "The agent holds only the DEK and the vault path, enforces the peer user ID and socket directory rules, and exits at the idle and absolute limits (21.2 to 21.8).",
         "Changing the password, enrolling or removing a hardware credential, and restoring a backup still require the password (21.12)."
       ],
-      "verification": "Run the integration tests on Linux and macOS for socket checks, expiry with an injected clock, lock, version mismatch, concurrent CLI and agent writes, and fallback prompting, plus the protocol fuzz target.",
+      "verification": "Run the integration tests on Linux for socket checks, expiry with an injected clock, lock, version mismatch, concurrent CLI and agent writes, and fallback prompting, plus the protocol fuzz target.",
       "depends_on": [
         23,
         22

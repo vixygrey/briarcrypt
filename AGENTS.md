@@ -220,7 +220,7 @@ cargo deny check
 rumdl check .
 ```
 
-Run them all before every pull request; the CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`, with workflow lint and the document layout check, and runs the store and CLI tests on macOS too.
+Run them all before every pull request; the CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`, with workflow lint and the document layout check.
 The `test-kdf` feature makes key derivation cheap in tests only.
 `rumdl check .` lints the Markdown with the estate's shared rules in `.markdownlint.jsonc`, every rule but line length (Quickening ADR-0015); install the rumdl release the CI workflow names.
 

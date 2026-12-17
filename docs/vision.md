@@ -59,7 +59,7 @@ It includes:
 - Unlock with a supported hardware credential in addition to the master password.
 - Import from 1Password, Bitwarden, LastPass, and Apple Passwords exports.
 - Opt-in encrypted Git sync with second-machine clone setup, conflict reporting, and a rollback warning.
-- Published threat model, supported platforms (Linux and macOS), and benchmarks.
+- Published threat model, supported platforms (Linux), and benchmarks.
 
 The MLP manages passkey records but does not sign in with them ([ADR 0011](decisions/0011-passkey-scope.md)).
 Hardware unlock uses additional wrapping slots in format version 1 ([ADR 0010](decisions/0010-hardware-unlock.md)), so it needs no later migration.
@@ -74,7 +74,7 @@ The password slot is always present.
 - Protection against a compromised host, a keylogger, or an attacker who can read the unlocked process.
 - Custom cryptographic primitives, or unauthenticated password recovery that bypasses the vault's cryptographic keys.
   An opt-in offline 256-bit recovery key is planned after the beta ([ADR 0017](decisions/0017-offline-recovery-key.md), [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
-- Windows support in the first release.
+- macOS and Windows support in the first release.
 - FIPS-validated cryptography in the first release (assessed after the MLP in [#28](https://github.com/vixygrey/briarcrypt/issues/28)).
 - Acting as a passkey authenticator for browsers in the MLP (planned after it, ADR 0011).
 - A background agent that holds unlocked keys in the MLP.
@@ -99,7 +99,7 @@ Each criterion maps to requirements that make it testable.
 
 - Rust for the application.
   Maintained cryptographic libraries only.
-- Linux and macOS first.
+- Linux first.
 - Everything works with no network.
 
 ## Risks

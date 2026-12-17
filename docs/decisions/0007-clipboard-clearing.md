@@ -1,6 +1,7 @@
 # Clipboard copying and clearing
 
 Status: Accepted Date: 2026-12-10 Issue: [#14](https://github.com/vixygrey/briarcrypt/issues/14) Requirements: 9
+Amended by [ADR 0020](0020-linux-first.md) (macOS waits, so its backend and checks do too).
 
 ## Context
 

@@ -2,6 +2,7 @@
 
 Status: Accepted Date: 2026-12-10 Issue: [#15](https://github.com/vixygrey/briarcrypt/issues/15) Requirements: 12, 2.1, 2.2, 2.4, 1.7 Amends: [ADR 0001](0001-encrypted-vault-format.md) (envelope layout) and [ADR 0002](0002-password-key-wrapping.md) (wrapping layout, key commitment, and associated data).
 Amended by [ADR 0015](0015-vault-rekeying.md) (`key_epoch` and DEK rotation).
+Amended by [ADR 0020](0020-linux-first.md) (macOS waits, so its backend and checks do too).
 Everything else in those ADRs stands.
 
 ## Context
