@@ -1,7 +1,7 @@
 ---
 status: proposed
 date: 2026-12-14
-area: cli
+area: agent
 scope: repo
 ---
 

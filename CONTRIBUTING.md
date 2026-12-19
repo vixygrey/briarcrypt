@@ -7,13 +7,13 @@ This page is the short version for people; [AGENTS.md](AGENTS.md) has the full r
 ## Before you start
 
 - Read the [vision](docs/vision.md) to see what Briarcrypt will and will not do.
-- Skim the [requirements](docs/requirements.md) and the [design](docs/design.md) for the area you want to change.
+- Skim the [requirement area](docs/requirements/README.md) and the [design](docs/design.md) for the part you want to change.
 - Check the [decision records](docs/decisions/README.md).
   An accepted record is binding.
   A proposed record is open for discussion and must be accepted before code depends on it ([decision-gates](docs/decisions/decision-gates.md)).
 - Look for an existing issue.
   If there is none, open one before writing code, with the form that fits: **Grievance** (bug report), **Petition** (feature request), or **Writ** (planned work).
-  Describe the problem and the requirement criteria it affects.
+  Describe the problem and the requirement IDs it affects.
 
 Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 Do not open a public issue for them.
@@ -44,7 +44,7 @@ rumdl check .
 
 1. **One issue per task.**
    GitHub Issues own the task description and acceptance criteria.
-   Each issue cites the requirement criteria it satisfies (for example `3.6`) and names the decision records it depends on.
+   Each issue cites the requirement IDs it satisfies (for example `STORE-6`) and names the decision records it depends on.
 2. **Short-lived topic branch.**
    Branch from current `main`.
    Keep the branch small and single-purpose.
@@ -53,7 +53,7 @@ rumdl check .
    Each commit is one coherent change that can be verified on its own, signed with a key on your GitHub account.
    Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), with the issue in a `Refs: #N` footer rather than the subject, for example `feat(vault): decode the envelope header` with `Refs: #31`.
 4. **Pull request.**
-   Fill in the template, link the issue with `Closes #N`, list the requirement criteria, and describe how you tested the change.
+   Fill in the template, link the issue with `Closes #N`, list the requirement IDs, and describe how you tested the change.
 5. **CI must pass.**
    The required checks are `Checks` and `zizmor`.
    Review the CodeQL results too.

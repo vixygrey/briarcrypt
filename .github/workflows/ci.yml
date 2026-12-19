@@ -62,7 +62,7 @@ jobs:
         run: |
           test -f docs/vision.md
           test -f docs/design.md
-          test -f docs/requirements.md
+          test -f docs/requirements/README.md
           test -f docs/tasks.md
           test -f docs/threat-model.md
           test -f docs/vault-format.md

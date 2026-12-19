@@ -48,7 +48,7 @@ body:
     id: requirements
     attributes:
       label: Requirements affected
-      description: The criteria from docs/requirements.md that the behavior violates, for example `3.6`, or "none apply".
+      description: The requirement IDs from docs/requirements/ that the behavior violates, for example `STORE-6`, or "none apply".
   - type: textarea
     id: acceptance
     attributes:

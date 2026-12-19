@@ -1,0 +1,48 @@
+---
+area: otp
+paths: [crates/briarcrypt-core/src/otp.rs]
+anchored: false
+---
+
+# One-time passwords
+
+Requirements for storing one-time-password seeds and computing HOTP and TOTP codes, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+
+## Purpose
+
+A user stores one-time-password seeds in the vault and generates codes from them.
+This lets Briarcrypt replace a separate authenticator app.
+
+## Requirements
+
+- **OTP-1:** The OTP engine MUST store the seed, algorithm, digit count, and period or counter of an OTP credential inside the encrypted snapshot, either as a standalone `otp` record or embedded on a `login` record.
+  Test: `golden_snapshots_preserve_all_six_record_kinds_and_secret_bytes`, `rejects_invalid_common_fields_and_nested_payloads`
+- **OTP-2:** When a user requests a TOTP code, the OTP engine MUST compute it as RFC 6238 specifies and produce the published test vectors for SHA-1, SHA-256, and SHA-512.
+  Test: `otp::tests::totp_matches_rfc_6238_vectors_for_sha1_sha256_and_sha512`
+- **OTP-3:** When a user requests an HOTP code, the OTP engine MUST compute it as RFC 4226 specifies and produce the published test vectors.
+  Test: `otp::tests::hotp_matches_rfc_4226_vectors`
+- **OTP-4:** When the OTP engine generates an HOTP code, it MUST persist the incremented counter before it displays the code.
+  Test: `otp::tests::hotp_publishes_the_incremented_counter_before_returning_a_code`
+- **OTP-5:** When a user adds an `otpauth://` URI, the OTP engine MUST parse and validate it into an OTP credential.
+  Test: `otp::tests::parses_and_validates_otpauth_uris`
+- **OTP-6:** If an `otpauth://` URI or Base32 seed is malformed, the OTP engine MUST reject it with an error that does not contain the seed.
+  Test: `otp::tests::malformed_uris_and_seeds_are_rejected_without_the_seed`
+- **OTP-7:** When a frontend displays a TOTP code, it MUST show the remaining seconds in the current time step.
+  Test: `otp_shows_the_remaining_seconds_in_the_step`
+- **OTP-8:** When the current time crosses a time-step boundary, the OTP engine MUST return the code for the new step.
+  Test: `otp::tests::totp_returns_the_new_code_after_a_step_boundary`
+- **OTP-9:** Where a `login` record carries an embedded OTP credential, the OTP engine and the frontends MUST apply every requirement of this area to that embedded credential.
+  Test: `otp::tests::embedded_login_credentials_follow_every_otp_rule`
+
+## Non-goals
+
+- Proprietary variants such as Steam Guard.
+- Scanning QR codes; a user supplies the URI.
+- Parsing `otpauth-migration://` exports from authenticator apps.
+- Correcting clock skew; the engine takes the time as an input.
+
+## Related decisions
+
+- [One-time password support](../decisions/otp-support.md)
+- [Snapshot and record schema](../decisions/record-schema.md)
+- [Atomic vault updates](../decisions/atomic-vault-updates.md)
