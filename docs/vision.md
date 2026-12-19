@@ -61,8 +61,8 @@ It includes:
 - Opt-in encrypted Git sync with second-machine clone setup, conflict reporting, and a rollback warning.
 - Published threat model, supported platforms (Linux), and benchmarks.
 
-The MLP manages passkey records but does not sign in with them ([ADR 0011](decisions/0011-passkey-scope.md)).
-Hardware unlock uses additional wrapping slots in format version 1 ([ADR 0010](decisions/0010-hardware-unlock.md)), so it needs no later migration.
+The MLP manages passkey records but does not sign in with them ([passkey-scope](decisions/passkey-scope.md)).
+Hardware unlock uses additional wrapping slots in format version 1 ([hardware-unlock](decisions/hardware-unlock.md)), so it needs no later migration.
 The password slot is always present.
 
 ## Non-goals
@@ -73,12 +73,12 @@ The password slot is always present.
 - Team features such as shared vaults, roles, or audit logs.
 - Protection against a compromised host, a keylogger, or an attacker who can read the unlocked process.
 - Custom cryptographic primitives, or unauthenticated password recovery that bypasses the vault's cryptographic keys.
-  An opt-in offline 256-bit recovery key is planned after the beta ([ADR 0017](decisions/0017-offline-recovery-key.md), [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
+  An opt-in offline 256-bit recovery key is planned after the beta ([offline-recovery-key](decisions/offline-recovery-key.md), [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
 - macOS and Windows support in the first release.
 - FIPS-validated cryptography in the first release (assessed after the MLP in [#28](https://github.com/vixygrey/briarcrypt/issues/28)).
-- Acting as a passkey authenticator for browsers in the MLP (planned after it, ADR 0011).
+- Acting as a passkey authenticator for browsers in the MLP (planned after it, [passkey-scope](decisions/passkey-scope.md)).
 - A background agent that holds unlocked keys in the MLP.
-  An opt-in agent is planned after the beta (ADR 0014).
+  An opt-in agent is planned after the beta ([unlock-agent](decisions/unlock-agent.md)).
 
 ## Success criteria
 
@@ -106,30 +106,30 @@ Each criterion maps to requirements that make it testable.
 
 | Risk                                   | Effect                                                     | Mitigation                                                                                |
 | -------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| A weak master password                 | Offline guessing of a stolen vault file                    | Argon2id at the ADR 0002 cost; document the limit; do not over-claim                      |
-| Clipboard exposure                     | Another process or a history manager reads a copied secret | Time-limited clearing, ownership check, visible warning (ADR 0007)                        |
+| A weak master password                 | Offline guessing of a stolen vault file                    | Argon2id at the [password-key-wrapping](decisions/password-key-wrapping.md) cost; document the limit; do not over-claim                      |
+| Clipboard exposure                     | Another process or a history manager reads a copied secret | Time-limited clearing, ownership check, visible warning ([clipboard-clearing](decisions/clipboard-clearing.md))                        |
 | Rollback to an older valid vault       | An attacker with write access restores old data            | Local revision checkpoint and warning; documented as not fully preventable                |
 | Import export files remain on disk     | Plaintext copies of every credential                       | Memory-only processing, a disposal reminder, documentation                                |
-| Hardware-key protocol churn            | Lockout or a format change after release                   | Multi-slot envelope fixed in version 1 (ADR 0010); a prototype confirms device details before the beta tag; the password slot cannot be removed |
+| Hardware-key protocol churn            | Lockout or a format change after release                   | Multi-slot envelope fixed in version 1 ([hardware-unlock](decisions/hardware-unlock.md)); a prototype confirms device details before the beta tag; the password slot cannot be removed |
 | Provider export formats change         | Imports break                                              | Synthetic fixtures, small adapters, fuzzing                                               |
-| Scope growth (autofill, agent, mobile) | The core promise is diluted                                | Non-goals above; each addition needs an ADR                                               |
+| Scope growth (autofill, agent, mobile) | The core promise is diluted                                | Non-goals above; each addition needs a decision record                                              |
 
 ## Open questions
 
 - Should Briarcrypt offer a plaintext export for portability, and with what warnings?
   Current position: not in the MLP.
   The vault file plus the master password is the portable form.
-  After the MLP, the planned portability route is an encrypted KDBX 4 export ([ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), [#37](https://github.com/vixygrey/briarcrypt/issues/37)); a plaintext export is still not planned.
+  After the MLP, the planned portability route is an encrypted KDBX 4 export ([kdbx-export-and-sync-target](decisions/kdbx-export-and-sync-target.md), [#37](https://github.com/vixygrey/briarcrypt/issues/37)); a plaintext export is still not planned.
 
 ## After the MLP
 
-- Opt-in unlock agent ([ADR 0014](decisions/0014-unlock-agent.md), Requirement 21, [#33](https://github.com/vixygrey/briarcrypt/issues/33)).
-- KDBX 4 export and sync target, so KeePass clients on phones and desktops can use Briarcrypt secrets ([ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), Requirement 22, [#37](https://github.com/vixygrey/briarcrypt/issues/37)).
-- Opt-in offline recovery key ([ADR 0017](decisions/0017-offline-recovery-key.md), Requirement 23, [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
-- Passkey authenticator bridge (ADR 0011, [#34](https://github.com/vixygrey/briarcrypt/issues/34)).
-- Replace the `git` executable with gitoxide for sync once it meets the criteria in ADR 0013 (reviewed at least every six months, [#35](https://github.com/vixygrey/briarcrypt/issues/35)).
+- Opt-in unlock agent ([unlock-agent](decisions/unlock-agent.md), Requirement 21, [#33](https://github.com/vixygrey/briarcrypt/issues/33)).
+- KDBX 4 export and sync target, so KeePass clients on phones and desktops can use Briarcrypt secrets ([kdbx-export-and-sync-target](decisions/kdbx-export-and-sync-target.md), Requirement 22, [#37](https://github.com/vixygrey/briarcrypt/issues/37)).
+- Opt-in offline recovery key ([offline-recovery-key](decisions/offline-recovery-key.md), Requirement 23, [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
+- Passkey authenticator bridge ([passkey-scope](decisions/passkey-scope.md), [#34](https://github.com/vixygrey/briarcrypt/issues/34)).
+- Replace the `git` executable with gitoxide for sync once it meets the criteria in [git-sync](decisions/git-sync.md) (reviewed at least every six months, [#35](https://github.com/vixygrey/briarcrypt/issues/35)).
 - FIPS-approved cryptography assessment ([#28](https://github.com/vixygrey/briarcrypt/issues/28)).
 
 ## Related documents
 
-[Requirements](requirements.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [ADR index](decisions/README.md).
+[Requirements](requirements.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [Vault format](vault-format.md), [Decision records](decisions/README.md).

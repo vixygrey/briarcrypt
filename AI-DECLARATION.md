@@ -32,7 +32,7 @@ The Rust code in the repository is currently a placeholder that prints its versi
   Nobody merges AI output unreviewed.
 - A passing test suite does not replace review.
   Tests written by an AI tool are checked for whether they test the right thing.
-- Decisions that shape the product, the security model, or a persisted format are made by a person and recorded in an ADR with the reasoning.
+- Decisions that shape the product, the security model, or a persisted format are made by a person and recorded in a decision record with the reasoning.
 
 ## Boundaries
 
@@ -43,12 +43,12 @@ The Rust code in the repository is currently a placeholder that prints its versi
   Hosted models receive whatever the agent sends them, which is the repository's public content and the maintainer's instructions.
 - **No invented cryptography.**
   AI tools may not design or implement cryptographic primitives.
-  Code uses the maintained libraries that the ADRs name.
+  Code uses the maintained libraries that the decision records name.
 - **Security-critical areas get extra scrutiny.**
-  Key derivation and wrapping, envelope parsing, the save and recovery path, secret handling in memory, clipboard clearing, the import parsers, Git sync authentication, and any unlock agent need a human review that checks the code against the relevant requirement and ADR, and property or fault-injection tests as the design specifies.
+  Key derivation and wrapping, envelope parsing, the save and recovery path, secret handling in memory, clipboard clearing, the import parsers, Git sync authentication, and any unlock agent need a human review that checks the code against the relevant requirement and decision record, and property or fault-injection tests as the design specifies.
 - **No unverified claims.**
   A statement about a standard, a library, or a platform comes from its documentation or from a test, not from an assistant's memory.
-  ADRs note when a detail still needs a prototype or a check against current documentation.
+  Decision records and the design note when a detail still needs a prototype or a check against current documentation.
 - **Licensing.**
   Contributions must not include code or text copied from a source whose license is incompatible with MIT.
   Third-party data, such as the passphrase word list, is vendored with its license and attribution.

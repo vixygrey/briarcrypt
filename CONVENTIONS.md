@@ -28,9 +28,9 @@ Requirements are numbered, and each acceptance criterion has an `N.M` number.
 Every issue and pull request cites the criteria it satisfies.
 A change that alters behavior updates the requirement, the design, and the plan in the same pull request.
 
-Architecture decisions are recorded as ADRs in `docs/decisions/`, following the process in the [ADR index](docs/decisions/README.md).
-An implementation issue names the ADRs it depends on and starts only after each is Accepted.
-Accepted ADRs change only through a new ADR, except for typos and links.
+Design decisions are recorded as topic files in `docs/decisions/`, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out, and listed in the [index](docs/decisions/README.md).
+An implementation issue names the records it depends on and starts only after each is accepted ([decision-gates](docs/decisions/decision-gates.md)).
+A changed decision is rewritten in place, after the maintainer approves its decision paragraph, with a History line.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) is the contributor-facing summary of this page, and [SECURITY.md](SECURITY.md) covers vulnerability reports.
 

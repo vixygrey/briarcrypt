@@ -44,8 +44,8 @@ If you hear nothing after 7 days, please follow up on the advisory.
 
 In scope:
 
-- weaknesses in the vault format, key derivation, key wrapping, or encryption (ADRs [0001](docs/decisions/0001-encrypted-vault-format.md), [0002](docs/decisions/0002-password-key-wrapping.md), [0010](docs/decisions/0010-hardware-unlock.md))
-- loss, corruption, or exposure of vault data through the save and recovery path ([ADR 0003](docs/decisions/0003-atomic-vault-updates.md))
+- weaknesses in the vault format, key derivation, key wrapping, or encryption ([vault format](docs/vault-format.md))
+- loss, corruption, or exposure of vault data through the save and recovery path ([atomic-vault-updates](docs/decisions/atomic-vault-updates.md))
 - secrets reaching logs, error messages, arguments, environment variables, temporary files, or Git
 - clipboard handling that clears the wrong value or leaves a value behind unexpectedly
 - Git sync accepting an unauthenticated snapshot, or discarding data without reporting a conflict
@@ -71,4 +71,4 @@ Version 1 does not use a FIPS-validated cryptographic module.
 
 ## Dependencies and scanning
 
-Dependabot (Cargo and GitHub Actions), `cargo deny` ([ADR 0004](docs/decisions/0004-crate-structure-and-dependencies.md)), secret scanning with push protection, CodeQL for Rust and workflows, and `zizmor` run on this repository.
+Dependabot (Cargo and GitHub Actions), `cargo deny` ([crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md)), secret scanning with push protection, CodeQL for Rust and workflows, and `zizmor` run on this repository.

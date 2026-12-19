@@ -5,7 +5,7 @@
 This plan orders the work that satisfies the [requirements](requirements.md) following the [design](design.md).
 It is a planning outline, not a second tracker.
 GitHub Issues own actionable tasks, acceptance criteria, status, and discussion.
-Each slice below names its issue, the requirements it satisfies, the ADRs that must be Accepted first, and the design properties its tests implement.
+Each slice below names its issue, the requirements it satisfies, the decision records that must be accepted first, and the design properties its tests implement.
 The checkbox state here mirrors issue state and is updated when an issue closes.
 The checklists in the group issues are generated from this file by `scripts/sync-issues.py`.
 
@@ -14,22 +14,22 @@ Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 - One issue per independently verifiable slice.
   Each slice becomes one small pull request from a short-lived topic branch.
   Commits are Conventional Commits and include the issue number.
-- Post-MLP tasks 15, 18, and 19 depend on Proposed ADRs ([ADR 0014](decisions/0014-unlock-agent.md), [ADR 0016](decisions/0016-kdbx-export-and-sync-target.md), and [ADR 0017](decisions/0017-offline-recovery-key.md)), which must be Accepted before implementation starts (see the [ADR index](decisions/README.md)).
+- Post-MLP tasks 15, 18, and 19 depend on proposed decision records ([unlock-agent](decisions/unlock-agent.md), [kdbx-export-and-sync-target](decisions/kdbx-export-and-sync-target.md), and [offline-recovery-key](decisions/offline-recovery-key.md)), which must be Accepted before implementation starts (see the [decision records](decisions/README.md)).
 - Where a slice is larger than one pull request, file child issues and keep each pull request single-purpose.
 - Property tests use `proptest` with at least 100 cases.
   Each carries the comment `Feature: briarcrypt, Property N: <title>`.
 
 The first beta (issue #23) is the first release that holds user data.
-Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
+Format version 1 is frozen at that tag (design: Key decisions, [record-schema](decisions/record-schema.md)).
 
 ## Tasks
 
 - [ ] 1. Foundation and documentation
   - [x] 1.1 Initialize the Rust executable and focused verification commands (#8)
     - _Requirements: 17.3, 17.4_
-  - [x] 1.2 Accept ADRs 0001, 0002, and 0003 for the vault format, key wrapping, and atomic updates (#9)
+  - [x] 1.2 Accept [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), and [atomic-vault-updates](decisions/atomic-vault-updates.md) for the vault format, key wrapping, and atomic updates (#9)
     - _Requirements: 1.5, 2.1, 2.4, 3.5, 3.6_
-  - [x] 1.3 Merge this revision of the vision, requirements, design, tasks, threat model, ADR index, and repository policy files (#30)
+  - [x] 1.3 Merge this revision of the vision, requirements, design, tasks, threat model, decision index, and repository policy files (#30)
     - Link every document to its neighbors and check that requirement numbers cited elsewhere exist.
     - _Requirements: 19.1, 20.4, 20.5_
 
@@ -110,7 +110,7 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
     - _Requirements: 10.4, 10.7, 10.9_
 
 - [ ] 8. Hardware credential unlock (#15)
-  - [ ] 8.1 Prototype FIDO2 `hmac-secret` wrapping on real devices and confirm the provisional hardware-slot details in ADR 0010 (relying-party ID, user verification, credential ID size, CTAP library); amend the ADR before the beta tag if anything changes (#31)
+  - [ ] 8.1 Prototype FIDO2 `hmac-secret` wrapping on real devices and confirm the provisional hardware-slot details in [hardware-unlock](decisions/hardware-unlock.md) (relying-party ID, user verification, credential ID size, CTAP library); update [vault-format.md](vault-format.md) and the record before the beta tag if anything changes (#31)
     - _Requirements: 12.1_
   - [ ] 8.2 Implement the hardware slot type, enrollment, unlock, and removal rules
     - Write Property 22 (the password slot is never removed).
@@ -158,12 +158,12 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
     - _Requirements: 17.1, 17.2, 17.8, 19.4_
 
 - [ ] 14. After the minimum lovable product
-  - [ ] 14.1 [Assess FIPS-approved cryptography support](https://github.com/vixygrey/briarcrypt/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in an ADR, and scope implementation and verification.
+  - [ ] 14.1 [Assess FIPS-approved cryptography support](https://github.com/vixygrey/briarcrypt/issues/28): choose a validated module and approved operating mode, decide a versioned vault migration in a decision record, and scope implementation and verification.
     This does not change the v1 design or block the MLP.
     - _Requirements: 19.7_
 
 - [ ] 15. Optional unlock agent _(post-MLP, #33)_
-  - [ ] 15.1 Accept ADR 0014 after benchmark results (#22) and beta feedback; update the threat model
+  - [ ] 15.1 Accept [unlock-agent](decisions/unlock-agent.md) after benchmark results (#22) and beta feedback; update the threat model
     - _Requirements: 21.1, 19.1_
   - [ ] 15.2 Implement the agent: socket directory checks, peer-credential check, DEK-only state, timeouts, lock, protocol with strict parsing, and hardening in the binary crate's `unsafe` module
     - _Requirements: 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9, 21.10, 21.14_
@@ -171,17 +171,17 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
     - _Requirements: 21.1, 21.11, 21.12, 21.13_
 
 - [ ] 16. Passkey authenticator bridge _(post-MLP, #34)_
-  - [ ] 16.1 Write and accept an ADR that scopes the bridge: applicable standards and versions, the platform or browser integration, and the threat model for a signing capability
+  - [ ] 16.1 Write and accept a decision record that scopes the bridge: applicable standards and versions, the platform or browser integration, and the threat model for a signing capability
     - _Requirements: 11.1, 19.1_
 
 - [ ] 17. Gitoxide transport _(post-MLP, recurring review, #35)_
-  - [ ] 17.1 Review gitoxide against the adoption criteria in ADR 0013 at least every six months and before each minor release, recording the result in the issue; when all criteria are met, write the adoption ADR
+  - [ ] 17.1 Review gitoxide against the adoption criteria in [git-sync](decisions/git-sync.md) at least every six months and before each minor release, recording the result in the issue; when all criteria are met, update [git-sync](decisions/git-sync.md) to adopt it
     - _Requirements: 14.12_
   - [ ] 17.2 Implement a `gix` `GitTransport` behind a Cargo feature, run the shared sync integration tests against it, and make it the default once they pass
     - _Requirements: 14.9, 14.11, 14.12_
 
 - [ ] 18. KDBX export and sync target _(post-MLP, #37)_
-  - [ ] 18.1 Accept ADR 0016 for the KDBX 4 bridge: field and group mapping, export password handling, replacement marker, the local `KDBX_Base` file, and threat model updates
+  - [ ] 18.1 Accept [kdbx-export-and-sync-target](decisions/kdbx-export-and-sync-target.md) for the KDBX 4 bridge: field and group mapping, export password handling, replacement marker, the local `KDBX_Base` file, and threat model updates
     - _Requirements: 13.1, 19.1, 22.1_
   - [ ] 18.2 Stage 1: implement one-way encrypted KDBX 4 export (`briarcrypt export kdbx`) with atomic writes, UUID mapping, and an unsupported-field report
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9_
@@ -189,7 +189,7 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
     - _Requirements: 22.10, 22.11, 22.12, 22.13, 22.14, 22.15_
 
 - [ ] 19. Opt-in offline recovery key _(post-MLP, #41)_
-  - [ ] 19.1 Accept ADR 0017 for the opt-in offline recovery key: human-readable encoding and checksum, single-use reset vs. auto-rotation behavior, and threat model updates
+  - [ ] 19.1 Accept [offline-recovery-key](decisions/offline-recovery-key.md) for the opt-in offline recovery key: human-readable encoding and checksum, single-use reset vs. auto-rotation behavior, and threat model updates
     - _Requirements: 1.9, 19.1, 19.4, 23.1_
   - [ ] 19.2 Implement type 3 recovery slot enrollment, password reset via recovery key, revocation, `rekey` clearing, and sync slot-change notifications in `briarcrypt-core` and the CLI (`briarcrypt recovery enable`, `reset-password`, `disable`)
     - _Requirements: 12.8, 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9_
@@ -201,7 +201,7 @@ Format version 1 is frozen at that tag (design: Key decisions, ADR 0005).
   Complete #12 before starting clipboard (#14), OTP (#16), or import (#18), and finish clipboard before starting the TUI (#13).
   Integrate OTP into the TUI after its vault screens are ready.
 - Task 8.1 must finish before task 13.1, because the hardware slot body is frozen with format version 1 at the beta tag.
-  The slot list and password slot are fixed by ADR 0010 and do not wait for it.
+  The slot list and password slot are fixed by [hardware-unlock](decisions/hardware-unlock.md) and do not wait for it.
 - Optional task 12.3 is marked with `*`.
   Property tests are not optional.
 

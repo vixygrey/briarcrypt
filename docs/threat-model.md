@@ -2,7 +2,7 @@
 
 This document states what Briarcrypt protects, from whom, and what it does not protect.
 It satisfies [Requirement 19](requirements.md) and is the source for the README's limitations section.
-It describes version 1 and updates when an ADR changes a protection.
+It describes version 1 and updates when a decision record changes a protection.
 
 ## Assets
 
@@ -33,17 +33,17 @@ Not assumed: an attacker who controls the operating system, the Briarcrypt binar
 
 | Threat | Protection | Requirements | Source |
 | --- | --- | --- | --- |
-| A1 reads secrets | XChaCha20-Poly1305 under a random DEK wrapped with an Argon2id-derived key; names, custom fields, and notes are inside the ciphertext | 1, 2.6 | ADR 0001, 0002 |
-| A1 learns structure | Envelope reveals only version, random ID, key epoch, slot types and KDF cost, and approximate size | 2.6 | ADR 0001, 0010 |
-| A1/A2/A4 modify the file or mount a partitioning-oracle attack | Per-slot 32-byte HKDF key commitment checked before AEAD decryption, plus authenticated encryption over payload and header; any change fails unlock with one error | 1.4, 1.5, 2.4 | ADR 0001, 0002, 0010 |
-| A4 or a crash leaves a torn file | Lock, encrypted backup, atomic rename, fsync | 3 | ADR 0003 |
-| A4 uses symlinks or loose permissions | Owner-only modes, symlink refusal, exclusive temp files | 3.1, 3.2 | ADR 0003 |
-| A3 reads the password or secrets from argv | No secrets in arguments; `exec` sets environment variables only for the spawned child process | 7.2, 7.9 | ADR 0006 |
-| A6 sees secrets in logs, errors, or accidental terminal output | No secret in logs or errors; redacting types; TTY stdout guard on `get` unless `--reveal` is passed | 7.3, 7.6, 15.1, 15.4 | ADR 0006, Design |
-| Clipboard retention | Time-limited clearing that checks ownership; hardened selection owner on Linux | 9 | ADR 0007 |
-| A2 injects a bad snapshot | Authenticate and verify `key_epoch` before use; reject and report | 14.4, 14.6, 14.7 | ADR 0013, 0015 |
-| A2 hides concurrent edits | Conflicts are surfaced, never resolved silently (except monotonic HOTP counter advancement) | 14.5 | ADR 0013 |
-| A1/A2/A4/A7 supply malformed vault files, URIs, or import archives | Bounds checked before allocation; in-memory bounded `.1pux` reader with no disk extraction; strict CSV/JSON parsing; fuzzed parsers | 2.2, 2.3, 10.6, 13.4, 13.11 | ADR 0001, 0002, 0012 |
+| A1 reads secrets | XChaCha20-Poly1305 under a random DEK wrapped with an Argon2id-derived key; names, custom fields, and notes are inside the ciphertext | 1, 2.6 | [encrypted-vault-format](decisions/encrypted-vault-format.md) and [password-key-wrapping](decisions/password-key-wrapping.md) |
+| A1 learns structure | Envelope reveals only version, random ID, key epoch, slot types and KDF cost, and approximate size | 2.6 | [encrypted-vault-format](decisions/encrypted-vault-format.md) and [hardware-unlock](decisions/hardware-unlock.md) |
+| A1/A2/A4 modify the file or mount a partitioning-oracle attack | Per-slot 32-byte HKDF key commitment checked before AEAD decryption, plus authenticated encryption over payload and header; any change fails unlock with one error | 1.4, 1.5, 2.4 | [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), and [hardware-unlock](decisions/hardware-unlock.md) |
+| A4 or a crash leaves a torn file | Lock, encrypted backup, atomic rename, fsync | 3 | [atomic-vault-updates](decisions/atomic-vault-updates.md) |
+| A4 uses symlinks or loose permissions | Owner-only modes, symlink refusal, exclusive temp files | 3.1, 3.2 | [atomic-vault-updates](decisions/atomic-vault-updates.md) |
+| A3 reads the password or secrets from argv | No secrets in arguments; `exec` sets environment variables only for the spawned child process | 7.2, 7.9 | [cli-input-sessions-and-config](decisions/cli-input-sessions-and-config.md) |
+| A6 sees secrets in logs, errors, or accidental terminal output | No secret in logs or errors; redacting types; TTY stdout guard on `get` unless `--reveal` is passed | 7.3, 7.6, 15.1, 15.4 | [cli-input-sessions-and-config](decisions/cli-input-sessions-and-config.md), Design |
+| Clipboard retention | Time-limited clearing that checks ownership; hardened selection owner on Linux | 9 | [clipboard-clearing](decisions/clipboard-clearing.md) |
+| A2 injects a bad snapshot | Authenticate and verify `key_epoch` before use; reject and report | 14.4, 14.6, 14.7 | [git-sync](decisions/git-sync.md) and [vault-rekeying](decisions/vault-rekeying.md) |
+| A2 hides concurrent edits | Conflicts are surfaced, never resolved silently (except monotonic HOTP counter advancement) | 14.5 | [git-sync](decisions/git-sync.md) |
+| A1/A2/A4/A7 supply malformed vault files, URIs, or import archives | Bounds checked before allocation; in-memory bounded `.1pux` reader with no disk extraction; strict CSV/JSON parsing; fuzzed parsers | 2.2, 2.3, 10.6, 13.4, 13.11 | [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), and [import-adapters](decisions/import-adapters.md) |
 
 ## Out of scope and known limits
 
@@ -71,10 +71,10 @@ These are documented so users are not misled.
 7. **Deleted data and password rotation vs. rekeying.**
    Deleting or editing a secret does not remove it from `vault.rsk.bak` or Git history.
    Routine password change (`briarcrypt passwd`) re-wraps the existing DEK rather than generating a new one: anyone who holds an old password together with any old snapshot can recover that DEK, decrypt **past and future** snapshots of that key epoch, and forge snapshots (including slot-list updates that sync would accept).
-   Recovering from a suspected password or snapshot compromise requires running `briarcrypt rekey` ([ADR 0015](decisions/0015-vault-rekeying.md)) to rotate the DEK and advance `key_epoch`, changing the affected secrets at their relying services, and replacing exposed Git history.
+   Recovering from a suspected password or snapshot compromise requires running `briarcrypt rekey` ([vault-rekeying](decisions/vault-rekeying.md)) to rotate the DEK and advance `key_epoch`, changing the affected secrets at their relying services, and replacing exposed Git history.
 8. **No recovery in the MLP.**
    The first release has no recovery key; losing the master password (when no enrolled hardware credential is available) loses the vault.
-   An opt-in offline recovery key is planned after the beta ([ADR 0017](decisions/0017-offline-recovery-key.md)).
+   An opt-in offline recovery key is planned after the beta ([offline-recovery-key](decisions/offline-recovery-key.md)).
 9. **Import files.**
    Provider exports are plaintext.
    Briarcrypt reads them in memory and does not delete them.
@@ -87,22 +87,22 @@ These are documented so users are not misled.
 12. **Not FIPS-validated.**
     Version 1 does not use a validated cryptographic module (post-MLP issue #28).
 13. **Hardware keys.**
-    Hardware unlock ([ADR 0010](decisions/0010-hardware-unlock.md)) inherits the key vendor's security properties and PIN policy.
+    Hardware unlock ([hardware-unlock](decisions/hardware-unlock.md)) inherits the key vendor's security properties and PIN policy.
     The hmac-secret output exists in host memory while unlocking.
     Removing a lost key's slot keeps the same DEK, so someone who has the lost key, its PIN, and any older snapshot from that epoch can recover the DEK and decrypt **past and future** snapshots of that epoch or forge snapshots.
-    Whenever a hardware key may have been stolen alongside a snapshot, run `briarcrypt rekey` ([ADR 0015](decisions/0015-vault-rekeying.md)), re-enroll remaining keys, and rotate secrets.
+    Whenever a hardware key may have been stolen alongside a snapshot, run `briarcrypt rekey` ([vault-rekeying](decisions/vault-rekeying.md)), re-enroll remaining keys, and rotate secrets.
 14. **Supply chain.**
     Briarcrypt relies on third-party crates.
-    Mitigations are a locked dependency set, advisory scanning (`cargo deny`), and an ADR for key-handling dependencies (ADR 0004).
+    Mitigations are a locked dependency set, advisory scanning (`cargo deny`), and a decision record for key-handling dependencies ([crate-structure-and-dependencies](decisions/crate-structure-and-dependencies.md)).
     They do not eliminate the risk.
 15. **Child-process environment variables (`briarcrypt exec`).**
     `briarcrypt exec` avoids plaintext `.env` files and shell history by setting secrets in the environment of one spawned child process.
     While that child runs, any code inside the child process, child processes it spawns that inherit its environment, and same-user tools able to inspect process environments can read those variables.
 16. **Unlock agent (post-MLP).**
-    If a user enables the agent ([ADR 0014](decisions/0014-unlock-agent.md)), the DEK stays in memory for up to the configured lifetime, and any process running as the same user can ask the agent to decrypt secrets during that time.
+    If a user enables the agent ([unlock-agent](decisions/unlock-agent.md)), the DEK stays in memory for up to the configured lifetime, and any process running as the same user can ask the agent to decrypt secrets during that time.
     Peer-credential checks stop other users, not same-user malware.
     The agent is off by default and does not exist in the MLP.
 
 ## Review
 
-Review this document when any ADR that affects a protection changes status, when a new interface that handles secrets lands, and before each release (task 12.1).
+Review this document when any decision record that affects a protection changes, when a new interface that handles secrets lands, and before each release (task 12.1).

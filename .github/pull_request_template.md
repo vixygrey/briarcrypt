@@ -11,7 +11,7 @@ Closes #
 
 ## Decision records affected
 
-<!-- Link spec and ADR updates in docs/, or explain why none are needed. -->
+<!-- Link spec and decision record updates in docs/, or explain why none are needed. -->
 
 ## Verification
 

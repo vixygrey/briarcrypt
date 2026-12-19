@@ -14,7 +14,7 @@ Each issue body is built from two sources:
 
 Commands:
 
-  validate        Check the manifest against tasks.md and the ADR files. Offline.
+  validate        Check the manifest against tasks.md and the decision records. Offline.
   check           Compare the rendered bodies with the live issues. Read-only.
   apply           Update the title and body of every issue that has drifted.
   preview NUMBER  Print the body rendered for one issue.
@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "scripts" / "issues.json"
 TASKS = ROOT / "docs" / "tasks.md"
-ADR_DIR = ROOT / "docs" / "decisions"
+DECISIONS_DIR = ROOT / "docs" / "decisions"
 BRANCH = "main"
 
 SLICE = re.compile(r"^  - \[( |x)\]\\?\*? (\d+\.\d+) (.*)$")
@@ -72,15 +72,17 @@ def parse_tasks():
     return tasks
 
 
-def adr_info(number):
-    """Return (file name, heading, status) for an ADR number such as '0010'."""
-    found = sorted(ADR_DIR.glob(f"{number}-*.md"))
-    if len(found) != 1:
+def decision_info(topic):
+    """Return (file name, heading, status) for a decision record's topic, such as 'hardware-unlock'."""
+    path = DECISIONS_DIR / f"{topic}.md"
+    if not path.is_file():
         return None
-    text = found[0].read_text()
+    text = path.read_text()
     heading = re.search(r"^# (.+)$", text, re.M)
-    status = re.search(r"^Status: (\w+)", text, re.M)
-    return found[0].name, heading.group(1) if heading else number, status.group(1) if status else "Unknown"
+    status = re.search(r"^status: (\w+)$", text, re.M)
+    if not heading or not status:
+        return None
+    return path.name, heading.group(1), status.group(1).capitalize()
 
 
 def render(issue, tasks, repo):
@@ -104,19 +106,19 @@ def render(issue, tasks, repo):
         unique = sorted(set(criteria), key=lambda c: tuple(map(int, c.split("."))))
         parts.append(f"## Requirements\nCriteria from [`docs/requirements.md`]({blob}/docs/requirements.md): "
                      + ", ".join(unique) + ".")
-    if issue["adrs"]:
+    if issue["decisions"]:
         entries = []
-        for number in issue["adrs"]:
-            name, heading, status = adr_info(number)
+        for topic in issue["decisions"]:
+            name, heading, status = decision_info(topic)
             suffix = "" if status == "Accepted" else f" ({status})"
-            entries.append(f"- [ADR {number}: {heading}{suffix}]({blob}/docs/decisions/{name})")
+            entries.append(f"- [{heading}{suffix}]({blob}/docs/decisions/{name})")
         parts.append("## Decisions\n" + "\n".join(entries))
     parts.append("## Acceptance criteria\n" + "\n".join(f"- [ ] {item}" for item in issue["acceptance"]))
     parts.append(f"## Verification\n{issue['verification']}")
     parts.append("## References\n"
                  f"- [Vision]({blob}/docs/vision.md)\n- [Requirements]({blob}/docs/requirements.md)\n"
                  f"- [Design]({blob}/docs/design.md)\n- [Threat model]({blob}/docs/threat-model.md)\n"
-                 f"- [Architecture decisions]({tree}/docs/decisions)")
+                 f"- [Decision records]({tree}/docs/decisions)")
     optional = " This work is optional for the beta." if issue.get("optional") else ""
     parts.append("## Dependency\nComplete " + ", ".join(f"#{n}" for n in issue["depends_on"]) + f" first.{optional}")
     return "\n\n".join(parts) + "\n"
@@ -136,9 +138,9 @@ def validate(manifest, tasks):
             elif task_id in seen:
                 problems.append(f"slice {task_id} is listed in #{seen[task_id]} and #{issue['number']}")
             seen[task_id] = issue["number"]
-        for number in issue.get("adrs", []):
-            if adr_info(number) is None:
-                problems.append(f"#{issue['number']}: ADR {number} was not found in docs/decisions")
+        for topic in issue.get("decisions", []):
+            if decision_info(topic) is None:
+                problems.append(f"#{issue['number']}: decision record {topic} was not found in docs/decisions")
     for task_id in tasks:
         if task_id not in seen and task_id not in manifest["ignore"]:
             problems.append(f"task {task_id} has no issue in scripts/issues.json")
