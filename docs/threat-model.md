@@ -1,7 +1,7 @@
 # Threat Model: Briarcrypt
 
 This document states what Briarcrypt protects, from whom, and what it does not protect.
-It satisfies [Requirement 19](requirements.md) and is the source for the README's limitations section.
+It satisfies HYGIENE-7 to HYGIENE-14 in the [hygiene](requirements/hygiene.md) area and is the source for the README's limitations section.
 It describes version 1 and updates when a decision record changes a protection.
 
 ## Assets
@@ -33,17 +33,17 @@ Not assumed: an attacker who controls the operating system, the Briarcrypt binar
 
 | Threat | Protection | Requirements | Source |
 | --- | --- | --- | --- |
-| A1 reads secrets | XChaCha20-Poly1305 under a random DEK wrapped with an Argon2id-derived key; names, custom fields, and notes are inside the ciphertext | 1, 2.6 | [encrypted-vault-format](decisions/encrypted-vault-format.md) and [password-key-wrapping](decisions/password-key-wrapping.md) |
-| A1 learns structure | Envelope reveals only version, random ID, key epoch, slot types and KDF cost, and approximate size | 2.6 | [encrypted-vault-format](decisions/encrypted-vault-format.md) and [hardware-unlock](decisions/hardware-unlock.md) |
-| A1/A2/A4 modify the file or mount a partitioning-oracle attack | Per-slot 32-byte HKDF key commitment checked before AEAD decryption, plus authenticated encryption over payload and header; any change fails unlock with one error | 1.4, 1.5, 2.4 | [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), and [hardware-unlock](decisions/hardware-unlock.md) |
-| A4 or a crash leaves a torn file | Lock, encrypted backup, atomic rename, fsync | 3 | [atomic-vault-updates](decisions/atomic-vault-updates.md) |
-| A4 uses symlinks or loose permissions | Owner-only modes, symlink refusal, exclusive temp files | 3.1, 3.2 | [atomic-vault-updates](decisions/atomic-vault-updates.md) |
-| A3 reads the password or secrets from argv | No secrets in arguments; `exec` sets environment variables only for the spawned child process | 7.2, 7.9 | [cli-input-sessions-and-config](decisions/cli-input-sessions-and-config.md) |
-| A6 sees secrets in logs, errors, or accidental terminal output | No secret in logs or errors; redacting types; TTY stdout guard on `get` unless `--reveal` is passed | 7.3, 7.6, 15.1, 15.4 | [cli-input-sessions-and-config](decisions/cli-input-sessions-and-config.md), Design |
-| Clipboard retention | Time-limited clearing that checks ownership; hardened selection owner on Linux | 9 | [clipboard-clearing](decisions/clipboard-clearing.md) |
-| A2 injects a bad snapshot | Authenticate and verify `key_epoch` before use; reject and report | 14.4, 14.6, 14.7 | [git-sync](decisions/git-sync.md) and [vault-rekeying](decisions/vault-rekeying.md) |
-| A2 hides concurrent edits | Conflicts are surfaced, never resolved silently (except monotonic HOTP counter advancement) | 14.5 | [git-sync](decisions/git-sync.md) |
-| A1/A2/A4/A7 supply malformed vault files, URIs, or import archives | Bounds checked before allocation; in-memory bounded `.1pux` reader with no disk extraction; strict CSV/JSON parsing; fuzzed parsers | 2.2, 2.3, 10.6, 13.4, 13.11 | [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), and [import-adapters](decisions/import-adapters.md) |
+| A1 reads secrets | XChaCha20-Poly1305 under a random DEK wrapped with an Argon2id-derived key; names, custom fields, and notes are inside the ciphertext | UNLOCK-1 to UNLOCK-12, FORMAT-6 | [encrypted-vault-format](decisions/encrypted-vault-format.md) and [password-key-wrapping](decisions/password-key-wrapping.md) |
+| A1 learns structure | Envelope reveals only version, random ID, key epoch, slot types and KDF cost, and approximate size | FORMAT-6 | [encrypted-vault-format](decisions/encrypted-vault-format.md) and [hardware-unlock](decisions/hardware-unlock.md) |
+| A1/A2/A4 modify the file or mount a partitioning-oracle attack | Per-slot 32-byte HKDF key commitment checked before AEAD decryption, plus authenticated encryption over payload and header; any change fails unlock with one error | UNLOCK-4, UNLOCK-5, FORMAT-4 | [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), and [hardware-unlock](decisions/hardware-unlock.md) |
+| A4 or a crash leaves a torn file | Lock, encrypted backup, atomic rename, fsync | STORE-1 to STORE-14 | [atomic-vault-updates](decisions/atomic-vault-updates.md) |
+| A4 uses symlinks or loose permissions | Owner-only modes, symlink refusal, exclusive temp files | STORE-1, STORE-2 | [atomic-vault-updates](decisions/atomic-vault-updates.md) |
+| A3 reads the password or secrets from argv | No secrets in arguments; `exec` sets environment variables only for the spawned child process | CLI-2, CLI-9 | [cli-input-sessions-and-config](decisions/cli-input-sessions-and-config.md) |
+| A6 sees secrets in logs, errors, or accidental terminal output | No secret in logs or errors; redacting types; TTY stdout guard on `get` unless `--reveal` is passed | CLI-3, CLI-6, HYGIENE-1, HYGIENE-4 | [cli-input-sessions-and-config](decisions/cli-input-sessions-and-config.md), Design |
+| Clipboard retention | Time-limited clearing that checks ownership; hardened selection owner on Linux | CLIP-1 to CLIP-9 | [clipboard-clearing](decisions/clipboard-clearing.md) |
+| A2 injects a bad snapshot | Authenticate and verify `key_epoch` before use; reject and report | SYNC-4, SYNC-6, SYNC-7 | [git-sync](decisions/git-sync.md) and [vault-rekeying](decisions/vault-rekeying.md) |
+| A2 hides concurrent edits | Conflicts are surfaced, never resolved silently (except monotonic HOTP counter advancement) | SYNC-5 | [git-sync](decisions/git-sync.md) |
+| A1/A2/A4/A7 supply malformed vault files, URIs, or import archives | Bounds checked before allocation; in-memory bounded `.1pux` reader with no disk extraction; strict CSV/JSON parsing; fuzzed parsers | FORMAT-2, FORMAT-3, OTP-6, IMPORT-4, IMPORT-11 | [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), and [import-adapters](decisions/import-adapters.md) |
 
 ## Out of scope and known limits
 

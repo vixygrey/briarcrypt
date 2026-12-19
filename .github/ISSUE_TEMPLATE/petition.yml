@@ -35,7 +35,7 @@ body:
     id: requirements
     attributes:
       label: Requirements
-      description: Optional. The criteria from docs/requirements.md this would satisfy or change, for example `3.6` and `3.7`.
+      description: Optional. The requirement IDs from docs/requirements/ this would satisfy or change, for example `STORE-6` and `STORE-7`.
   - type: textarea
     id: acceptance
     attributes:

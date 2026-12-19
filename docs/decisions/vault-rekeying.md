@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-10
-area: crypto
+area: unlock
 scope: repo
 ---
 

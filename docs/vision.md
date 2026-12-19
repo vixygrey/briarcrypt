@@ -86,14 +86,14 @@ Each criterion maps to requirements that make it testable.
 
 | Outcome                           | Measure                                                                                                                         | Requirements |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Secrets stay confidential at rest | The vault file contains no plaintext secret, name, or note; the header reveals only version, random ID, KDF cost, and size      | 2, 15        |
-| Tampering is detected             | Any change to an authenticated byte fails unlock with one indistinguishable error                                               | 1.5, 2.4     |
-| Saves survive interruption        | After a crash at any step, a complete earlier or later generation authenticates                                                 | 3            |
-| A user can do daily work          | Add, find, copy, and use a secret from either interface without reading the manual twice                                        | 5, 7, 8, 9   |
-| Migration is safe                 | An import is all or nothing and leaves no plaintext copy                                                                        | 13           |
-| Sync does not trust the remote    | A tampered, rolled-back, or divergent remote never overwrites local data silently                                               | 14           |
-| Limits are visible                | Every limit listed in the threat model is stated in the README                                                                  | 19           |
-| Routine use is quick              | Local list, search, add, and save times are measured at 100, 1,000, and 10,000 records, with key derivation reported separately | 16           |
+| Secrets stay confidential at rest | The vault file contains no plaintext secret, name, or note; the header reveals only version, random ID, KDF cost, and size      | FORMAT-1 to FORMAT-10, HYGIENE-1 to HYGIENE-6        |
+| Tampering is detected             | Any change to an authenticated byte fails unlock with one indistinguishable error                                               | UNLOCK-5, FORMAT-4     |
+| Saves survive interruption        | After a crash at any step, a complete earlier or later generation authenticates                                                 | STORE-1 to STORE-14            |
+| A user can do daily work          | Add, find, copy, and use a secret from either interface without reading the manual twice                                        | MANAGE-1 to MANAGE-8, CLI-1 to CLI-9, TUI-1 to TUI-7, CLIP-1 to CLIP-9   |
+| Migration is safe                 | An import is all or nothing and leaves no plaintext copy                                                                        | IMPORT-1 to IMPORT-13           |
+| Sync does not trust the remote    | A tampered, rolled-back, or divergent remote never overwrites local data silently                                               | SYNC-1 to SYNC-14           |
+| Limits are visible                | Every limit listed in the threat model is stated in the README                                                                  | HYGIENE-7 to HYGIENE-14           |
+| Routine use is quick              | Local list, search, add, and save times are measured at 100, 1,000, and 10,000 records, with key derivation reported separately | BUILD-1 to BUILD-4           |
 
 ## Constraints
 
@@ -123,13 +123,13 @@ Each criterion maps to requirements that make it testable.
 
 ## After the MLP
 
-- Opt-in unlock agent ([unlock-agent](decisions/unlock-agent.md), Requirement 21, [#33](https://github.com/vixygrey/briarcrypt/issues/33)).
-- KDBX 4 export and sync target, so KeePass clients on phones and desktops can use Briarcrypt secrets ([kdbx-export-and-sync-target](decisions/kdbx-export-and-sync-target.md), Requirement 22, [#37](https://github.com/vixygrey/briarcrypt/issues/37)).
-- Opt-in offline recovery key ([offline-recovery-key](decisions/offline-recovery-key.md), Requirement 23, [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
+- Opt-in unlock agent ([unlock-agent](decisions/unlock-agent.md), AGENT-1 to AGENT-14, [#33](https://github.com/vixygrey/briarcrypt/issues/33)).
+- KDBX 4 export and sync target, so KeePass clients on phones and desktops can use Briarcrypt secrets ([kdbx-export-and-sync-target](decisions/kdbx-export-and-sync-target.md), KDBX-1 to KDBX-15, [#37](https://github.com/vixygrey/briarcrypt/issues/37)).
+- Opt-in offline recovery key ([offline-recovery-key](decisions/offline-recovery-key.md), RECOVERY-1 to RECOVERY-9, [#41](https://github.com/vixygrey/briarcrypt/issues/41)).
 - Passkey authenticator bridge ([passkey-scope](decisions/passkey-scope.md), [#34](https://github.com/vixygrey/briarcrypt/issues/34)).
 - Replace the `git` executable with gitoxide for sync once it meets the criteria in [git-sync](decisions/git-sync.md) (reviewed at least every six months, [#35](https://github.com/vixygrey/briarcrypt/issues/35)).
 - FIPS-approved cryptography assessment ([#28](https://github.com/vixygrey/briarcrypt/issues/28)).
 
 ## Related documents
 
-[Requirements](requirements.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [Vault format](vault-format.md), [Decision records](decisions/README.md).
+[Requirements](requirements/README.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [Vault format](vault-format.md), [Decision records](decisions/README.md).

@@ -37,7 +37,7 @@ body:
     id: requirements
     attributes:
       label: Requirements
-      description: The criteria from docs/requirements.md this satisfies, for example `3.6`, or "none apply".
+      description: The requirement IDs from docs/requirements/ this satisfies, for example `STORE-6`, or "none apply".
   - type: textarea
     id: verification
     attributes:

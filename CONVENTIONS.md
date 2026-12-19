@@ -23,9 +23,9 @@ The merge commit leaves the branch's commits as they are, so each signed, atomic
 
 ## Specifications and decisions
 
-Product intent lives in `docs/`: [vision](docs/vision.md), [requirements](docs/requirements.md), [design](docs/design.md), [tasks](docs/tasks.md), and the [threat model](docs/threat-model.md).
-Requirements are numbered, and each acceptance criterion has an `N.M` number.
-Every issue and pull request cites the criteria it satisfies.
+Product intent lives in `docs/`: [vision](docs/vision.md), [requirements](docs/requirements/README.md), [design](docs/design.md), [tasks](docs/tasks.md), and the [threat model](docs/threat-model.md).
+Requirements live in areas in `docs/requirements/`, each with an ID such as `STORE-6`.
+Every issue and pull request cites the requirement IDs it satisfies.
 A change that alters behavior updates the requirement, the design, and the plan in the same pull request.
 
 Design decisions are recorded as topic files in `docs/decisions/`, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out, and listed in the [index](docs/decisions/README.md).

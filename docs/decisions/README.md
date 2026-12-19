@@ -8,26 +8,26 @@ To add one, copy [_template.md](_template.md) to `<topic>.md`, then run `hedgewi
 
 | Topic | Area | Scope | Status |
 | :--- | :--- | :--- | :--- |
-| [Atomic vault updates](atomic-vault-updates.md) | vault | repo | Accepted |
+| [Atomic vault updates](atomic-vault-updates.md) | persistence | repo | Accepted |
 | [CLI input, sessions, and configuration](cli-input-sessions-and-config.md) | cli | repo | Accepted |
 | [Clipboard clearing](clipboard-clearing.md) | clipboard | repo | Accepted |
 | [Crate structure and dependencies](crate-structure-and-dependencies.md) | build | repo | Accepted |
 | [Decision gates](decision-gates.md) | process | repo | Accepted |
-| [Encrypted vault format](encrypted-vault-format.md) | vault | repo | Accepted |
+| [Encrypted vault format](encrypted-vault-format.md) | format | repo | Accepted |
 | [Git sync](git-sync.md) | sync | repo | Accepted |
-| [Hardware credential unlock](hardware-unlock.md) | crypto | repo | Accepted |
+| [Hardware credential unlock](hardware-unlock.md) | hardware | repo | Accepted |
 | [Import adapters](import-adapters.md) | import | repo | Accepted |
-| [KDBX export and sync target](kdbx-export-and-sync-target.md) | sync | repo | Proposed |
-| [Linux is the only MLP platform](linux-first.md) | platform | repo | Accepted |
-| [Opt-in offline recovery key](offline-recovery-key.md) | crypto | repo | Proposed |
+| [KDBX export and sync target](kdbx-export-and-sync-target.md) | kdbx | repo | Proposed |
+| [Linux is the only MLP platform](linux-first.md) | build | repo | Accepted |
+| [Opt-in offline recovery key](offline-recovery-key.md) | recovery | repo | Proposed |
 | [One-time password support](otp-support.md) | otp | repo | Accepted |
 | [Passkey scope](passkey-scope.md) | passkeys | repo | Accepted |
 | [Password and passphrase generation](password-generation.md) | generator | repo | Accepted |
-| [Password key wrapping](password-key-wrapping.md) | crypto | repo | Accepted |
-| [Snapshot and record schema](record-schema.md) | vault | repo | Accepted |
+| [Password key wrapping](password-key-wrapping.md) | unlock | repo | Accepted |
+| [Snapshot and record schema](record-schema.md) | records | repo | Accepted |
 | [The TUI uses the Estate palette](tui-estate-palette.md) | tui | repo | Accepted |
-| [Optional unlock agent](unlock-agent.md) | cli | repo | Proposed |
-| [Vault rekeying](vault-rekeying.md) | crypto | repo | Accepted |
+| [Optional unlock agent](unlock-agent.md) | agent | repo | Proposed |
+| [Vault rekeying](vault-rekeying.md) | unlock | repo | Accepted |
 
 <!-- /tend:topics -->
 

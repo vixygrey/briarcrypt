@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-16
-area: platform
+area: build
 scope: repo
 ---
 

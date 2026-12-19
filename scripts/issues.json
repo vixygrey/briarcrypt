@@ -21,12 +21,12 @@
       ],
       "scope": "Create the `briarcrypt-core` and `briarcrypt` workspace and the test seams, then implement the strict envelope codec (`key_epoch`, slot list, and 132-byte password slot with key commitment), NFC password normalization, key derivation and HKDF key commitment/wrapping, vault creation, unlock, password change (with optional KDF upgrade), `rekey` (DEK rotation), offline password-strength warnings, and the store: permissions, lock, encrypted backup, atomic publication, and explicit recovery. The hardware slot body is added by the hardware unlock issue.",
       "acceptance": [
-        "A new vault unlocks with its password (in any canonically equivalent NFC/NFD form). A wrong password, key-commitment mismatch, corrupted wrapping, and a failed payload tag all return the same Unlock_Failure (1.4, 1.5).",
-        "`rekey` generates a fresh DEK, increments `key_epoch`, drops hardware slots, and rejects the old password and old DEK (1.10).",
-        "The decoder rejects malformed, oversized, `key_epoch == 0`, or out-of-bounds input before allocating memory or deriving a key (1.12, 2.2, 2.3, 12.8).",
-        "A crash or injected failure at any step of a save leaves a complete authenticated generation, and a failure is never reported as saved (3.5 to 3.8).",
-        "No plaintext secret or password appears in any vault directory file at any point of a save (1.6, 2.6, 3.13).",
-        "`briarcrypt-core` builds without terminal dependencies, `rust-version` and `rust-toolchain.toml` are pinned, and CI runs `cargo deny` (8.6, 17.4, 17.7)."
+        "A new vault unlocks with its password (in any canonically equivalent NFC/NFD form). A wrong password, key-commitment mismatch, corrupted wrapping, and a failed payload tag all return the same Unlock_Failure (UNLOCK-4, UNLOCK-5).",
+        "`rekey` generates a fresh DEK, increments `key_epoch`, drops hardware slots, and rejects the old password and old DEK (UNLOCK-10).",
+        "The decoder rejects malformed, oversized, `key_epoch == 0`, or out-of-bounds input before allocating memory or deriving a key (UNLOCK-12, FORMAT-2, FORMAT-3, HW-8).",
+        "A crash or injected failure at any step of a save leaves a complete authenticated generation, and a failure is never reported as saved (STORE-5 to STORE-8).",
+        "No plaintext secret or password appears in any vault directory file at any point of a save (UNLOCK-6, FORMAT-6, STORE-13).",
+        "`briarcrypt-core` builds without terminal dependencies, `rust-version` and `rust-toolchain.toml` are pinned, and CI runs `cargo deny` (TUI-6, BUILD-8, BUILD-11)."
       ],
       "verification": "Run Properties 2 to 9 and the example and golden vector tests, the fault-injection tests for every step of the publication sequence, `cargo deny check`, and a build of `briarcrypt-core` alone.",
       "depends_on": [
@@ -54,10 +54,10 @@
       ],
       "scope": "Implement the six record kinds (including `ssh_key`, separate 4 KiB `description` and 64 KiB `notes`, unique `custom_fields`, `group:` tag rule, login-attached `otp`, 20-entry `password_history` on `login` and `api_key`, and immutable 16-byte record IDs) with validation and the strict snapshot schema (including the authenticated `revision`), `apply` for add, edit (with optimistic concurrency checks), and delete, name and hex-prefix record resolution, NFC case-insensitive substring search, and the password and passphrase generator with the vendored EFF word list.",
       "acceptance": [
-        "All six record kinds, `notes`, `custom_fields`, and `password_history` validate and survive an encrypted save and reload with exact secret bytes and immutable 16-byte IDs (4.1 to 4.10, 5.1, 5.2).",
-        "Edit and delete affect only the selected record, stale edits fail with a conflict error instead of overwriting concurrent changes, and lookup by name or hex ID prefix reports ambiguous matches cleanly (5.2 to 5.5).",
-        "Search matches by NFC case-insensitive substring across name, tags, description, notes, custom field names, username, URLs, service, issuer, account, relying party ID, display name, and SSH fingerprint by decrypting in memory, with no plaintext index on disk (5.6, 5.7).",
-        "Generated passwords and passphrases satisfy their request, and invalid requests are rejected (6.1 to 6.9)."
+        "All six record kinds, `notes`, `custom_fields`, and `password_history` validate and survive an encrypted save and reload with exact secret bytes and immutable 16-byte IDs (RECORD-1 to RECORD-10, MANAGE-1, MANAGE-2).",
+        "Edit and delete affect only the selected record, stale edits fail with a conflict error instead of overwriting concurrent changes, and lookup by name or hex ID prefix reports ambiguous matches cleanly (MANAGE-2 to MANAGE-5).",
+        "Search matches by NFC case-insensitive substring across name, tags, description, notes, custom field names, username, URLs, service, issuer, account, relying party ID, display name, and SSH fingerprint by decrypting in memory, with no plaintext index on disk (MANAGE-6, MANAGE-7).",
+        "Generated passwords and passphrases satisfy their request, and invalid requests are rejected (GEN-1 to GEN-9)."
       ],
       "verification": "Run Properties 1, 10, 11, 12, and 23, the golden vectors for each record kind, and the word list integrity test.",
       "depends_on": [
@@ -82,11 +82,11 @@
       ],
       "scope": "Resolve configuration with the documented precedence, then expose vault and record operations through the CLI (including `rekey`, `exec`, batch `get --json`, and TTY stdout guard on `get`) with secure input, single-stdin enforcement, distinct exit codes, versioned JSON output, redacted secret types, static shell completions, and a manual page.",
       "acceptance": [
-        "No command accepts a password or secret value as an argument, scripted input works through stdin or a file descriptor, and assigning more than one input to stdin fails with a usage error (7.2).",
-        "Raw `get` refuses to print to a TTY without `--reveal`; otherwise stdout carries only the requested value, diagnostics go to stderr, and each failure category has its own exit code (7.3, 7.5).",
-        "`get --json` accepts multiple record selectors in one unlock, and `exec` runs a single child process with requested secrets in its environment (7.4, 7.9).",
-        "Errors and debug output never contain a secret, and shell completions are static (7.6, 7.8, 15.4).",
-        "Configuration follows command line, environment, Config file, then defaults (18.1)."
+        "No command accepts a password or secret value as an argument, scripted input works through stdin or a file descriptor, and assigning more than one input to stdin fails with a usage error (CLI-2).",
+        "Raw `get` refuses to print to a TTY without `--reveal`; otherwise stdout carries only the requested value, diagnostics go to stderr, and each failure category has its own exit code (CLI-3, CLI-5).",
+        "`get --json` accepts multiple record selectors in one unlock, and `exec` runs a single child process with requested secrets in its environment (CLI-4, CLI-9).",
+        "Errors and debug output never contain a secret, and shell completions are static (CLI-6, CLI-8, HYGIENE-4).",
+        "Configuration follows command line, environment, Config file, then defaults (CLI-10)."
       ],
       "verification": "Run Properties 17, 18, and 19 and `assert_cmd` integration tests for every command, wrong credentials, and missing records.",
       "depends_on": [
@@ -109,10 +109,10 @@
       ],
       "scope": "Implement the unlock screen, the record list with search, the detail view with masking, add, edit, and delete, an auto-lock timer, clipboard copy through the shared service, and resize-safe drafts.",
       "acceptance": [
-        "List, search, view, add, edit, and delete work by keyboard (8.2).",
-        "Secret values are masked until the user reveals them (8.3).",
-        "The terminal is restored after a normal exit and after a panic (8.5).",
-        "The vault locks and discards keys after the auto-lock timeout (8.4)."
+        "List, search, view, add, edit, and delete work by keyboard (TUI-2).",
+        "Secret values are masked until the user reveals them (TUI-3).",
+        "The terminal is restored after a normal exit and after a panic (TUI-5).",
+        "The vault locks and discards keys after the auto-lock timeout (TUI-4)."
       ],
       "verification": "Run TUI tests with the `ratatui` test backend and drive the interface in a PTY.",
       "depends_on": [
@@ -135,10 +135,10 @@
       ],
       "scope": "Implement the shared Clipboard_Service and backend trait, the Linux X11/Wayland (zeroizing selection-owner watcher) backends, and `briarcrypt copy`. The default interval is 45 seconds and configurable within 5 to 600 seconds.",
       "acceptance": [
-        "The copied value is cleared at the deadline only if the clipboard still holds it, and a newer value is never cleared (9.2, 9.3).",
-        "A CLI copy is still cleared after the process exits, or the CLI says it cannot and refuses in non-interactive mode without `--allow-no-clear` (9.4, 9.9).",
-        "Frontends show the deadline and the clipboard-history limitation (9.5).",
-        "Per-platform limits are recorded for the README (17.2)."
+        "The copied value is cleared at the deadline only if the clipboard still holds it, and a newer value is never cleared (CLIP-2, CLIP-3).",
+        "A CLI copy is still cleared after the process exits, or the CLI says it cannot and refuses in non-interactive mode without `--allow-no-clear` (CLIP-4, CLIP-9).",
+        "Frontends show the deadline and the clipboard-history limitation (CLIP-5).",
+        "Per-platform limits are recorded for the README (BUILD-6)."
       ],
       "verification": "Run Properties 15 and 16 with a fake backend, and platform integration tests on Linux for copy, clear, and external overwrite.",
       "depends_on": [
@@ -160,10 +160,10 @@
       ],
       "scope": "Implement the hardware slot type, enrollment, hardware unlock, and removal rules on top of the multi-slot envelope, with an emulator for CI and a manual checklist for physical devices.",
       "acceptance": [
-        "An enrolled device unlocks the vault, and the DEK and format version do not change through enrollment or removal (12.1, 12.3, 12.7).",
-        "The password slot cannot be removed, so the vault always has an unlock method (12.4).",
-        "A lost device is handled by unlocking with the password and enrolling a replacement (12.5).",
-        "An absent device is reported and the password is offered (12.6)."
+        "An enrolled device unlocks the vault, and the DEK and format version do not change through enrollment or removal (HW-1, HW-3, HW-7).",
+        "The password slot cannot be removed, so the vault always has an unlock method (HW-4).",
+        "A lost device is handled by unlocking with the password and enrolling a replacement (HW-5).",
+        "An absent device is reported and the password is offered (HW-6)."
       ],
       "verification": "Run Property 22, the emulator integration tests, and the manual hardware checklist on Linux.",
       "depends_on": [
@@ -186,10 +186,10 @@
       ],
       "scope": "Implement HOTP and TOTP per RFC 4226 and RFC 6238 with SHA-1, SHA-256, and SHA-512, `otpauth://` parsing and serialization, HOTP counter persistence before display, and remaining-time display in both frontends.",
       "acceptance": [
-        "Seeds are stored only inside the encrypted snapshot, either as a standalone `otp` record or embedded on a `login` record (10.1, 10.9).",
-        "Published test vectors match for TOTP and HOTP (10.2, 10.3).",
-        "Time-step boundaries and remaining seconds are defined and tested (10.7, 10.8).",
-        "Malformed URIs and seeds are rejected without echoing the seed (10.6)."
+        "Seeds are stored only inside the encrypted snapshot, either as a standalone `otp` record or embedded on a `login` record (OTP-1, OTP-9).",
+        "Published test vectors match for TOTP and HOTP (OTP-2, OTP-3).",
+        "Time-step boundaries and remaining seconds are defined and tested (OTP-7, OTP-8).",
+        "Malformed URIs and seeds are rejected without echoing the seed (OTP-6)."
       ],
       "verification": "Run the RFC test vectors, Properties 13 and 14, and the HOTP counter persistence test.",
       "depends_on": [
@@ -211,9 +211,9 @@
       ],
       "scope": "Validate and store passkey records, add them from a JSON document on a file or standard input, and list and delete them without ever displaying private key material. Briarcrypt does not sign in with passkeys in the MLP.",
       "acceptance": [
-        "A passkey record stores the relying party ID, user handle, credential ID, display name, and private key only inside the encrypted snapshot (11.1).",
-        "Listing shows relying party ID, display name, and creation time, and never private key material (11.2, 11.3).",
-        "Incomplete or malformed records are rejected and leave the vault unchanged (11.5, 11.6)."
+        "A passkey record stores the relying party ID, user handle, credential ID, display name, and private key only inside the encrypted snapshot (PASSKEY-1).",
+        "Listing shows relying party ID, display name, and creation time, and never private key material (PASSKEY-2, PASSKEY-3).",
+        "Incomplete or malformed records are rejected and leave the vault unchanged (PASSKEY-5, PASSKEY-6)."
       ],
       "verification": "Run example tests for store, add from JSON, list, delete, and rejection of malformed records.",
       "depends_on": [
@@ -236,10 +236,10 @@
       ],
       "scope": "Implement the `ImportPlan`, all-or-nothing application, duplicate detection, and dry run, then the adapters for Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and Apple Passwords (CSV), mapping login-attached OTP seeds, custom fields, 64 KiB item `notes`, 20-entry `password_history`, and SSH keys with strict CSV parsing and bounded in-memory archive reading.",
       "acceptance": [
-        "Each supported format imports its supported records and maps custom fields, item notes, password history, login OTP seeds, and SSH keys into the v1 schema (13.1, 13.13).",
-        "An import is all or nothing, and malformed input leaves the vault unchanged (13.2 to 13.4).",
-        "Unsupported fields and items are reported with names and counts but no values, and duplicates are reported without overwriting (13.5, 13.9, 13.12).",
-        "No plaintext intermediate file is created, and the CLI reminds the user to dispose of the export (13.6 to 13.8)."
+        "Each supported format imports its supported records and maps custom fields, item notes, password history, login OTP seeds, and SSH keys into the v1 schema (IMPORT-1, IMPORT-13).",
+        "An import is all or nothing, and malformed input leaves the vault unchanged (IMPORT-2 to IMPORT-4).",
+        "Unsupported fields and items are reported with names and counts but no values, and duplicates are reported without overwriting (IMPORT-5, IMPORT-9, IMPORT-12).",
+        "No plaintext intermediate file is created, and the CLI reminds the user to dispose of the export (IMPORT-6 to IMPORT-8)."
       ],
       "verification": "Run Property 20, fixture tests per provider using synthetic exports, and malformed, duplicate, and dry-run cases.",
       "depends_on": [
@@ -261,8 +261,8 @@
       ],
       "scope": "The git-sync record settled the sync design. This issue implements its foundations: the `GitTransport` trait with the `GitCli` implementation and a test fake, and handling of the local `vault.rsk.base` file under the store lock and atomic path.",
       "acceptance": [
-        "Git is reached only through the transport trait, with arguments passed directly and no force-push (14.9, 14.11, 14.12).",
-        "Only `vault.rsk` and designated artifacts can be transferred. The Backup_File, lock file, temporary files, the base file, and Config never are (14.2, 14.3).",
+        "Git is reached only through the transport trait, with arguments passed directly and no force-push (SYNC-9, SYNC-11, SYNC-12).",
+        "Only `vault.rsk` and designated artifacts can be transferred. The Backup_File, lock file, temporary files, the base file, and Config never are (SYNC-2, SYNC-3).",
         "`vault.rsk.base` is written under `vault.lock` with mode 0600 and survives password changes."
       ],
       "verification": "Run transport trait tests with the fake, `GitCli` tests against a local bare repository, and the base file write tests.",
@@ -285,11 +285,11 @@
       ],
       "scope": "Implement `briarcrypt sync` and `briarcrypt sync clone`: authenticate fetched snapshots, verify `key_epoch` and handle rekey transitions across peers, three-way merge by record `id` against the base file (with automatic monotonic HOTP counter merge), merge the wrapping slot list as one unit with a user notice on remote changes, report conflicts, warn on rollback, publish through the standard path, and push.",
       "acceptance": [
-        "While sync is disabled, Briarcrypt makes no Git or network call (14.1).",
-        "`sync clone` warns about the absence of a local checkpoint and writes `vault.rsk` and `vault.rsk.base` only after authentication succeeds (14.13).",
-        "A snapshot at the current epoch that fails authentication or has a lower `key_epoch` is rejected and the local vault is unchanged; a higher `key_epoch` prompts for the new Master_Password and merges unsynced local changes into the new epoch (14.4, 14.6, 14.7, 14.14).",
-        "Divergent edits produce a reported conflict and never a silent winner (except HOTP-counter-only advancement), and remote slot-list updates notify the user (14.5, 14.10).",
-        "A remote at the same epoch with a lower revision than the base file triggers a warning and needs confirmation (14.6)."
+        "While sync is disabled, Briarcrypt makes no Git or network call (SYNC-1).",
+        "`sync clone` warns about the absence of a local checkpoint and writes `vault.rsk` and `vault.rsk.base` only after authentication succeeds (SYNC-13).",
+        "A snapshot at the current epoch that fails authentication or has a lower `key_epoch` is rejected and the local vault is unchanged; a higher `key_epoch` prompts for the new Master_Password and merges unsynced local changes into the new epoch (SYNC-4, SYNC-6, SYNC-7, SYNC-14).",
+        "Divergent edits produce a reported conflict and never a silent winner (except HOTP-counter-only advancement), and remote slot-list updates notify the user (SYNC-5, SYNC-10).",
+        "A remote at the same epoch with a lower revision than the base file triggers a warning and needs confirmation (SYNC-6)."
       ],
       "verification": "Run Property 21 and the two-clone integration tests with local bare repositories for `sync clone`, tampering, rollback, divergent edits, HOTP counter merge, remote password change, rekey across peers, and the first-sync case with no base.",
       "depends_on": [
@@ -311,8 +311,8 @@
       ],
       "scope": "Review the implemented code paths for secret disclosure through logs, arguments, terminal state, import exports, memory lifetime, and clipboard history. Publish the limitations in the README and update the threat model.",
       "acceptance": [
-        "Confirmed leaks are fixed with regression tests (15.1).",
-        "The README states every limitation in Requirement 19 (19.1 to 19.8), including DEK re-wrapping vs. `rekey`, `exec` child environment exposure, export disposal, and clipboard history.",
+        "Confirmed leaks are fixed with regression tests (HYGIENE-1).",
+        "The README states every limitation in HYGIENE-7 to HYGIENE-14 (HYGIENE-7 to HYGIENE-14), including DEK re-wrapping vs. `rekey`, `exec` child environment exposure, export disposal, and clipboard history.",
         "Findings and decisions are linked to issues or decision records, and `docs/threat-model.md` is current."
       ],
       "verification": "Run the security regression checks, grep the codebase for `expose()` call sites, and review the README and threat model.",
@@ -335,9 +335,9 @@
       ],
       "scope": "Benchmark unlock, list, search, add, and save at 100, 1,000, and 10,000 records with key derivation reported separately, publish results and platform support, and document recovery procedures.",
       "acceptance": [
-        "Benchmarks have reproducible inputs and recorded results with the machine described (16.1 to 16.3).",
-        "Linux capabilities and limitations are documented (17.1, 17.2).",
-        "CI runs the tests on Linux (17.6).",
+        "Benchmarks have reproducible inputs and recorded results with the machine described (BUILD-1 to BUILD-3).",
+        "Linux capabilities and limitations are documented (BUILD-5, BUILD-6).",
+        "CI runs the tests on Linux (BUILD-10).",
         "Recovery procedures cover interrupted writes and lost unlock factors."
       ],
       "verification": "Run `cargo bench` at a reduced scale and validate the recovery instructions by following them.",
@@ -360,9 +360,9 @@
       ],
       "scope": "Freeze format version 1 with golden vector files for every record kind, then package the application with SHA-256 checksums, cryptographic signatures, and build provenance attestation, and provide installation, supported-platform, migration, and security guidance after the prerequisite features are verified.",
       "acceptance": [
-        "Format version 1 is frozen after the hardware slot details are confirmed (2.1, 2.9).",
-        "Release artifacts, SHA-256 checksums, cryptographic signatures, and build provenance attestation are produced from CI (17.8).",
-        "User documentation covers installation, encrypted sync, import, unlock recovery, and known limitations (19.4).",
+        "Format version 1 is frozen after the hardware slot details are confirmed (FORMAT-1, FORMAT-9).",
+        "Release artifacts, SHA-256 checksums, cryptographic signatures, and build provenance attestation are produced from CI (BUILD-12).",
+        "User documentation covers installation, encrypted sync, import, unlock recovery, and known limitations (HYGIENE-10).",
         "The release checklist links to passing verification and open known issues."
       ],
       "verification": "Perform a release smoke test on Linux and review the artifacts.",
@@ -450,11 +450,11 @@
         "15.2",
         "15.3"
       ],
-      "scope": "The unlock-agent record proposes an opt-in, off-by-default agent that holds only the DEK for a limited time and performs operations for the CLI. It is specified now and built after the beta. The record needs benchmark results and beta feedback before it can be accepted. Requirement 21 is the contract.",
+      "scope": "The unlock-agent record proposes an opt-in, off-by-default agent that holds only the DEK for a limited time and performs operations for the CLI. It is specified now and built after the beta. The record needs benchmark results and beta feedback before it can be accepted. AGENT-1 to AGENT-14 is the contract.",
       "acceptance": [
         "The unlock-agent record is accepted after the benchmark results (#22) and beta feedback, and the threat model lists the agent as an accepted limit.",
-        "The agent holds only the DEK and the vault path, enforces the peer user ID and socket directory rules, and exits at the idle and absolute limits (21.2 to 21.8).",
-        "Changing the password, enrolling or removing a hardware credential, and restoring a backup still require the password (21.12)."
+        "The agent holds only the DEK and the vault path, enforces the peer user ID and socket directory rules, and exits at the idle and absolute limits (AGENT-2 to AGENT-8).",
+        "Changing the password, enrolling or removing a hardware credential, and restoring a backup still require the password (AGENT-12)."
       ],
       "verification": "Run the integration tests on Linux for socket checks, expiry with an injected clock, lock, version mismatch, concurrent CLI and agent writes, and fallback prompting, plus the protocol fuzz target.",
       "depends_on": [
@@ -502,7 +502,7 @@
       "acceptance": [
         "Each review is recorded in this issue with the date, the gitoxide version, and which criteria are met.",
         "When all five criteria hold, the git-sync record is updated to record the evaluation and adoption.",
-        "A `gix` backend passes the same sync integration tests as `GitCli` unchanged, then becomes the default (14.12)."
+        "A `gix` backend passes the same sync integration tests as `GitCli` unchanged, then becomes the default (SYNC-12)."
       ],
       "verification": "Run the shared sync integration tests against each transport backend, and run `cargo deny` on the new dependency tree.",
       "depends_on": [
@@ -523,11 +523,11 @@
         "18.2",
         "18.3"
       ],
-      "scope": "The kdbx-export-and-sync-target record proposes a post-MLP KDBX 4 bridge so mobile and desktop KeePass clients (such as KeePassDX, Strongbox, and KeePassXC) can open and edit Briarcrypt secrets without a Briarcrypt mobile app. The version 1 record schema in docs/vault-format.md already includes the fields and immutable 16-byte IDs required for a one-to-one mapping. Stage 1 delivers one-way encrypted KDBX 4 export (`briarcrypt export kdbx`). Stage 2 reads changes back (`briarcrypt import kdbx`) with a three-way merge by entry UUID against a local encrypted `KDBX_Base` file. Requirement 22 is the contract.",
+      "scope": "The kdbx-export-and-sync-target record proposes a post-MLP KDBX 4 bridge so mobile and desktop KeePass clients (such as KeePassDX, Strongbox, and KeePassXC) can open and edit Briarcrypt secrets without a Briarcrypt mobile app. The version 1 record schema in docs/vault-format.md already includes the fields and immutable 16-byte IDs required for a one-to-one mapping. Stage 1 delivers one-way encrypted KDBX 4 export (`briarcrypt export kdbx`). Stage 2 reads changes back (`briarcrypt import kdbx`) with a three-way merge by entry UUID against a local encrypted `KDBX_Base` file. KDBX-1 to KDBX-15 is the contract.",
       "acceptance": [
-        "The kdbx-export-and-sync-target record is accepted with confirmed KeePassXC and KeePassDX field mappings, vault marker, and threat model updates (19.1, 22.1).",
-        "Stage 1 exports an unlocked vault to a KDBX 4 file (ChaCha20, Argon2id at or above the vault's creation defaults, inner protected stream for secrets) via atomic rename without modifying the vault, using each record ID as the entry UUID (22.1 to 22.9).",
-        "Stage 2 authenticates a KDBX 4 file before reading entries, performs a three-way merge by entry UUID against the DEK-encrypted `KDBX_Base`, reports conflicts without choosing a winner, and preserves unrepresentable KDBX data when rewriting (22.10 to 22.15)."
+        "The kdbx-export-and-sync-target record is accepted with confirmed KeePassXC and KeePassDX field mappings, vault marker, and threat model updates (HYGIENE-7, KDBX-1).",
+        "Stage 1 exports an unlocked vault to a KDBX 4 file (ChaCha20, Argon2id at or above the vault's creation defaults, inner protected stream for secrets) via atomic rename without modifying the vault, using each record ID as the entry UUID (KDBX-1 to KDBX-9).",
+        "Stage 2 authenticates a KDBX 4 file before reading entries, performs a three-way merge by entry UUID against the DEK-encrypted `KDBX_Base`, reports conflicts without choosing a winner, and preserves unrepresentable KDBX data when rewriting (KDBX-10 to KDBX-15)."
       ],
       "verification": "Run the KDBX bridge property tests, interoperability tests opening exported files with `keepassxc-cli` in CI, manual KeePassDX verification, and the KDBX reader fuzz target.",
       "depends_on": [
@@ -550,12 +550,12 @@
         "19.1",
         "19.2"
       ],
-      "scope": "The offline-recovery-key record proposes an opt-in, off-by-default 256-bit offline recovery key for users who want a backup against forgetting the Master_Password without a hardware key. Format version 1 reserves slot type 3 (120-byte body) in docs/vault-format.md so this feature needs no format version 2 migration. The recovery key is generated from the OS RNG, displayed once with an embedded checksum, wraps the DEK with a 32-byte HKDF key commitment, resets a forgotten Master_Password while consuming the recovery slot, and is cleared on `briarcrypt rekey`. Requirement 23 is the contract.",
+      "scope": "The offline-recovery-key record proposes an opt-in, off-by-default 256-bit offline recovery key for users who want a backup against forgetting the Master_Password without a hardware key. Format version 1 reserves slot type 3 (120-byte body) in docs/vault-format.md so this feature needs no format version 2 migration. The recovery key is generated from the OS RNG, displayed once with an embedded checksum, wraps the DEK with a 32-byte HKDF key commitment, resets a forgotten Master_Password while consuming the recovery slot, and is cleared on `briarcrypt rekey`. RECOVERY-1 to RECOVERY-9 is the contract.",
       "acceptance": [
-        "The offline-recovery-key record is accepted with the chosen human-readable encoding, checksum, and threat model updates (19.1, 23.1).",
-        "Enrolling a recovery key writes a type 3 slot after Master_Password authentication and displays the key only once without persisting it anywhere (23.2, 23.3).",
-        "`recovery reset-password` verifies the checksum and key commitment, replaces the password slot at index 0, removes the consumed recovery slot, and returns Unlock_Failure on a wrong key (23.4, 23.5, 23.6).",
-        "`recovery disable` and `rekey` remove any type 3 recovery slot, and sync notifies the user when a remote slot-list change modifies the recovery slot (23.7, 23.8, 23.9)."
+        "The offline-recovery-key record is accepted with the chosen human-readable encoding, checksum, and threat model updates (HYGIENE-7, RECOVERY-1).",
+        "Enrolling a recovery key writes a type 3 slot after Master_Password authentication and displays the key only once without persisting it anywhere (RECOVERY-2, RECOVERY-3).",
+        "`recovery reset-password` verifies the checksum and key commitment, replaces the password slot at index 0, removes the consumed recovery slot, and returns Unlock_Failure on a wrong key (RECOVERY-4, RECOVERY-5, RECOVERY-6).",
+        "`recovery disable` and `rekey` remove any type 3 recovery slot, and sync notifies the user when a remote slot-list change modifies the recovery slot (RECOVERY-7, RECOVERY-8, RECOVERY-9)."
       ],
       "verification": "Run the recovery-key property tests (round-trip password reset, single-use slot consumption, wrong-key Unlock_Failure, and `rekey` slot removal) and CLI integration tests.",
       "depends_on": [

@@ -19,7 +19,8 @@ Update this section as soon as that stops being true.
 | :--- | :--- |
 | Anything | The index in [docs/decisions/](docs/decisions/), and the estate-wide rules in [Muniment's decision records](https://github.com/vixygrey/muniment/tree/main/docs/decisions) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
-| Behavior or a command | The [requirements](docs/requirements.md) and the [design](docs/design.md) |
+| Behavior or a command | The area in [docs/requirements/](docs/requirements/README.md) that governs it, and the [design](docs/design.md) |
+| Code an anchored requirement area's `paths` name | That area: change it in the same pull request, as [docs/requirements/](docs/requirements/README.md) describes |
 | The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/vault-format.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
 | Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
 | Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
@@ -35,7 +36,7 @@ Documents are layered; derived documents must never contradict their sources.
 1. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out.
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    Format version 1 stays open until the beta tag ([encrypted-vault-format](docs/decisions/encrypted-vault-format.md)), and [decision-gates](docs/decisions/decision-gates.md) sets when a record is needed and when implementation may start.
-2. [`docs/requirements.md`](docs/requirements.md): numbered, testable acceptance criteria (`N.M`), settled by the decisions.
+2. [`docs/requirements/<area>.md`](docs/requirements/README.md): testable requirements with IDs such as `STORE-6`, each naming its test, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out, settled by the decisions.
 3. [`docs/vault-format.md`](docs/vault-format.md), [`docs/design.md`](docs/design.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
 4. [`docs/tasks.md`](docs/tasks.md), then everything else: the plan, the other documents, and the code.
 
@@ -145,7 +146,7 @@ Every change, including documentation, starts with a GitHub issue.
 
 1. **Open or find the issue first.**
    File it with the form that fits: Grievance (bug report), Petition (feature request), or Writ (planned work).
-   It states the problem, why it matters, the acceptance criteria, the requirement criteria it satisfies (for example `3.6`), and the decision records it touches.
+   It states the problem, why it matters, the acceptance criteria, the requirement IDs it satisfies (for example `STORE-6`), and the decision records it touches.
    An implementation issue starts only once every decision record it depends on is accepted.
 2. **Agree on the approach** in the issue when the change involves a design choice, before writing code.
 3. **Branch from `main`** using the issue number in the branch name.
@@ -184,7 +185,7 @@ Refs: #<issue>
 ### Pull requests
 
 - **Title:** a Conventional Commit summary.
-- **Body:** `Closes #N`; what changed and why; the requirement criteria it satisfies; the decision records affected; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened.
+- **Body:** `Closes #N`; what changed and why; the requirement IDs it satisfies; the decision records affected; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened.
   The pull request template has a heading for each.
 - **Size:** small enough to review in one sitting.
 - **Land** with GitHub's **Create a merge commit** button, the only merge method the repository allows:

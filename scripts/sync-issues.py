@@ -99,12 +99,12 @@ def render(issue, tasks, repo):
         lines.append(f"- [{'x' if task['done'] else ' '}] **{task_id}** {task['title']}")
         if task["requirements"]:
             lines.append(f"  - Requirements: {task['requirements']}")
-            criteria += re.findall(r"\d+\.\d+", task["requirements"])
+            criteria += re.findall(r"[A-Z]+-\d+", task["requirements"])
         lines += [f"  - {note}" for note in task["notes"]]
     parts.append("## Slices\n" + "\n".join(lines))
     if criteria:
-        unique = sorted(set(criteria), key=lambda c: tuple(map(int, c.split("."))))
-        parts.append(f"## Requirements\nCriteria from [`docs/requirements.md`]({blob}/docs/requirements.md): "
+        unique = list(dict.fromkeys(criteria))
+        parts.append(f"## Requirements\nFrom the areas in [`docs/requirements/`]({blob}/docs/requirements/README.md): "
                      + ", ".join(unique) + ".")
     if issue["decisions"]:
         entries = []
@@ -116,7 +116,7 @@ def render(issue, tasks, repo):
     parts.append("## Acceptance criteria\n" + "\n".join(f"- [ ] {item}" for item in issue["acceptance"]))
     parts.append(f"## Verification\n{issue['verification']}")
     parts.append("## References\n"
-                 f"- [Vision]({blob}/docs/vision.md)\n- [Requirements]({blob}/docs/requirements.md)\n"
+                 f"- [Vision]({blob}/docs/vision.md)\n- [Requirements]({blob}/docs/requirements/README.md)\n"
                  f"- [Design]({blob}/docs/design.md)\n- [Threat model]({blob}/docs/threat-model.md)\n"
                  f"- [Decision records]({tree}/docs/decisions)")
     optional = " This work is optional for the beta." if issue.get("optional") else ""
