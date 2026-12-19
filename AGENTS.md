@@ -17,10 +17,12 @@ Update this section as soon as that stops being true.
 
 | If you are changing... | Read first |
 | :--- | :--- |
-| Anything | The index in [docs/decisions/](docs/decisions/) |
+| Anything | The index in [docs/decisions/](docs/decisions/), and the estate-wide rules in [Muniment's decision records](https://github.com/vixygrey/muniment/tree/main/docs/decisions) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
-| Behavior, a command, or a persisted format | The [requirements](docs/requirements.md) and the [design](docs/design.md) |
-| Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [ADR 0004](docs/decisions/0004-crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
+| Behavior or a command | The [requirements](docs/requirements.md) and the [design](docs/design.md) |
+| The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/vault-format.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
+| Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
+| Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
 | The plan, or a task in a group issue | [docs/tasks.md](docs/tasks.md) and [`scripts/sync-issues.py`](scripts/sync-issues.py), as [CONTRIBUTING.md](CONTRIBUTING.md#keeping-issues-in-step-with-the-plan) describes |
 | Any user-facing text, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
 
@@ -30,11 +32,11 @@ Add a row whenever a decision record governs a specific area of the code.
 
 Documents are layered; derived documents must never contradict their sources.
 
-1. `docs/decisions/NNNN-*.md`: design decisions.
-   **Never edit an accepted decision's substance.**
-   Write a new record that supersedes or amends it, and mark the old one, as the [index](docs/decisions/README.md) describes; it also covers the open format version 1 records and how an ADR moves from Proposed to Accepted.
+1. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out.
+   **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
+   Format version 1 stays open until the beta tag ([encrypted-vault-format](docs/decisions/encrypted-vault-format.md)), and [decision-gates](docs/decisions/decision-gates.md) sets when a record is needed and when implementation may start.
 2. [`docs/requirements.md`](docs/requirements.md): numbered, testable acceptance criteria (`N.M`), settled by the decisions.
-3. [`docs/design.md`](docs/design.md) and the [threat model](docs/threat-model.md): how the requirements are met, and what is and isn't protected.
+3. [`docs/vault-format.md`](docs/vault-format.md), [`docs/design.md`](docs/design.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
 4. [`docs/tasks.md`](docs/tasks.md), then everything else: the plan, the other documents, and the code.
 
 Behavior changes start in the documents.
@@ -57,7 +59,7 @@ When you change a source document, update every derived document **in the same c
 ## Theme rules
 
 Briarcrypt is a room in the estate, the shared theme across [vixygrey](https://github.com/vixygrey)'s repositories; each repository is a room in it.
-Where the theme may and may not appear is set once for every room, in the [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules) of the estate's master guide.
+Where the theme may and may not appear is set once for every room, in the [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules) of the estate's master guide, which Muniment keeps (Muniment's [brand-guide](https://github.com/vixygrey/muniment/blob/main/docs/decisions/brand-guide.md)).
 Follow them, and change them in the master guide, never with a copy here.
 If Briarcrypt adopts stricter rules of its own, record them in a decision record and list them here.
 
@@ -144,7 +146,7 @@ Every change, including documentation, starts with a GitHub issue.
 1. **Open or find the issue first.**
    File it with the form that fits: Grievance (bug report), Petition (feature request), or Writ (planned work).
    It states the problem, why it matters, the acceptance criteria, the requirement criteria it satisfies (for example `3.6`), and the decision records it touches.
-   An implementation issue starts only once every ADR it depends on is Accepted.
+   An implementation issue starts only once every decision record it depends on is accepted.
 2. **Agree on the approach** in the issue when the change involves a design choice, before writing code.
 3. **Branch from `main`** using the issue number in the branch name.
 4. **Link everything back:** commits reference the issue in a `Refs: #N` footer, and the pull request closes it with `Closes #N`.
@@ -224,7 +226,7 @@ rumdl check .
 
 Run them all before every pull request; the CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`, with workflow lint and the document layout check.
 The `test-kdf` feature makes key derivation cheap in tests only.
-`rumdl check .` lints the Markdown with the estate's shared rules in `.markdownlint.jsonc`, every rule but line length (Quickening ADR-0015); install the rumdl release the CI workflow names.
+`rumdl check .` lints the Markdown with the estate's shared rules in `.markdownlint.jsonc`, every rule but line length (Muniment's [linting-and-formatting](https://github.com/vixygrey/muniment/blob/main/docs/decisions/linting-and-formatting.md)); install the rumdl release the CI workflow names.
 
 - Rust 2024 edition.
   `rust-toolchain.toml` pins the Rust release the project builds with, and Dependabot moves it to each new stable release.
@@ -232,7 +234,7 @@ The `test-kdf` feature makes key derivation cheap in tests only.
 - Every error is typed and carries what happened, why, and what to do next.
 - No `unwrap()` or `expect()` outside tests, except for invariants documented in a comment.
 - An `#[allow(...)]` needs a comment explaining why the lint is wrong in that exact place.
-- Where the project works with git, shell out to `git` for anything git decides, so it agrees with the user's git ([ADR 0013](docs/decisions/0013-git-sync.md)).
+- Where the project works with git, shell out to `git` for anything git decides, so it agrees with the user's git ([git-sync](docs/decisions/git-sync.md)).
 - Code that handles secrets follows the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code): no `unsafe` in `briarcrypt-core`, secrets only in the redacting type, malformed input rejected before allocating or deriving a key, and an uncertain write reported as a failure.
 
 ## When you're unsure

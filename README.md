@@ -19,7 +19,7 @@ Do not put the password in command-line arguments.
 
 `briarcrypt add --kind note --from-json - --password-fd 3` reads a piped record document and a password from an already-open descriptor 3.
 For a note, the document has the shape `{"name":"Example","data":{"body":"example text"}}`.
-Other kinds use their [kind-specific data fields](docs/design.md#data-models).
+Other kinds use their [kind-specific data fields](docs/vault-format.md#snapshot).
 Optional metadata keys are `tags`, `description`, `notes`, `custom_fields`, and `expires_at`.
 Briarcrypt assigns the ID and timestamps, and prints only the ID on success.
 Use `--from-json FILE` or `--record-fd N` to keep stdin available for the password.
@@ -78,7 +78,7 @@ The design uses well-known building blocks and no custom cryptography.
 | Crashes and power loss | A lock, an encrypted backup of the previous version, a temporary file, `fsync`, and an atomic rename                               |
 | Secrets in memory      | Zeroizing containers, redacted debug output, no secrets in logs or arguments                                                       |
 
-The formats and parameters are fixed in the [architecture decision records](docs/decisions/README.md).
+The formats and parameters are fixed in the [vault format](docs/vault-format.md), and the reasons in the [decision records](docs/decisions/README.md).
 
 The name change does not change the v1 vault format.
 Its legacy magic bytes and cryptographic labels stay fixed.
@@ -93,7 +93,7 @@ The short version:
 
 - A weak master password can be guessed offline from a stolen vault file.
 - Losing the master password (when no enrolled hardware key is available) loses the vault in the first release.
-  An opt-in offline recovery key is planned after the beta ([ADR 0017](docs/decisions/0017-offline-recovery-key.md)).
+  An opt-in offline recovery key is planned after the beta ([offline-recovery-key](docs/decisions/offline-recovery-key.md)).
 - Authenticated encryption detects changes but not a swap to an older valid vault.
 - A compromised machine, same-user malware, a keylogger, or a clipboard history manager is outside what Briarcrypt can defend.
 - Deleting a secret does not remove it from earlier backups or Git history.
@@ -106,7 +106,7 @@ The short version:
 ## Platforms
 
 Linux is the first target.
-macOS and Windows are later decisions ([ADR 0020](docs/decisions/0020-linux-first.md)).
+macOS and Windows are later decisions ([linux-first](docs/decisions/linux-first.md)).
 The code has macOS parts, but nothing tests them.
 The vault directory must be on a local filesystem.
 Network filesystems are not supported by the durability guarantees.
@@ -120,7 +120,8 @@ Network filesystems are not supported by the durability guarantees.
 | [Design](docs/design.md)             | How the requirements are met: components, data models, error handling, tests, and correctness properties |
 | [Tasks](docs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
 | [Threat model](docs/threat-model.md) | Assets, adversaries, protections, and known limits                                                       |
-| [ADR index](docs/decisions/README.md)      | Each architecture decision, its status, and its reasoning                                                |
+| [Vault format](docs/vault-format.md)       | The persisted format version 1: directory, envelope, key derivation, and snapshot                        |
+| [Decision records](docs/decisions/README.md) | Each design decision, its status, and its reasoning                                                    |
 
 ## Development
 
@@ -142,7 +143,7 @@ CI runs these commands on Linux alongside workflow linting and document layout c
 ### How changes are made
 
 - GitHub Issues own the tasks.
-  Each issue cites the requirement numbers it satisfies and the ADRs it depends on.
+  Each issue cites the requirement numbers it satisfies and the decision records it depends on.
 - Work happens on a short-lived topic branch from current `main`.
   Each pull request is small and single-purpose, and CI must pass before it lands as a merge commit, which keeps every commit's signature.
   Nothing is pushed to `main` directly.

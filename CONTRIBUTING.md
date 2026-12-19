@@ -8,9 +8,9 @@ This page is the short version for people; [AGENTS.md](AGENTS.md) has the full r
 
 - Read the [vision](docs/vision.md) to see what Briarcrypt will and will not do.
 - Skim the [requirements](docs/requirements.md) and the [design](docs/design.md) for the area you want to change.
-- Check the [ADR index](docs/decisions/README.md).
-  An accepted ADR is binding.
-  A proposed ADR is open for discussion and must be accepted before code depends on it.
+- Check the [decision records](docs/decisions/README.md).
+  An accepted record is binding.
+  A proposed record is open for discussion and must be accepted before code depends on it ([decision-gates](docs/decisions/decision-gates.md)).
 - Look for an existing issue.
   If there is none, open one before writing code, with the form that fits: **Grievance** (bug report), **Petition** (feature request), or **Writ** (planned work).
   Describe the problem and the requirement criteria it affects.
@@ -44,7 +44,7 @@ rumdl check .
 
 1. **One issue per task.**
    GitHub Issues own the task description and acceptance criteria.
-   Each issue cites the requirement criteria it satisfies (for example `3.6`) and names the ADRs it depends on.
+   Each issue cites the requirement criteria it satisfies (for example `3.6`) and names the decision records it depends on.
 2. **Short-lived topic branch.**
    Branch from current `main`.
    Keep the branch small and single-purpose.
@@ -74,19 +74,19 @@ Do not hold a long-lived branch open.
   Add example tests for the behavior that generated inputs do not cover.
 - **Updated documents.**
   A change that alters behavior updates the requirements, the design, and the [plan](docs/tasks.md) in the same pull request.
-- **A new ADR for a new decision.**
-  Add a dependency that handles key material, change a persisted format, or change a security-relevant default, and you need an ADR first.
-  Copy [the template](docs/decisions/0000-template.md) and follow the process in the index.
+- **A decision record for a new decision.**
+  Add a dependency that handles key material, change a persisted format, or change a security-relevant default, and you need a record first.
+  Copy [the template](docs/decisions/_template.md) to `docs/decisions/<topic>.md` and run `hedgewitch tend --index`; a changed decision is rewritten in place, as Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out.
 - **No secrets anywhere.**
   Do not put passwords, keys, tokens, real vault files, or real provider exports in code, tests, fixtures, issues, or logs.
   Fixtures are synthetic.
 
 ## Rules for security-sensitive code
 
-- Use the maintained libraries the ADRs name.
+- Use the maintained libraries the decision records and [design](docs/design.md#dependencies) name.
   Do not write cryptographic primitives.
 - Keep `briarcrypt-core` free of terminal dependencies and of `unsafe` code.
-  Platform hardening that needs `unsafe` lives in one module of the binary crate, with a comment that justifies each block ([ADR 0004](docs/decisions/0004-crate-structure-and-dependencies.md)).
+  Platform hardening that needs `unsafe` lives in one module of the binary crate, with a comment that justifies each block ([crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md)).
 - Wrap secrets in the redacting type.
   Never print or log a secret, even in a test failure message.
 - Reject malformed input before allocating memory or deriving a key.
@@ -106,7 +106,7 @@ The hand-written parts of each issue live in [`scripts/issues.json`](scripts/iss
 The script needs Python 3 and the GitHub CLI, and it is a maintainer tool, not part of Briarcrypt.
 
 ```sh
-python3 scripts/sync-issues.py validate   # offline: every task has an issue, every ADR exists
+python3 scripts/sync-issues.py validate   # offline: every task has an issue, every decision record exists
 python3 scripts/sync-issues.py check      # read-only: compare with the live issues
 python3 scripts/sync-issues.py apply      # update issues that have drifted
 ```
