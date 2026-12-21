@@ -84,6 +84,15 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked --features test-kdf
+      - name: List the tests, for the anchored requirement areas
+        run: cargo test --workspace --locked --features test-kdf -- --list > "$RUNNER_TEMP/tests.txt"
+      # Decision records and requirement areas, checked against Muniment's formats by a
+      # pinned Hedgewitch release (Muniment's ci.md). The base is checked on pull requests.
+      - name: Check decision records and requirement areas with hedgewitch tend
+        uses: vixygrey/hedgewitch@f6351a0302d96efb407145d917e72889d17c8140 # v0.3.0
+        with:
+          tests: ${{ runner.temp }}/tests.txt
+          base: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
       - name: Build Rust executable
         run: cargo build --locked
       - name: Build Rust core without the frontend
