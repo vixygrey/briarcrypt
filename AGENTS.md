@@ -223,10 +223,12 @@ cargo build --locked
 cargo build --locked -p briarcrypt-core
 cargo deny check
 rumdl check .
+cargo test --workspace --locked --features test-kdf -- --list | hedgewitch tend --tests - --base origin/main
 ```
 
 Run them all before every pull request; the CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`, with workflow lint and the document layout check.
 The `test-kdf` feature makes key derivation cheap in tests only.
+The last command checks the decision records and requirement areas against Muniment's formats, with the Hedgewitch release the CI workflow pins (Muniment's [ci](https://github.com/vixygrey/muniment/blob/main/docs/decisions/ci.md)).
 `rumdl check .` lints the Markdown with the estate's shared rules in `.markdownlint.jsonc`, every rule but line length (Muniment's [linting-and-formatting](https://github.com/vixygrey/muniment/blob/main/docs/decisions/linting-and-formatting.md)); install the rumdl release the CI workflow names.
 
 - Rust 2024 edition.
