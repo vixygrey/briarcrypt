@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: generator
 scope: repo
 ---
@@ -30,5 +29,5 @@ Generated passwords take one character from each selected class, fill the rest u
 
 ## History
 
-- 2026-12-10: decided as ADR-0008; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0008-password-generation.md).
+- 2026-12-10: first recorded, from [ADR-0008](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0008-password-generation.md) (#105).
 - 2026-12-19: moved from ADR-0008 to this topic file (#135).

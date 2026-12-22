@@ -56,3 +56,7 @@ Users also need a published account of what Briarcrypt does and does not protect
 - [CLI input, sessions, and configuration](../decisions/cli-input-sessions-and-config.md)
 - [Vault rekeying](../decisions/vault-rekeying.md)
 - [Clipboard clearing](../decisions/clipboard-clearing.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

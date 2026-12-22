@@ -53,3 +53,7 @@ It also covers changing the master password and rekeying the vault.
 - [Encrypted vault format](../decisions/encrypted-vault-format.md)
 - [Hardware credential unlock](../decisions/hardware-unlock.md)
 - [Opt-in offline recovery key](../decisions/offline-recovery-key.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

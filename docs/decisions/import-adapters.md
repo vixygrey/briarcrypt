@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: import
 scope: repo
 ---
@@ -30,5 +29,5 @@ Briarcrypt imports from Bitwarden, 1Password, LastPass, and Apple Passwords thro
 
 ## History
 
-- 2026-12-10: decided as ADR-0012; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0012-import-adapters.md).
+- 2026-12-10: first recorded, from [ADR-0012](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0012-import-adapters.md) (#105).
 - 2026-12-19: moved from ADR-0012 to this topic file (#135).

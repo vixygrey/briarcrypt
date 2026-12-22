@@ -46,3 +46,7 @@ A stolen or modified vault file must not expose or corrupt secrets.
 
 - [Encrypted vault format](../decisions/encrypted-vault-format.md)
 - [Password key wrapping](../decisions/password-key-wrapping.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

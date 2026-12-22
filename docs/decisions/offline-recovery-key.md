@@ -1,6 +1,5 @@
 ---
 status: proposed
-date: 2026-12-14
 area: recovery
 scope: repo
 ---
@@ -29,5 +28,5 @@ After the MLP, a user may enroll one opt-in 256-bit recovery key, kept offline, 
 
 ## History
 
-- 2026-12-14: proposed as ADR-0017; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0017-offline-recovery-key.md).
+- 2026-12-14: first recorded, from [ADR-0017](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0017-offline-recovery-key.md), as a proposal (#105).
 - 2026-12-19: moved from ADR-0017 to this topic file (#135).

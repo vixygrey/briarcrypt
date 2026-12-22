@@ -56,3 +56,7 @@ Settings resolve predictably, so Briarcrypt behaves the same in scripts and inte
 - [Vault rekeying](../decisions/vault-rekeying.md)
 - [Password and passphrase generation](../decisions/password-generation.md)
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

@@ -56,3 +56,7 @@ A user with several machines can share their encrypted vault through a Git remot
 - [Vault rekeying](../decisions/vault-rekeying.md)
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
 - [Password key wrapping](../decisions/password-key-wrapping.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

@@ -41,3 +41,7 @@ A user can add, view, edit, delete, and find secrets, to manage their credential
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
 - [Snapshot and record schema](../decisions/record-schema.md)
 - [Git sync](../decisions/git-sync.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

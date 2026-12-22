@@ -1,6 +1,5 @@
 ---
 status: proposed
-date: 2026-12-14
 area: kdbx
 scope: repo
 ---
@@ -29,5 +28,5 @@ After the MLP, Briarcrypt exports an encrypted KDBX 4 file and merges changes ba
 
 ## History
 
-- 2026-12-14: proposed as ADR-0016; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0016-kdbx-export-and-sync-target.md).
+- 2026-12-14: first recorded, from [ADR-0016](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0016-kdbx-export-and-sync-target.md), as a proposal (#105).
 - 2026-12-19: moved from ADR-0016 to this topic file (#135).

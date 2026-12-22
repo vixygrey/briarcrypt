@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-14
 area: tui
 scope: repo
 ---
@@ -29,5 +28,5 @@ The TUI's default colors are the Estate palette's, mapped onto its roles, rather
 
 ## History
 
-- 2026-12-14: decided as ADR-0019; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0019-tui-estate-palette.md).
+- 2026-12-14: first recorded, from [ADR-0019](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0019-tui-estate-palette.md) (#105).
 - 2026-12-19: moved from ADR-0019 to this topic file (#135).

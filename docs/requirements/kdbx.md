@@ -57,3 +57,7 @@ This area is post-MLP and not built yet, and its decision, [kdbx-export-and-sync
 - [Snapshot and record schema](../decisions/record-schema.md)
 - [Password key wrapping](../decisions/password-key-wrapping.md)
 - [Crate structure and dependencies](../decisions/crate-structure-and-dependencies.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

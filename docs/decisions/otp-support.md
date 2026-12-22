@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: otp
 scope: repo
 ---
@@ -29,5 +28,5 @@ Briarcrypt computes TOTP and HOTP codes as RFC 6238 and RFC 4226 define them, wi
 
 ## History
 
-- 2026-12-10: decided as ADR-0009; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0009-otp-support.md).
+- 2026-12-10: first recorded, from [ADR-0009](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0009-otp-support.md) (#105).
 - 2026-12-19: moved from ADR-0009 to this topic file (#135).

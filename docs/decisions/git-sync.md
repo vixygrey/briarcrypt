@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: sync
 scope: repo
 ---
@@ -32,6 +31,6 @@ Optional, explicit sync commits the one encrypted vault file to a Git remote it 
 
 ## History
 
-- 2026-12-10: decided as ADR-0013; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0013-git-sync.md).
+- 2026-12-10: first recorded, from [ADR-0013](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0013-git-sync.md) (#105).
 - 2026-12-10: amended by ADR-0015, now [Vault rekeying](vault-rekeying.md).
 - 2026-12-19: moved from ADR-0013 to this topic file (#135).

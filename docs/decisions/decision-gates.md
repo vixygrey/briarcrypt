@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-19
 area: process
 scope: repo
 ---
@@ -30,4 +29,4 @@ Implementation that depends on a decision waits until its record is accepted, an
 
 ## History
 
-- 2026-12-19: decided, carrying over the gates that ADR-0018 and the old index set ([its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/README.md)) (#135).
+- 2026-12-19: first recorded, carrying over the gates that ADR-0018 and [the old index](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/README.md) set (#135).

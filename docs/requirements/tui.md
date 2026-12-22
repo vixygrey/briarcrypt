@@ -38,3 +38,7 @@ The TUI lets a user browse and edit secrets quickly from the keyboard without le
 
 - [The TUI uses the Estate palette](../decisions/tui-estate-palette.md)
 - [CLI input, sessions, and configuration](../decisions/cli-input-sessions-and-config.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: clipboard
 scope: repo
 ---
@@ -30,6 +29,6 @@ A short-lived CLI clears what it copied through a detached watcher process, whic
 
 ## History
 
-- 2026-12-10: decided as ADR-0007; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0007-clipboard-clearing.md).
+- 2026-12-10: first recorded, from [ADR-0007](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0007-clipboard-clearing.md) (#105).
 - 2026-12-16: amended by ADR-0020, now [Linux is the only MLP platform](linux-first.md).
 - 2026-12-19: moved from ADR-0007 to this topic file (#135).

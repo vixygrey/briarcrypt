@@ -55,3 +55,7 @@ A complete earlier version can always be recovered from the backup file.
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
 - [Linux is the only MLP platform](../decisions/linux-first.md)
 - [Encrypted vault format](../decisions/encrypted-vault-format.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

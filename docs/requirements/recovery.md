@@ -46,3 +46,7 @@ Format version 1 reserves slot type 3 ([vault-format.md](../vault-format.md)), s
 - [Hardware credential unlock](../decisions/hardware-unlock.md)
 - [Vault rekeying](../decisions/vault-rekeying.md)
 - [Password key wrapping](../decisions/password-key-wrapping.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).
