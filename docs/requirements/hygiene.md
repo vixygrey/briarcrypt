@@ -23,7 +23,7 @@ Users also need a published account of what Briarcrypt does and does not protect
   Test: `vault::service::tests::locking_drops_keys_and_the_decrypted_snapshot`
 - **HYGIENE-4:** The core MUST redact secret values in every `Debug` and `Display` implementation of secret-bearing types.
   Test: `model::secret::tests::debug_and_display_redact_secret_values`
-- **HYGIENE-5:** Where the platform supports it, Briarcrypt MUST disable core dumps for its process at startup.
+- **HYGIENE-5:** The Briarcrypt processes MUST each disable their own core dumps at startup, on each platform that supports disabling them.
   Test: `disables_core_dumps_at_startup`
 - **HYGIENE-6:** The core MUST compare authentication tags and secret values only with constant-time comparison.
   Check: review shows every such comparison uses `subtle::ConstantTimeEq` (`model/secret.rs`, `model/change.rs`, `vault/crypto.rs`) and none uses `==` on the bytes.
@@ -60,3 +60,4 @@ Users also need a published account of what Briarcrypt does and does not protect
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: HYGIENE-5 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/hygiene.md).

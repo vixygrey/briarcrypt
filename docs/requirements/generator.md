@@ -22,7 +22,7 @@ Strong random passwords and passphrases are generated for the user, so they do n
   Test: `generator::tests::passwords_cover_only_the_selected_nonempty_classes`, `generator::tests::generates_at_password_length_boundaries_and_shuffles_class_positions`
 - **GEN-4:** If the requested length is outside the bounds set by [password-generation](../decisions/password-generation.md), or no character class is selected, or the length is shorter than the number of selected classes, the password generator MUST reject the request with an error.
   Test: `generator::tests::validates_requests_before_drawing_entropy`, `generator::tests::passwords_cover_only_the_selected_nonempty_classes`
-- **GEN-5:** Where the user selects excluded characters, the password generator MUST NOT include them in the output.
+- **GEN-5:** If the user selects excluded characters, the password generator MUST NOT include them in the output.
   Test: `generator::tests::passwords_cover_only_the_selected_nonempty_classes`
 - **GEN-6:** The password generator MUST NOT write a generated password or passphrase to any log.
   Test: `generator::tests::generates_at_password_length_boundaries_and_shuffles_class_positions`
@@ -45,3 +45,4 @@ Strong random passwords and passphrases are generated for the user, so they do n
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: GEN-5 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/generator.md).

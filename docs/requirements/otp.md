@@ -21,17 +21,17 @@ This lets Briarcrypt replace a separate authenticator app.
   Test: `otp::tests::totp_matches_rfc_6238_vectors_for_sha1_sha256_and_sha512`
 - **OTP-3:** When a user requests an HOTP code, the OTP engine MUST compute it as RFC 4226 specifies and produce the published test vectors.
   Test: `otp::tests::hotp_matches_rfc_4226_vectors`
-- **OTP-4:** When the OTP engine generates an HOTP code, it MUST persist the incremented counter before it displays the code.
+- **OTP-4:** When the OTP engine generates an HOTP code, the OTP engine MUST persist the incremented counter before the OTP engine returns the code.
   Test: `otp::tests::hotp_publishes_the_incremented_counter_before_returning_a_code`
 - **OTP-5:** When a user adds an `otpauth://` URI, the OTP engine MUST parse and validate it into an OTP credential.
   Test: `otp::tests::parses_and_validates_otpauth_uris`
 - **OTP-6:** If an `otpauth://` URI or Base32 seed is malformed, the OTP engine MUST reject it with an error that does not contain the seed.
   Test: `otp::tests::malformed_uris_and_seeds_are_rejected_without_the_seed`
-- **OTP-7:** When a frontend displays a TOTP code, it MUST show the remaining seconds in the current time step.
+- **OTP-7:** When a frontend displays a TOTP code, the frontend MUST show the remaining seconds in the current time step.
   Test: `otp_shows_the_remaining_seconds_in_the_step`
 - **OTP-8:** When the current time crosses a time-step boundary, the OTP engine MUST return the code for the new step.
   Test: `otp::tests::totp_returns_the_new_code_after_a_step_boundary`
-- **OTP-9:** Where a `login` record carries an embedded OTP credential, the OTP engine and the frontends MUST apply every requirement of this area to that embedded credential.
+- **OTP-9:** While a `login` record carries an embedded OTP credential, the OTP engine and the frontends MUST apply every requirement of this area to that embedded credential.
   Test: `otp::tests::embedded_login_credentials_follow_every_otp_rule`
 
 ## Non-goals
@@ -50,3 +50,4 @@ This lets Briarcrypt replace a separate authenticator app.
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: OTP-4, OTP-7, and OTP-9 open in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/otp.md).

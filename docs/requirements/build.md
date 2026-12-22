@@ -37,9 +37,9 @@ Users need to know which platforms work and to trust a reproducible build, and d
   Check: the `Checks` job in `.github/workflows/ci.yml` runs `cargo test` on `ubuntu-latest`.
 - **BUILD-11:** The project MUST pin its minimum supported Rust version (`rust-version`) in `Cargo.toml` and its development toolchain in `rust-toolchain.toml`.
   Check: `Cargo.toml` sets `rust-version` under `[workspace.package]`, and `rust-toolchain.toml` sets `channel`.
-- **BUILD-12:** When the project publishes a release binary, it MUST publish SHA-256 checksums, a cryptographic signature, and build provenance attestation for every release artifact.
+- **BUILD-12:** When the project publishes a release binary, the project MUST publish SHA-256 checksums, a cryptographic signature, and build provenance attestation for every release artifact.
   Check: the release workflow attaches a SHA-256 checksum, a signature, and a provenance attestation to each artifact, reviewed in the release checklist.
-- **BUILD-13:** Briarcrypt MUST NOT require, link, or expose any MCP server or development tooling at runtime.
+- **BUILD-13:** The Briarcrypt workspace packages MUST NOT require, link, or expose any MCP server or development tooling at runtime.
   Check: the "Check workspace for MCP dependencies" step in `.github/workflows/ci.yml` fails if any workspace package depends on an MCP crate.
 - **BUILD-14:** The core MUST use maintained cryptographic libraries for Argon2id, XChaCha20-Poly1305, and random number generation, and MUST NOT implement its own cryptographic primitives.
   Check: `crates/briarcrypt-core/Cargo.toml` takes `argon2`, `chacha20poly1305`, and `getrandom`, `cargo deny` checks them for advisories, and review finds no primitive implemented in the crate.
@@ -65,3 +65,4 @@ Users need to know which platforms work and to trust a reproducible build, and d
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: BUILD-12 and BUILD-13 open in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/build.md).
