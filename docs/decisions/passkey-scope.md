@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: passkeys
 scope: repo
 ---
@@ -29,5 +28,5 @@ In the MLP, Briarcrypt stores, lists, and deletes passkey records for backup and
 
 ## History
 
-- 2026-12-10: decided as ADR-0011; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0011-passkey-scope.md).
+- 2026-12-10: first recorded, from [ADR-0011](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0011-passkey-scope.md) (#105).
 - 2026-12-19: moved from ADR-0011 to this topic file (#135).

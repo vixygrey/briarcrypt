@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: cli
 scope: repo
 ---
@@ -31,5 +30,5 @@ The CLI never takes a secret in a command-line argument or environment variable,
 
 ## History
 
-- 2026-12-10: decided as ADR-0006; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0006-cli-input-sessions-and-config.md).
+- 2026-12-10: first recorded, from [ADR-0006](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0006-cli-input-sessions-and-config.md) (#105).
 - 2026-12-19: moved from ADR-0006 to this topic file (#135).

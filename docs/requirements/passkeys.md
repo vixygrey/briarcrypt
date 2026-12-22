@@ -37,3 +37,7 @@ A user keeps passkey credentials in the vault with their other secrets, so they 
 - [Passkey scope](../decisions/passkey-scope.md)
 - [Snapshot and record schema](../decisions/record-schema.md)
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

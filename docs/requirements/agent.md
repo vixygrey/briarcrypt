@@ -55,3 +55,7 @@ Nothing in the MLP starts or connects to an unlock agent.
 - [Optional unlock agent](../decisions/unlock-agent.md)
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
 - [CLI input, sessions, and configuration](../decisions/cli-input-sessions-and-config.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

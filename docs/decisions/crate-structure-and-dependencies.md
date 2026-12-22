@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: build
 scope: repo
 ---
@@ -30,5 +29,5 @@ Briarcrypt is a Cargo workspace of a terminal-independent `briarcrypt-core` libr
 
 ## History
 
-- 2026-12-10: decided as ADR-0004; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0004-crate-structure-and-dependencies.md).
+- 2026-12-10: first recorded, from [ADR-0004](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0004-crate-structure-and-dependencies.md) (#105).
 - 2026-12-19: moved from ADR-0004 to this topic file (#135).

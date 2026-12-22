@@ -13,6 +13,10 @@ Closes #
 
 <!-- Link spec and decision record updates in docs/, or explain why none are needed. -->
 
+## Requirements affected
+
+<!-- Requirement and threat IDs added, changed, or retired, new test vectors, and the cold-read note. Write None. rather than deleting this heading. -->
+
 ## Verification
 
 <!-- Tests, lint, and manual checks you ran. -->

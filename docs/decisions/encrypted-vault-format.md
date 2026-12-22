@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: format
 scope: repo
 ---
@@ -30,7 +29,7 @@ A vault is one encrypted snapshot behind a strict binary envelope, rather than a
 
 ## History
 
-- 2026-12-10: decided as ADR-0001; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0001-encrypted-vault-format.md).
+- 2026-12-10: first recorded, from [ADR-0001](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0001-encrypted-vault-format.md) (#105).
 - 2026-12-10: amended by ADR-0010, now [Hardware credential unlock](hardware-unlock.md).
 - 2026-12-10: amended by ADR-0015, now [Vault rekeying](vault-rekeying.md).
 - 2026-12-19: moved from ADR-0001 to this topic file (#135).

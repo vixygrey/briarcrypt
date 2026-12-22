@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: hardware
 scope: repo
 ---
@@ -31,6 +30,6 @@ A FIDO2 `hmac-secret` credential unlocks the vault through its own wrapping slot
 
 ## History
 
-- 2026-12-10: decided as ADR-0010; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0010-hardware-unlock.md).
+- 2026-12-10: first recorded, from [ADR-0010](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0010-hardware-unlock.md) (#105).
 - 2026-12-10: amended by ADR-0015, now [Vault rekeying](vault-rekeying.md).
 - 2026-12-19: moved from ADR-0010 to this topic file (#135).

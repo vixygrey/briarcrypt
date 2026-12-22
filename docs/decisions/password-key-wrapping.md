@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: unlock
 scope: repo
 ---
@@ -32,7 +31,7 @@ A random data-encryption key encrypts each vault, and the master password wraps 
 
 ## History
 
-- 2026-12-10: decided as ADR-0002; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0002-password-key-wrapping.md).
+- 2026-12-10: first recorded, from [ADR-0002](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0002-password-key-wrapping.md) (#105).
 - 2026-12-10: amended by ADR-0010, now [Hardware credential unlock](hardware-unlock.md).
 - 2026-12-10: amended by ADR-0015, now [Vault rekeying](vault-rekeying.md).
 - 2026-12-19: moved from ADR-0002 to this topic file (#135).

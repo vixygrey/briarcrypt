@@ -45,3 +45,7 @@ The field limits are in the [snapshot section of the vault format](../vault-form
 
 - [Snapshot and record schema](../decisions/record-schema.md)
 - [Encrypted vault format](../decisions/encrypted-vault-format.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

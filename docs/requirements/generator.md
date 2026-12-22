@@ -41,3 +41,7 @@ Strong random passwords and passphrases are generated for the user, so they do n
 ## Related decisions
 
 - [Password and passphrase generation](../decisions/password-generation.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

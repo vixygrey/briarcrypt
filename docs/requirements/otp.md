@@ -46,3 +46,7 @@ This lets Briarcrypt replace a separate authenticator app.
 - [One-time password support](../decisions/otp-support.md)
 - [Snapshot and record schema](../decisions/record-schema.md)
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

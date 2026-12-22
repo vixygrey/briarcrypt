@@ -61,3 +61,7 @@ Users need to know which platforms work and to trust a reproducible build, and d
 - [Crate structure and dependencies](../decisions/crate-structure-and-dependencies.md)
 - [Linux is the only MLP platform](../decisions/linux-first.md)
 - [Decision gates](../decisions/decision-gates.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

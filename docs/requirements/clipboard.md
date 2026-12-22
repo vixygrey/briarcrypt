@@ -43,3 +43,7 @@ A user copies a secret and Briarcrypt clears it automatically, so it does not li
 - [Clipboard clearing](../decisions/clipboard-clearing.md)
 - [CLI input, sessions, and configuration](../decisions/cli-input-sessions-and-config.md)
 - [Linux is the only MLP platform](../decisions/linux-first.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

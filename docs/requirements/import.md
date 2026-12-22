@@ -55,3 +55,7 @@ Import validates the whole export in memory and writes it in one publication, or
 - [Record schema](../decisions/record-schema.md)
 - [Atomic vault updates](../decisions/atomic-vault-updates.md)
 - [Passkey scope](../decisions/passkey-scope.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

@@ -45,3 +45,7 @@ This gives a second unlock method that does not depend on typing a password.
 - [Vault rekeying](../decisions/vault-rekeying.md)
 - [Encrypted vault format](../decisions/encrypted-vault-format.md)
 - [Opt-in offline recovery key](../decisions/offline-recovery-key.md)
+
+## History
+
+- 2026-12-18: first recorded (#136).

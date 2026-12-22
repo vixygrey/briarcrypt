@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-16
 area: build
 scope: repo
 ---
@@ -27,5 +26,5 @@ The MLP supports Linux only, and CI runs on Linux only, while the macOS code tha
 
 ## History
 
-- 2026-12-16: decided as ADR-0020; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0020-linux-first.md).
+- 2026-12-16: first recorded, from [ADR-0020](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0020-linux-first.md) (#130).
 - 2026-12-19: moved from ADR-0020 to this topic file (#135).

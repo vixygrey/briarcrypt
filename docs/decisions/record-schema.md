@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: records
 scope: repo
 ---
@@ -32,5 +31,5 @@ Format version 1 defines every record kind and field before the beta tag and fre
 
 ## History
 
-- 2026-12-10: decided as ADR-0005; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0005-record-schema.md).
+- 2026-12-10: first recorded, from [ADR-0005](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0005-record-schema.md) (#105).
 - 2026-12-19: moved from ADR-0005 to this topic file (#135).

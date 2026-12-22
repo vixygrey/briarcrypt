@@ -1,6 +1,5 @@
 ---
 status: proposed
-date: 2026-12-14
 area: agent
 scope: repo
 ---
@@ -30,5 +29,5 @@ After the MLP, an opt-in agent holds only the data-encryption key and performs e
 
 ## History
 
-- 2026-12-14: proposed as ADR-0014; [its last text](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0014-unlock-agent.md).
+- 2026-12-14: first recorded, from [ADR-0014](https://github.com/vixygrey/briarcrypt/blob/383a9124d410ee2f6280709160b2c52db5c4102c/docs/decisions/0014-unlock-agent.md), as a proposal (#105).
 - 2026-12-19: moved from ADR-0014 to this topic file (#135).
