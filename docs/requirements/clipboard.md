@@ -22,7 +22,7 @@ A user copies a secret and Briarcrypt clears it automatically, so it does not li
   Test: `clipboard::tests::clears_only_what_it_copied`
 - **CLIP-4:** When a CLI copy command returns before the deadline, the clipboard service MUST still clear the clipboard at the deadline through a detached watcher, which on X11 and Wayland serves the selection from a zeroizing buffer until ownership changes or the deadline arrives; otherwise the CLI MUST tell the user that it cannot.
   Test: `detached_watcher_clears_after_the_cli_exits`
-- **CLIP-5:** When a frontend copies a value, it MUST show the clearing deadline and state that clipboard history managers can retain the value.
+- **CLIP-5:** When a frontend copies a value, the frontend MUST show the clearing deadline and state that clipboard history managers can retain the value.
   Test: `copy_shows_the_deadline_and_the_history_manager_warning`
 - **CLIP-6:** If the platform clipboard is unavailable or the copy fails, the clipboard service MUST return an error and MUST NOT print the secret as a fallback.
   Test: `clipboard::tests::unavailable_clipboard_errors_without_printing_the_secret`
@@ -47,3 +47,4 @@ A user copies a secret and Briarcrypt clears it automatically, so it does not li
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: CLIP-5 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/clipboard.md).

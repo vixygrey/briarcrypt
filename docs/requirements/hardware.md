@@ -15,7 +15,7 @@ This gives a second unlock method that does not depend on typing a password.
 
 ## Requirements
 
-- **HW-1:** Where a hardware credential is enrolled, the vault service MUST store a wrapping slot that wraps the same DEK under a key bound to that hardware credential.
+- **HW-1:** While a hardware credential is enrolled, the vault service MUST store a wrapping slot that wraps the same DEK under a key bound to that hardware credential.
   Test: `vault::service::tests::hardware_slot_wraps_the_same_dek`
 - **HW-2:** When a user enrolls a hardware credential, the vault service MUST require a successful unlock first.
   Test: `vault::service::tests::enrollment_requires_a_successful_unlock`
@@ -49,3 +49,4 @@ This gives a second unlock method that does not depend on typing a password.
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: HW-1 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/hardware.md).

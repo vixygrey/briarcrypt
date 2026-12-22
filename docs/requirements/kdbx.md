@@ -23,7 +23,7 @@ This area is post-MLP and not built yet, and its decision, [kdbx-export-and-sync
   Test: `kdbx_export_uses_chacha20_argon2id_and_protects_secret_fields`
 - **KDBX-4:** The KDBX bridge MUST write the KDBX file through an exclusively created temporary file, synchronize it, and rename it over the target, and MUST NOT write plaintext to any temporary file.
   Test: `kdbx_export_publishes_atomically_without_plaintext_temp`
-- **KDBX-5:** When the KDBX bridge creates a KDBX file, it MUST give it owner-only access.
+- **KDBX-5:** When the KDBX bridge creates a KDBX file, the KDBX bridge MUST give the file owner-only access.
   Test: `kdbx_export_creates_owner_only_file`
 - **KDBX-6:** If the target KDBX file exists and was not written by Briarcrypt for this vault, the KDBX bridge MUST refuse to replace it unless the user selects the explicit replace option.
   Test: `kdbx_export_refuses_foreign_target_without_replace`
@@ -61,3 +61,4 @@ This area is post-MLP and not built yet, and its decision, [kdbx-export-and-sync
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: KDBX-5 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/kdbx.md).

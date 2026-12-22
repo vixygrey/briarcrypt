@@ -17,7 +17,7 @@ A user with several machines can share their encrypted vault through a Git remot
 
 - **SYNC-1:** While Git sync is not enabled, the sync engine MUST make no Git or network call.
   Test: `sync_disabled_makes_no_git_or_network_call`
-- **SYNC-2:** Where Git sync is enabled, the sync engine MUST transfer only the encrypted vault file and files [git-sync](../decisions/git-sync.md) designates as encrypted artifacts.
+- **SYNC-2:** While Git sync is enabled, the sync engine MUST transfer only the encrypted vault file and files [git-sync](../decisions/git-sync.md) designates as encrypted artifacts.
   Test: `sync_pushes_only_encrypted_artifacts`
 - **SYNC-3:** The sync engine MUST NOT transfer the backup file, the lock file, temporary files, the local sync base file, the config, or any plaintext.
   Test: `sync_never_pushes_backup_lock_temp_base_config_or_plaintext`
@@ -60,3 +60,4 @@ A user with several machines can share their encrypted vault through a Git remot
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: SYNC-2 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/sync.md).

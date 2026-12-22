@@ -33,9 +33,9 @@ Import validates the whole export in memory and writes it in one publication, or
   Test: `import_reminds_the_user_to_dispose_of_the_export`
 - **IMPORT-9:** If an imported record matches an existing record by kind, name, and username, the import adapter MUST report it as a possible duplicate and MUST NOT overwrite the existing record.
   Test: `import::tests::possible_duplicates_are_reported_and_never_overwrite`
-- **IMPORT-10:** Where the user selects dry run, the import adapter MUST report what would be imported, and the vault service MUST NOT modify the vault.
+- **IMPORT-10:** If the user selects dry run, the import adapter MUST report what would be imported, and the vault service MUST NOT modify the vault.
   Test: `import_dry_run_reports_the_plan_and_leaves_the_vault_unchanged`
-- **IMPORT-11:** When an import adapter reads an archive-based export, it MUST read only the expected data entry within the documented size limits and MUST NOT write any archive entry to disk.
+- **IMPORT-11:** When an import adapter reads an archive-based export, the import adapter MUST read only the expected data entry within the documented size limits and MUST NOT write any archive entry to disk.
   Test: `import::tests::archive_exports_read_only_the_expected_entry_within_limits`
 - **IMPORT-12:** If an export contains an item kind that Briarcrypt does not support, including a passkey, the import adapter MUST report it as unsupported and MUST continue with the supported items.
   Test: `import::tests::unsupported_item_kinds_are_reported_and_skipped`
@@ -59,3 +59,4 @@ Import validates the whole export in memory and writes it in one publication, or
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: IMPORT-10 and IMPORT-11 open in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/import.md).

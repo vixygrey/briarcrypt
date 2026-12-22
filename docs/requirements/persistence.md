@@ -15,23 +15,23 @@ A complete earlier version can always be recovered from the backup file.
 
 ## Requirements
 
-- **STORE-1:** When the vault service creates a vault directory, it MUST give it owner-only access (mode 0700 on Unix) and MUST create the vault file, backup file, lock file, and temporary files with owner-only access (mode 0600).
+- **STORE-1:** When the vault service creates a vault directory, the vault service MUST give the directory owner-only access (mode 0700 on Unix) and MUST create the vault file, backup file, lock file, and temporary files with owner-only access (mode 0600).
   Test: `first_creation_is_private_and_cannot_replace_a_generation`, `recovery_is_explicit_preserves_diagnostics_and_rejects_stale_plans`, `stdin_creates_private_default_vault_and_never_overwrites`
 - **STORE-2:** If a vault directory path component or a file in the vault directory is a symbolic link or an unexpected file type, the vault service MUST refuse the operation.
   Test: `rejects_symlink_components_and_unexpected_directory_entries`
 - **STORE-3:** When an operation modifies the vault, the vault service MUST hold an exclusive advisory lock on `vault.lock` while it reads and authenticates the current snapshot, applies the change, and publishes the replacement.
   Test: `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`, `first_creation_is_private_and_cannot_replace_a_generation`
-- **STORE-4:** If the vault service cannot acquire the lock, it MUST fail with a lock error and MUST NOT modify any file in the vault directory.
+- **STORE-4:** If the vault service cannot acquire the lock, the vault service MUST fail with a lock error and MUST NOT modify any file in the vault directory.
   Test: `first_creation_is_private_and_cannot_replace_a_generation`, `rejects_symlink_components_and_unexpected_directory_entries`
-- **STORE-5:** When the vault service publishes a replacement and an active vault file exists, it MUST first authenticate the active file and copy its encrypted bytes to the backup file through a synchronized temporary file and rename.
+- **STORE-5:** When the vault service publishes a replacement and an active vault file exists, the vault service MUST first authenticate the active file and copy its encrypted bytes to the backup file through a synchronized temporary file and rename.
   Test: `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`, `vault::service::tests::storage::refuses_to_back_up_or_overwrite_an_externally_changed_generation`, `record_apply_publishes_only_encrypted_generations`
-- **STORE-6:** When the vault service publishes a replacement, it MUST write the new encrypted bytes to an exclusively created temporary file, synchronize it, rename it over the vault file, and synchronize the directory before reporting success.
+- **STORE-6:** When the vault service publishes a replacement, the vault service MUST write the new encrypted bytes to an exclusively created temporary file, synchronize it, rename it over the vault file, and synchronize the directory before reporting success.
   Test: `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`, `vault::service::tests::storage::encrypted_generations_survive_injected_failures`
 - **STORE-7:** If a failure occurs before the rename in STORE-6, the vault service MUST leave the previous vault file unchanged.
   Test: `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`, `vault::service::tests::storage::encrypted_generations_survive_injected_failures`, `vault::service::tests::storage::invalid_records_never_publish_a_generation`
 - **STORE-8:** If a synchronize, write, close, or rename call fails or returns an uncertain result, the vault service MUST report failure and MUST NOT report that the change was saved.
   Test: `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`, `vault::service::tests::storage::encrypted_generations_survive_injected_failures`
-- **STORE-9:** When the vault service creates the first vault file, it MUST use an atomic no-replace operation; if the platform cannot provide one, it MUST fail without writing the vault file.
+- **STORE-9:** When the vault service creates the first vault file, the vault service MUST use an atomic no-replace operation, and if the platform cannot provide one, the vault service MUST fail without writing the vault file.
   Test: `first_creation_is_private_and_cannot_replace_a_generation`
 - **STORE-10:** If the active vault file is absent, truncated, or fails authentication at startup, the vault service MUST report the error and offer recovery from the backup file only after the backup file authenticates with the user's unlock method.
   Test: `recovery_is_explicit_preserves_diagnostics_and_rejects_stale_plans`
@@ -59,3 +59,4 @@ A complete earlier version can always be recovered from the backup file.
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: STORE-1, STORE-4, STORE-5, STORE-6, and STORE-9 open in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/persistence.md).

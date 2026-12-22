@@ -23,7 +23,7 @@ A stolen or modified vault file must not expose or corrupt secrets.
   Test: `malformed_framing_and_kdf_are_rejected`, `encoder_refuses_invalid_input`, `vault::service::tests::fast::counters_and_kdf_downgrades_are_rejected`
 - **FORMAT-4:** The vault service MUST authenticate every envelope byte that precedes the payload ciphertext, as laid out in [vault-format.md](../vault-format.md), as associated data of the payload.
   Test: `vault::service::tests::fast::authentication_does_not_reveal_failure_stage`, `golden_wire_layout_and_original_header`
-- **FORMAT-5:** When the vault service writes a snapshot, it MUST use a fresh random payload nonce for that write.
+- **FORMAT-5:** When the vault service writes a snapshot, the vault service MUST use a fresh random payload nonce for that write.
   Test: `vault::service::tests::fast::identical_snapshots_use_fresh_nonces`
 - **FORMAT-6:** The vault service MUST store names, URLs, usernames, tags, notes, custom fields, password history, expiration times, OTP seeds, passkey material, SSH keys, and settings only inside the encrypted payload.
   Test: `golden_wire_layout_and_original_header`, `record_apply_publishes_only_encrypted_generations`, `vault::service::tests::storage::encrypted_generations_survive_injected_failures`
@@ -50,3 +50,4 @@ A stolen or modified vault file must not expose or corrupt secrets.
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: FORMAT-5 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/format.md).

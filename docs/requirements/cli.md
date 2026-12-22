@@ -21,7 +21,7 @@ Settings resolve predictably, so Briarcrypt behaves the same in scripts and inte
   Test: `rejects_secret_arguments_and_conflicting_inputs_without_echo`, `inherited_fd_requires_explicit_weak_approval`, `conflicts_fail_before_reading_or_opening_a_vault`
 - **CLI-3:** When a user requests a raw secret value with `get`, the CLI MUST refuse if standard output is a terminal unless `--reveal` is passed. When standard output is not a terminal or `--reveal` is passed, the CLI MUST write only that value to standard output and MUST write diagnostics to standard error.
   Test: `raw_and_batch_contracts_and_failure_atomicity`, `get_refuses_a_terminal_without_reveal`
-- **CLI-4:** Where the user selects JSON output, the CLI MUST write a documented, versioned JSON document to standard output. When multiple record selectors are supplied to `get --json`, the CLI MUST unlock once and return all requested records in that document.
+- **CLI-4:** If the user selects JSON output, the CLI MUST write a documented, versioned JSON document to standard output. When multiple record selectors are supplied to `get --json`, the CLI MUST unlock once and return all requested records in that document.
   Test: `raw_and_batch_contracts_and_failure_atomicity`, `browses_in_vault_order_and_marks_expiration_without_revealing_secrets`, `unix::output::tests::golden_records_project_only_allowed_fields`
 - **CLI-5:** The CLI MUST exit with zero on success and with a distinct nonzero code for each of: usage error, unlock failure, not found, lock contention, conflict, and input or output error.
   Test: `raw_and_batch_contracts_and_failure_atomicity`, `edit_preserves_identity_and_history_and_rm_warns_about_the_backup`, `lock_contention_and_io_errors_have_distinct_exit_codes`
@@ -60,3 +60,4 @@ Settings resolve predictably, so Briarcrypt behaves the same in scripts and inte
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: CLI-4 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/cli.md).

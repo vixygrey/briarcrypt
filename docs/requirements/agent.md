@@ -32,7 +32,7 @@ Nothing in the MLP starts or connects to an unlock agent.
   Test: `agent_exits_after_absolute_lifetime_despite_activity`
 - **AGENT-8:** When a user runs the lock command, the unlock agent MUST zeroize the DEK and exit.
   Test: `agent_lock_command_zeroizes_and_exits`
-- **AGENT-9:** Where the platform supports it, the unlock agent MUST disable core dumps and debugger attachment and lock key memory against swapping. If memory locking fails, the CLI MUST show a warning.
+- **AGENT-9:** The unlock agent MUST disable core dumps, disable debugger attachment, and lock key memory against swapping, each on every platform that supports that measure. If memory locking fails, the CLI MUST show a warning.
   Test: `agent_hardening_warns_when_memory_lock_fails`
 - **AGENT-10:** When a request changes the vault, the unlock agent MUST use the lock and atomic publication path of the [persistence](persistence.md) area.
   Test: `agent_and_cli_concurrent_writes_use_vault_lock`
@@ -59,3 +59,4 @@ Nothing in the MLP starts or connects to an unlock agent.
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: AGENT-9 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/agent.md).
