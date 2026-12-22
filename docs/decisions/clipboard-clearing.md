@@ -15,7 +15,7 @@ A short-lived CLI clears what it copied through a detached watcher process, whic
 - The concealed or transient marker is set where the platform supports one.
 - Without a guaranteed clear, interactive copies ask for confirmation and non-interactive ones need `--allow-no-clear`.
 - The TUI and the CLI share one `ClipboardBackend` trait.
-- The platform details are in [design: Clipboard_Service](../design.md#clipboard_service); the macOS watcher waits, as [linux-first](linux-first.md) sets.
+- The platform details are in [design: Clipboard_Service](../design/clipboard.md#clipboard_service); the macOS watcher waits, as [linux-first](linux-first.md) sets.
 
 ## Options considered
 

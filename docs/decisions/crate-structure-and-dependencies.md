@@ -15,7 +15,7 @@ Briarcrypt is a Cargo workspace of a terminal-independent `briarcrypt-core` libr
 - CI runs `cargo deny` against a checked-in `deny.toml`, and builds use `--locked` with `Cargo.lock` committed.
 - CI builds `briarcrypt-core` alone, and fails if `Cargo.toml` names an MCP crate.
 - Argon2id parameters are checked against Briarcrypt's bounds before the library sees them.
-- The libraries in use are listed in [design: Dependencies](../design.md#dependencies).
+- The libraries in use are listed in [design: Dependencies](../design/vault.md#dependencies).
 
 ## Options considered
 

@@ -14,7 +14,7 @@ Briarcrypt computes TOTP and HOTP codes as RFC 6238 and RFC 4226 define them, wi
 - Unknown URI parameters are reported and ignored, never echoed with the seed.
 - The engine takes the time as an argument; clock skew is documented, not corrected.
 - An HOTP code is shown only after its advanced counter is published.
-- Parameters and display are in [design: OTP_Engine](../design.md#otp_engine).
+- Parameters and display are in [design: OTP_Engine](../design/otp.md#otp_engine).
 
 ## Options considered
 

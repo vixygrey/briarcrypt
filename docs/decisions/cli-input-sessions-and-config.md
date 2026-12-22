@@ -15,7 +15,7 @@ The CLI never takes a secret in a command-line argument or environment variable,
 - `get` won't print a raw secret to a terminal without `--reveal`.
 - `exec` injects secrets into one child's environment, spawned without a shell.
 - Settings resolve from the command line, then the environment, then a 0600 TOML file, then defaults.
-- The exact flags, field defaults, bounds, and exit codes are in [design: CLI](../design.md#cli) and [design: Config](../design.md#config).
+- The exact flags, field defaults, bounds, and exit codes are in [design: CLI](../design/cli.md#cli) and [design: Config](../design/cli.md#config).
 
 ## Options considered
 

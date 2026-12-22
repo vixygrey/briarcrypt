@@ -14,7 +14,7 @@ After the MLP, an opt-in agent holds only the data-encryption key and performs e
 - It holds the DEK, never the password or a decrypted snapshot; each request reads and authenticates the vault under `vault.lock`.
 - It listens on an owner-only local socket, checks its peer, and locks after an idle timeout and a hard lifetime limit.
 - `rekey` and other sensitive operations still need the master password.
-- The proposed design is in [design: Unlock_Agent](../design.md#unlock_agent-post-mlp).
+- The proposed design is in [design: Unlock_Agent](../design/unlock-agent.md#unlock_agent-post-mlp).
 
 ## Options considered
 
