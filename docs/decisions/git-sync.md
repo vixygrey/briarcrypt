@@ -16,7 +16,7 @@ Optional, explicit sync commits the one encrypted vault file to a Git remote it 
 - A lower `key_epoch` is refused, and a lower `revision` needs confirmation.
 - `git` runs without a shell and never force-pushes; with sync off, Briarcrypt makes no Git or network call.
 - Gitoxide replaces `git` once its adoption criteria hold.
-- The rules are in [design: Sync_Engine](../design.md#sync_engine).
+- The rules are in [design: Sync_Engine](../design/sync.md#sync_engine).
 
 ## Options considered
 

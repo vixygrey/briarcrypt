@@ -2,7 +2,7 @@
 
 ## Overview
 
-This plan orders the work that satisfies the [requirements](requirements/README.md) following the [design](design.md).
+This plan orders the work that satisfies the [requirements](requirements/README.md) following the [design](design/README.md).
 It is a planning outline, not a second tracker.
 GitHub Issues own actionable tasks, acceptance criteria, status, and discussion.
 Each slice below names its issue, the requirements it satisfies, the decision records that must be accepted first, and the design properties its tests implement.

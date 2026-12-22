@@ -14,7 +14,7 @@ After the MLP, a user may enroll one opt-in 256-bit recovery key, kept offline, 
 - The key comes from the OS RNG, is shown once with a checksum, and is never stored by Briarcrypt, logged, or passed in an argument.
 - `reset-password` replaces the password slot and removes the consumed recovery slot.
 - `rekey` removes any recovery slot.
-- The slot is in [vault-format.md](../vault-format.md#recovery-slot-type-3-reserved), and the commands in [design: Offline Recovery Key](../design.md#offline-recovery-key-post-mlp).
+- The slot is in [vault-format.md](../vault-format.md#recovery-slot-type-3-reserved), and the commands in [design: Offline Recovery Key](../design/recovery.md#offline-recovery-key-post-mlp).
 
 ## Options considered
 

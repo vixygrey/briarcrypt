@@ -14,7 +14,7 @@ In the MLP, Briarcrypt stores, lists, and deletes passkey records for backup and
 - Records arrive from a JSON document, or from an import only where the export holds the private key.
 - An authenticator needs its own decision record first, covering the standards, the platform bridge, and a threat model for a long-lived signing capability ([#34](https://github.com/vixygrey/briarcrypt/issues/34)).
 - The schema already holds the fields a signer needs.
-- The details are in [design: Passkey_Manager](../design.md#passkey_manager).
+- The details are in [design: Passkey_Manager](../design/passkeys.md#passkey_manager).
 
 ## Options considered
 

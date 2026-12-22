@@ -132,4 +132,4 @@ Each criterion maps to requirements that make it testable.
 
 ## Related documents
 
-[Requirements](requirements/README.md), [Design](design.md), [Tasks](tasks.md), [Threat model](threat-model.md), [Vault format](vault-format.md), [Decision records](decisions/README.md).
+[Requirements](requirements/README.md), [Design](design/README.md), [Tasks](tasks.md), [Threat model](threat-model.md), [Vault format](vault-format.md), [Decision records](decisions/README.md).

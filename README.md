@@ -28,7 +28,7 @@ A JSON input file is plaintext.
 `briarcrypt get Entry` writes the default field to a pipe or file.
 It refuses raw terminal output unless you pass `--reveal`.
 Use `--field NAME` to select a field or `--no-newline` to write the value exactly.
-`briarcrypt get --json Entry Other` unlocks once and returns both records in a [versioned JSON document](docs/design.md#cli).
+`briarcrypt get --json Entry Other` unlocks once and returns both records in a [versioned JSON document](docs/design/cli.md#cli).
 JSON omits secret values unless `--reveal` is passed, and never includes passkey private keys or OTP seeds.
 
 `briarcrypt list` lists records, and `briarcrypt search QUERY` filters them by case-insensitive metadata.
@@ -117,7 +117,7 @@ Network filesystems are not supported by the durability guarantees.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | [Vision](docs/vision.md)             | Why Briarcrypt exists, who it is for, what the first release includes, and what it will not do               |
 | [Requirements](docs/requirements/README.md) | What must be true, as testable requirements by area, each naming its test                         |
-| [Design](docs/design.md)             | How the requirements are met: components, data models, error handling, tests, and correctness properties |
+| [Design](docs/design/README.md)             | How the requirements are met: components, data models, error handling, tests, and correctness properties |
 | [Tasks](docs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
 | [Threat model](docs/threat-model.md) | Assets, adversaries, protections, and known limits                                                       |
 | [Vault format](docs/vault-format.md)       | The persisted format version 1: directory, envelope, key derivation, and snapshot                        |

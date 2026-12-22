@@ -2,7 +2,7 @@
 
 What Briarcrypt must do, in testable form, as requirement areas in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
 [Vision](../vision.md) explains why.
-[Design](../design.md) explains how, and its [glossary](../design.md#glossary) defines the terms.
+[Design](../design/README.md) explains how, and the [glossary](../glossary.md) defines the terms.
 [Tasks](../tasks.md) sequences the work.
 [Decision records](../decisions/README.md) record the decisions the design depends on, and [vault-format.md](../vault-format.md) specifies the persisted format.
 

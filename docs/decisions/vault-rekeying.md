@@ -14,7 +14,7 @@ An explicit `rekey` replaces the data-encryption key and increases the vault's `
 - `rekey` needs the current master password, draws a fresh DEK, adds 1 to `key_epoch`, keeps only a new password slot, encrypts the backup again under the new key, and warns the user to rotate secrets and replace exposed Git history.
 - `key_epoch` is bound into every key derivation and every piece of associated data.
 - Sync never moves to a lower `key_epoch`, and moves to a higher one only after the user unlocks it with the new password.
-- The steps are in [design: Rekey](../design.md#rekey) and [design: Sync across key epochs](../design.md#sync-across-key-epochs).
+- The steps are in [design: Rekey](../design/vault.md#rekey) and [design: Sync across key epochs](../design/sync.md#sync-across-key-epochs).
 
 ## Options considered
 

@@ -14,7 +14,7 @@ After the MLP, Briarcrypt exports an encrypted KDBX 4 file and merges changes ba
 - Each record's `id` is its KDBX entry UUID, and `group:` tags map to KDBX groups.
 - Reading changes back is a three-way merge by entry UUID against a DEK-encrypted `KDBX_Base`, with conflicts shown and timestamps never picking a winner.
 - KDBX parsing handles untrusted input and key material, so its library passes the [dependency rules](crate-structure-and-dependencies.md) first.
-- The proposed design is in [design: KDBX_Bridge](../design.md#kdbx_bridge-post-mlp).
+- The proposed design is in [design: KDBX_Bridge](../design/kdbx.md#kdbx_bridge-post-mlp).
 
 ## Options considered
 

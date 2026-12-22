@@ -15,7 +15,7 @@ Generated passwords take one character from each selected class, fill the rest u
 - The EFF list is vendored with its license and attribution, and a test checks its 7,776 entries and checksum.
 - `--explain` reports entropy from the alphabet or list size, and claims no more than that.
 - Output is a `Secret<String>`, never logged.
-- The classes, exclusions, and sampling are in [design: Password_Generator](../design.md#password_generator).
+- The classes, exclusions, and sampling are in [design: Password_Generator](../design/generator.md#password_generator).
 
 ## Options considered
 

@@ -15,7 +15,7 @@ Briarcrypt imports from Bitwarden, 1Password, LastPass, and Apple Passwords thro
 - Unsupported items and fields are reported with counts and names, never values; duplicates are reported, not overwritten.
 - Briarcrypt reminds the user to dispose of the export, and never deletes it.
 - Fixtures are synthetic; a real export is never committed.
-- The formats and mappings are in [design: Import_Adapters](../design.md#import_adapters).
+- The formats and mappings are in [design: Import_Adapters](../design/import.md#import_adapters).
 
 ## Options considered
 

@@ -14,7 +14,7 @@ The TUI's default colors are the Estate palette's, mapped onto its roles, rather
 - Color is never the only sign of focus, selection, state, or severity; each also has a marker, a label, or a symbol.
 - Text meets WCAG AA contrast, 4.5:1, on the backgrounds it appears on.
 - The theme follows the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules): command names, errors, exit codes, and machine-readable output never change, and the CLI's output stays undecorated.
-- The role table and its measurements are in [design: TUI](../design.md#tui).
+- The role table and its measurements are in [design: TUI](../design/tui.md#tui).
 
 ## Options considered
 

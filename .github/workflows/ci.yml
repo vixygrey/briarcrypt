@@ -61,7 +61,8 @@ jobs:
       - name: Validate document layout
         run: |
           test -f docs/vision.md
-          test -f docs/design.md
+          test -f docs/design/README.md
+          test -f docs/glossary.md
           test -f docs/requirements/README.md
           test -f docs/tasks.md
           test -f docs/threat-model.md

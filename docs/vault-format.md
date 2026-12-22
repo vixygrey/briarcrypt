@@ -7,7 +7,7 @@ Code, tests, and golden vectors are checked against this document, and the [deci
 
 Version 1 stays open until the beta tag.
 Before the tag, this format may change by pull request, and development vaults are disposable.
-At the tag, version 1 is frozen and the golden vector files are committed ([design: Testing Strategy](design.md#testing-strategy)).
+At the tag, version 1 is frozen and the golden vector files are committed ([design: Testing Strategy](design/testing.md#testing-strategy)).
 After it, any change to persisted structure needs a new format version and a migration (see [Versioning and migration](#versioning-and-migration)).
 
 ## Vault directory
@@ -25,7 +25,7 @@ The directory must be on a local filesystem with same-directory atomic rename an
 | Temporary files | Unpredictable same-directory names, opened exclusively, holding encrypted bytes only |
 
 No plaintext is ever written to the directory, and only `vault.rsk` is ever pushed by Git sync.
-How files are published is in [design: Publication sequence](design.md#publication-sequence-every-change).
+How files are published is in [design: Publication sequence](design/architecture.md#publication-sequence-every-change).
 
 ## Envelope
 

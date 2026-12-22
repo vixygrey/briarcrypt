@@ -14,7 +14,7 @@ Every change publishes a complete encrypted vault through a lock, an encrypted b
 - Under the lock, the current snapshot is authenticated before any backup or write; edits check the caller's view of the record and abort on a conflict rather than overwrite.
 - No plaintext temporary file or log is ever written.
 - Restoring `vault.rsk.bak` is always the user's explicit choice, after authenticating it.
-- The directory, files, and publication order are in [vault-format.md](../vault-format.md#vault-directory) and [design: Publication rules](../design.md#publication-rules).
+- The directory, files, and publication order are in [vault-format.md](../vault-format.md#vault-directory) and [design: Publication rules](../design/architecture.md#publication-rules).
 
 ## Options considered
 

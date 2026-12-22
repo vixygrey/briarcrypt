@@ -7,7 +7,7 @@ This page is the short version for people; [AGENTS.md](AGENTS.md) has the full r
 ## Before you start
 
 - Read the [vision](docs/vision.md) to see what Briarcrypt will and will not do.
-- Skim the [requirement area](docs/requirements/README.md) and the [design](docs/design.md) for the part you want to change.
+- Skim the [requirement area](docs/requirements/README.md) and the [design](docs/design/README.md) for the part you want to change.
 - Check the [decision records](docs/decisions/README.md).
   An accepted record is binding.
   A proposed record is open for discussion and must be accepted before code depends on it ([decision-gates](docs/decisions/decision-gates.md)).
@@ -69,7 +69,7 @@ Do not hold a long-lived branch open.
 ## What a good change includes
 
 - **Tests that match the design.**
-  The [design](docs/design.md) lists correctness properties.
+  The [design](docs/design/README.md) lists correctness properties.
   A change that implements one adds the property test that the plan names, using `proptest` with at least 100 cases.
   Add example tests for the behavior that generated inputs do not cover.
 - **Updated documents.**
@@ -83,7 +83,7 @@ Do not hold a long-lived branch open.
 
 ## Rules for security-sensitive code
 
-- Use the maintained libraries the decision records and [design](docs/design.md#dependencies) name.
+- Use the maintained libraries the decision records and [design](docs/design/vault.md#dependencies) name.
   Do not write cryptographic primitives.
 - Keep `briarcrypt-core` free of terminal dependencies and of `unsafe` code.
   Platform hardening that needs `unsafe` lives in one module of the binary crate, with a comment that justifies each block ([crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md)).

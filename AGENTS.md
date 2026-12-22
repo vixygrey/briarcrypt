@@ -19,7 +19,7 @@ Update this section as soon as that stops being true.
 | :--- | :--- |
 | Anything | The index in [docs/decisions/](docs/decisions/), and the estate-wide rules in [Muniment's decision records](https://github.com/vixygrey/muniment/tree/main/docs/decisions) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
-| Behavior or a command | The area in [docs/requirements/](docs/requirements/README.md) that governs it, and the [design](docs/design.md) |
+| Behavior or a command | The area in [docs/requirements/](docs/requirements/README.md) that governs it, and the [design](docs/design/README.md) |
 | Code an anchored requirement area's `paths` name | That area: change it in the same pull request, as [docs/requirements/](docs/requirements/README.md) describes |
 | The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/vault-format.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
 | Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
@@ -37,7 +37,7 @@ Documents are layered; derived documents must never contradict their sources.
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    Format version 1 stays open until the beta tag ([encrypted-vault-format](docs/decisions/encrypted-vault-format.md)), and [decision-gates](docs/decisions/decision-gates.md) sets when a record is needed and when implementation may start.
 2. [`docs/requirements/<area>.md`](docs/requirements/README.md): testable requirements with IDs such as `STORE-6`, each naming its test, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out, settled by the decisions.
-3. [`docs/vault-format.md`](docs/vault-format.md), [`docs/design.md`](docs/design.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
+3. [`docs/vault-format.md`](docs/vault-format.md), [`docs/design/README.md`](docs/design/README.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
 4. [`docs/tasks.md`](docs/tasks.md), then everything else: the plan, the other documents, and the code.
 
 Behavior changes start in the documents.
