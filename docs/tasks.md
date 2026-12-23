@@ -7,7 +7,6 @@ It is a planning outline, not a second tracker.
 GitHub Issues own actionable tasks, acceptance criteria, status, and discussion.
 Each slice below names its issue, the requirements it satisfies, the decision records that must be accepted first, and the design properties its tests implement.
 The checkbox state here mirrors issue state and is updated when an issue closes.
-The checklists in the group issues are generated from this file by `scripts/sync-issues.py`.
 
 Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 

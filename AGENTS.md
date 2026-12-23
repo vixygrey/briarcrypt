@@ -24,7 +24,7 @@ Update this section as soon as that stops being true.
 | The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/vault-format.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
 | Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
 | Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
-| The plan, or a task in a group issue | [docs/tasks.md](docs/tasks.md) and [`scripts/sync-issues.py`](scripts/sync-issues.py), as [CONTRIBUTING.md](CONTRIBUTING.md#keeping-issues-in-step-with-the-plan) describes |
+| The plan, or a task in a group issue | [docs/tasks.md](docs/tasks.md) |
 | Any user-facing text, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
 
 Add a row whenever a decision record governs a specific area of the code.
