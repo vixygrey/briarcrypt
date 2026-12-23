@@ -99,22 +99,6 @@ Do not use em dashes, filler praise, or sales language.
 State uncertainty plainly.
 Name the mechanism, the number, and the source.
 
-## Keeping issues in step with the plan
-
-The checklists in the group issues (#10 to #23 and #31 to #35) are generated from [`docs/tasks.md`](docs/tasks.md), so the issues and the plan do not drift.
-The hand-written parts of each issue live in [`scripts/issues.json`](scripts/issues.json).
-The script needs Python 3 and the GitHub CLI, and it is a maintainer tool, not part of Briarcrypt.
-
-```sh
-python3 scripts/sync-issues.py validate   # offline: every task has an issue, every decision record exists
-python3 scripts/sync-issues.py check      # read-only: compare with the live issues
-python3 scripts/sync-issues.py apply      # update issues that have drifted
-```
-
-When you add or renumber a task in `docs/tasks.md`, update `scripts/issues.json` in the same pull request and run `validate`.
-After the pull request merges, a maintainer runs `apply`.
-The script never creates or closes issues and never changes labels.
-
 ## Using AI tools
 
 You may use AI tools.
