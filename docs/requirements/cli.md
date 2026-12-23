@@ -43,6 +43,9 @@ Settings resolve predictably, so Briarcrypt behaves the same in scripts and inte
   Test: `config::tests::validates_bounds_without_echoing_invalid_values`, `config::tests::preserves_non_utf8_vault_paths_and_rejects_non_utf8_intervals`
 - **CLI-14:** The config file MUST be readable only by its owner when Briarcrypt creates it.
   Test: `config::tests::files::creates_and_loads_a_private_config_without_overwriting`
+- **CLI-15:** When the CLI writes records as JSON, the CLI MUST write a document that parses back, by the schema CLI-4 documents, into records equal in every field, except the secret values MANAGE-8 omits when the user did not request them.
+  Test: `unix::output::tests::json_output_parses_back_into_the_same_records`
+  Why: [cli-input-sessions-and-config](../decisions/cli-input-sessions-and-config.md)
 
 ## Non-goals
 
@@ -61,3 +64,4 @@ Settings resolve predictably, so Briarcrypt behaves the same in scripts and inte
 
 - 2026-12-18: first recorded (#136).
 - 2026-12-22: CLI-4 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/cli.md).
+- 2026-12-22: CLI-15 added, from the testing design's correctness properties, because the design's correctness properties move into the requirements (#151); [the old text](https://github.com/vixygrey/briarcrypt/blob/926768d60e99a340338a1c7839b3445a36ff6942/docs/requirements/cli.md).

@@ -26,7 +26,7 @@ Strong random passwords and passphrases are generated for the user, so they do n
   Test: `generator::tests::passwords_cover_only_the_selected_nonempty_classes`
 - **GEN-6:** The password generator MUST NOT write a generated password or passphrase to any log.
   Test: `generator::tests::generates_at_password_length_boundaries_and_shuffles_class_positions`
-- **GEN-7:** When a user requests a passphrase of N words, the password generator MUST produce N words, each chosen uniformly and independently from the embedded word list, joined by the selected separator.
+- **GEN-7:** When a user requests a passphrase of N words, the password generator MUST produce exactly the N words it draws, each uniformly and independently from the embedded word list as GEN-1 sets out, joined by the selected separator exactly as given, even where the separator is empty or also occurs within a word.
   Test: `generator::tests::passphrases_join_independent_words_with_the_exact_separator`, `generator::tests::official_eff_word_list_is_unchanged_unique_and_prefix_free`, `generator::tests::defaults_use_os_entropy_and_join_hyphenated_words_verbatim`
 - **GEN-8:** If the requested word count is outside the bounds set by [password-generation](../decisions/password-generation.md), the password generator MUST reject the request with an error.
   Test: `generator::tests::validates_requests_before_drawing_entropy`
@@ -46,3 +46,4 @@ Strong random passwords and passphrases are generated for the user, so they do n
 
 - 2026-12-18: first recorded (#136).
 - 2026-12-22: GEN-5 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/generator.md).
+- 2026-12-22: GEN-7 joins words with the separator exactly as given, from the testing design's correctness properties, because the design's correctness properties move into the requirements (#151); [the old text](https://github.com/vixygrey/briarcrypt/blob/926768d60e99a340338a1c7839b3445a36ff6942/docs/requirements/generator.md).

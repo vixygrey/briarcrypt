@@ -11,7 +11,7 @@ Requirements for publishing each encrypted generation of the vault atomically an
 ## Purpose
 
 This area covers how the vault service publishes each new encrypted generation, so that a crash or power loss during a save never destroys the vault.
-A complete earlier version can always be recovered from the backup file.
+A complete earlier version can be recovered from the backup file whenever the backup file authenticates.
 
 ## Requirements
 
@@ -43,6 +43,9 @@ A complete earlier version can always be recovered from the backup file.
   Test: `vault::service::tests::storage::encrypted_generations_survive_injected_failures`, `record_apply_publishes_only_encrypted_generations`
 - **STORE-14:** The vault service MUST NOT remove the backup file during an ordinary successful write.
   Test: `record_apply_publishes_only_encrypted_generations`, `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`
+- **STORE-15:** If a publication under STORE-6 fails, or the process stops after any write, synchronize, close, or rename call during it, the vault service MUST leave a vault file or backup file that authenticates, under the credentials of the generation it holds, and holds either the previous generation or the new one.
+  Test: `vault::service::tests::storage::encrypted_generations_survive_injected_failures`, `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`
+  Why: [atomic-vault-updates](../decisions/atomic-vault-updates.md)
 
 ## Non-goals
 
@@ -60,3 +63,4 @@ A complete earlier version can always be recovered from the backup file.
 
 - 2026-12-18: first recorded (#136).
 - 2026-12-22: STORE-1, STORE-4, STORE-5, STORE-6, and STORE-9 open in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/persistence.md).
+- 2026-12-22: STORE-15 added, and the Purpose says the backup file recovers only when it authenticates, from the testing design's correctness properties, because the design's correctness properties move into the requirements (#151); [the old text](https://github.com/vixygrey/briarcrypt/blob/926768d60e99a340338a1c7839b3445a36ff6942/docs/requirements/persistence.md).

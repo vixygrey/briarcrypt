@@ -194,7 +194,7 @@ mod fast {
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(128))]
 
-        // Feature: briarcrypt, Property 3: Authenticated header, key commitment, and payload
+        // Property test for FORMAT-4, UNLOCK-4, and UNLOCK-5.
         #[test]
         fn authentication_does_not_reveal_failure_stage(seed in 1..=u64::MAX, offset in any::<usize>(), mask in 1..=255u8) {
             let mut vault = vault(seed);
@@ -207,7 +207,7 @@ mod fast {
             prop_assert_eq!(vault.unlock(&tampered, "old").err(), Some(VaultError::UnlockFailure));
         }
 
-        // Feature: briarcrypt, Property 4: Structural rejection before key derivation
+        // Property test for UNLOCK-12.
         #[test]
         fn nul_rejected_even_before_envelope_parsing(prefix in "[a-z]{0,16}", suffix in "[a-z]{0,16}") {
             let bad = format!("{prefix}\0{suffix}");
@@ -217,7 +217,7 @@ mod fast {
             prop_assert_eq!(vault.rekey(&[], "old", &bad, None, WeakPassword::Allow), Err(VaultError::InvalidPassword));
         }
 
-        // Feature: briarcrypt, Property 5: Fresh nonces on every write
+        // Property test for FORMAT-5.
         #[test]
         fn identical_snapshots_use_fresh_nonces(seed in 1..=u64::MAX) {
             let mut vault = vault(seed);
@@ -230,7 +230,7 @@ mod fast {
             prop_assert_ne!(decoded.ciphertext, second.ciphertext);
         }
 
-        // Feature: briarcrypt, Property 7: Password change and rekey preserve content
+        // Property test for UNLOCK-7, UNLOCK-10, UNLOCK-13, and UNLOCK-14.
         #[test]
         fn rotations_preserve_records_and_apply_key_policy(seed in 1..=u64::MAX, record in any::<u64>(), epoch in 1..u32::MAX) {
             let mut vault = vault(seed);
@@ -343,7 +343,7 @@ mod fast {
     proptest! {
         #![proptest_config(ProptestConfig::with_cases(128))]
 
-        // Feature: briarcrypt, Property 1: Vault round trip
+        // Property test for RECORD-6 and UNLOCK-4.
         #[test]
         fn added_records_round_trip_with_canonically_equivalent_passwords(
             seed in 1..=u64::MAX,

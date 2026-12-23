@@ -298,9 +298,7 @@ fn every_publication_step_handles_errors_and_crashes() {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: briarcrypt, Property 6: Plaintext does not appear in the file
-    // Feature: briarcrypt, Property 8: Crash safety of publication
-    // Feature: briarcrypt, Property 9: Failures are never reported as success
+    // Property test for FORMAT-6, STORE-6, STORE-7, STORE-8, STORE-13, STORE-15, and UNLOCK-6.
     #[test]
     fn encrypted_generations_survive_injected_failures(
         seed in 1..=u64::MAX,
@@ -323,7 +321,7 @@ proptest! {
         }
     }
 
-    // Feature: briarcrypt, Property 11: Invalid records change nothing
+    // Property test for STORE-7 and RECORD-4.
     #[test]
     fn invalid_records_never_publish_a_generation(seed in 1..=u64::MAX, body in "[a-z0-9]{16,32}", invalid in 0..4u8) {
         let mut wire: serde_json::Value = serde_json::from_str(&note_snapshot(0, &body)).unwrap();

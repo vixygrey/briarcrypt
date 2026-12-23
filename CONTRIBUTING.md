@@ -69,7 +69,7 @@ Do not hold a long-lived branch open.
 ## What a good change includes
 
 - **Tests that match the design.**
-  The [design](docs/design/README.md) lists correctness properties.
+  The [testing design](docs/design/testing.md#property-tests) shows which property test covers which requirements.
   A change that implements one adds the property test that the plan names, using `proptest` with at least 100 cases.
   Add example tests for the behavior that generated inputs do not cover.
 - **Updated documents.**

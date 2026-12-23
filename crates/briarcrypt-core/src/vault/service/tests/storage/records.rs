@@ -64,7 +64,7 @@ struct Entry {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: briarcrypt, Property 10: Store equals a reference model
+    // Property test for MANAGE-2, MANAGE-3, MANAGE-5, MANAGE-6, and RECORD-10.
     #[test]
     fn persisted_crud_lookup_and_search_agree_with_a_reference_model(
         seed in 1..=u64::MAX,

@@ -117,7 +117,7 @@ Network filesystems are not supported by the durability guarantees.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | [Vision](docs/vision.md)             | Why Briarcrypt exists, who it is for, what the first release includes, and what it will not do               |
 | [Requirements](docs/requirements/README.md) | What must be true, as testable requirements by area, each naming its test                         |
-| [Design](docs/design/README.md)             | How the requirements are met: components, data models, error handling, tests, and correctness properties |
+| [Design](docs/design/README.md)             | How the requirements are met: components, data models, error handling, and tests                         |
 | [Tasks](docs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
 | [Threat model](docs/threat-model.md) | Assets, adversaries, protections, and known limits                                                       |
 | [Vault format](docs/vault-format.md)       | The persisted format version 1: directory, envelope, key derivation, and snapshot                        |

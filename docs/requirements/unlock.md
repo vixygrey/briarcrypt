@@ -32,13 +32,19 @@ It also covers changing the master password and rekeying the vault.
 - **UNLOCK-8:** When a vault is created, the CLI MUST warn that losing the master password makes the vault unrecoverable.
   Test: `stdin_creates_private_default_vault_and_never_overwrites`
 - **UNLOCK-9:** The vault service MUST provide no recovery path that bypasses the master password or an enrolled hardware credential in the MLP; an opt-in offline recovery key is specified for post-MLP in the [recovery](recovery.md) area.
-  Check: review of `VaultCrypto` and `VaultStore` shows every unlock and recovery operation takes the master password, and `envelope.rs` keeps the reserved recovery slot opaque and never uses it to unlock.
+  Check: inspection of `VaultCrypto` and `VaultStore` shows every unlock and recovery operation takes the master password, and `envelope.rs` keeps the reserved recovery slot opaque and never uses it to unlock.
 - **UNLOCK-10:** When a user requests a vault rekey (`rekey`) after authenticating with the current master password, the vault service MUST generate a new DEK from the operating system's cryptographic random number generator, increment `key_epoch` by one, derive a new password wrapping slot (applying any requested Argon2id parameter increase within the [password-key-wrapping](../decisions/password-key-wrapping.md) bounds), and remove all hardware wrapping slots. It MUST then re-encrypt the snapshot under the new DEK and publish the new vault file and backup file atomically ([vault-rekeying](../decisions/vault-rekeying.md)).
   Test: `vault::service::tests::fast::rotations_preserve_records_and_apply_key_policy`, `vault::service::tests::fast::counters_and_kdf_downgrades_are_rejected`, `vault::service::tests::storage::every_publication_step_handles_errors_and_crashes`
 - **UNLOCK-11:** When a user creates a vault, changes the master password, or rekeys the vault with a master password that the offline strength estimator scores below the threshold in [password-key-wrapping](../decisions/password-key-wrapping.md), the CLI MUST warn the user and MUST require explicit confirmation interactively or `--allow-weak-password` non-interactively.
   Test: `inherited_fd_requires_explicit_weak_approval`, `vault::service::tests::weak_password_requires_explicit_approval`
 - **UNLOCK-12:** If a master password contains a NUL byte (`\0`), the vault service MUST reject it before key derivation.
   Test: `vault::service::tests::fast::nul_rejected_even_before_envelope_parsing`
+- **UNLOCK-13:** When `passwd` or `rekey` has published a vault file under a master password that differs from the previous one, the vault service MUST return the unlock failure of UNLOCK-5 for that vault file and the previous master password.
+  Test: `vault::service::tests::fast::rotations_preserve_records_and_apply_key_policy`
+  Why: [password-key-wrapping](../decisions/password-key-wrapping.md)
+- **UNLOCK-14:** When `rekey` has published a vault file, the vault service MUST fail to authenticate that vault file's snapshot under the previous DEK.
+  Test: `vault::service::tests::fast::rotations_preserve_records_and_apply_key_policy`
+  Why: [vault-rekeying](../decisions/vault-rekeying.md)
 
 ## Non-goals
 
@@ -57,3 +63,4 @@ It also covers changing the master password and rekeying the vault.
 ## History
 
 - 2026-12-18: first recorded (#136).
+- 2026-12-22: UNLOCK-13 and UNLOCK-14 added, from the testing design's correctness properties, and UNLOCK-9's Check names its method, because the design's correctness properties move into the requirements (#151); [the old text](https://github.com/vixygrey/briarcrypt/blob/926768d60e99a340338a1c7839b3445a36ff6942/docs/requirements/unlock.md).
