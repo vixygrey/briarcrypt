@@ -51,3 +51,4 @@ A stolen or modified vault file must not expose or corrupt secrets.
 
 - 2026-12-18: first recorded (#136).
 - 2026-12-22: FORMAT-5 opens in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/format.md).
+- 2026-12-22: the envelope property tests now cite FORMAT-1 to FORMAT-3, FORMAT-8, and FORMAT-9, which already stated the testing design's envelope round-trip and structural-rejection properties, because the design's correctness properties move into the requirements (#151); [the old text](https://github.com/vixygrey/briarcrypt/blob/926768d60e99a340338a1c7839b3445a36ff6942/docs/requirements/format.md).

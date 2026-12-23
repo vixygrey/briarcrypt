@@ -28,7 +28,7 @@
         "No plaintext secret or password appears in any vault directory file at any point of a save (UNLOCK-6, FORMAT-6, STORE-13).",
         "`briarcrypt-core` builds without terminal dependencies, `rust-version` and `rust-toolchain.toml` are pinned, and CI runs `cargo deny` (TUI-6, BUILD-8, BUILD-11)."
       ],
-      "verification": "Run Properties 2 to 9 and the example and golden vector tests, the fault-injection tests for every step of the publication sequence, `cargo deny check`, and a build of `briarcrypt-core` alone.",
+      "verification": "Run the property tests for the FORMAT, UNLOCK, and STORE requirements and the example and golden vector tests, the fault-injection tests for every step of the publication sequence, `cargo deny check`, and a build of `briarcrypt-core` alone.",
       "depends_on": [
         30
       ],
@@ -59,7 +59,7 @@
         "Search matches by NFC case-insensitive substring across name, tags, description, notes, custom field names, username, URLs, service, issuer, account, relying party ID, display name, and SSH fingerprint by decrypting in memory, with no plaintext index on disk (MANAGE-6, MANAGE-7).",
         "Generated passwords and passphrases satisfy their request, and invalid requests are rejected (GEN-1 to GEN-9)."
       ],
-      "verification": "Run Properties 1, 10, 11, 12, and 23, the golden vectors for each record kind, and the word list integrity test.",
+      "verification": "Run the property tests for the RECORD, MANAGE, and GEN requirements, the golden vectors for each record kind, and the word list integrity test.",
       "depends_on": [
         10
       ],
@@ -88,7 +88,7 @@
         "Errors and debug output never contain a secret, and shell completions are static (CLI-6, CLI-8, HYGIENE-4).",
         "Configuration follows command line, environment, Config file, then defaults (CLI-10)."
       ],
-      "verification": "Run Properties 17, 18, and 19 and `assert_cmd` integration tests for every command, wrong credentials, and missing records.",
+      "verification": "Run the property tests for CLI-6, CLI-10, CLI-15, and HYGIENE-4 and `assert_cmd` integration tests for every command, wrong credentials, and missing records.",
       "depends_on": [
         11
       ],
@@ -140,7 +140,7 @@
         "Frontends show the deadline and the clipboard-history limitation (CLIP-5).",
         "Per-platform limits are recorded for the README (BUILD-6)."
       ],
-      "verification": "Run Properties 15 and 16 with a fake backend, and platform integration tests on Linux for copy, clear, and external overwrite.",
+      "verification": "Run the property tests for CLIP-2, CLIP-3, and CLIP-7 with a fake backend, and platform integration tests on Linux for copy, clear, and external overwrite.",
       "depends_on": [
         11,
         12
@@ -165,7 +165,7 @@
         "A lost device is handled by unlocking with the password and enrolling a replacement (HW-5).",
         "An absent device is reported and the password is offered (HW-6)."
       ],
-      "verification": "Run Property 22, the emulator integration tests, and the manual hardware checklist on Linux.",
+      "verification": "Run the property test for HW-1, HW-4, and HW-7, the emulator integration tests, and the manual hardware checklist on Linux.",
       "depends_on": [
         10,
         31
@@ -191,7 +191,7 @@
         "Time-step boundaries and remaining seconds are defined and tested (OTP-7, OTP-8).",
         "Malformed URIs and seeds are rejected without echoing the seed (OTP-6)."
       ],
-      "verification": "Run the RFC test vectors, Properties 13 and 14, and the HOTP counter persistence test.",
+      "verification": "Run the RFC test vectors, the property tests for OTP-5 to OTP-8 and OTP-10, and the HOTP counter persistence test.",
       "depends_on": [
         11,
         12
@@ -241,7 +241,7 @@
         "Unsupported fields and items are reported with names and counts but no values, and duplicates are reported without overwriting (IMPORT-5, IMPORT-9, IMPORT-12).",
         "No plaintext intermediate file is created, and the CLI reminds the user to dispose of the export (IMPORT-6 to IMPORT-8)."
       ],
-      "verification": "Run Property 20, fixture tests per provider using synthetic exports, and malformed, duplicate, and dry-run cases.",
+      "verification": "Run the import property test, fixture tests per provider using synthetic exports, and malformed, duplicate, and dry-run cases.",
       "depends_on": [
         11,
         12
@@ -291,7 +291,7 @@
         "Divergent edits produce a reported conflict and never a silent winner (except HOTP-counter-only advancement), and remote slot-list updates notify the user (SYNC-5, SYNC-10).",
         "A remote at the same epoch with a lower revision than the base file triggers a warning and needs confirmation (SYNC-6)."
       ],
-      "verification": "Run Property 21 and the two-clone integration tests with local bare repositories for `sync clone`, tampering, rollback, divergent edits, HOTP counter merge, remote password change, rekey across peers, and the first-sync case with no base.",
+      "verification": "Run the sync property test and the two-clone integration tests with local bare repositories for `sync clone`, tampering, rollback, divergent edits, HOTP counter merge, remote password change, rekey across peers, and the first-sync case with no base.",
       "depends_on": [
         19,
         11

@@ -69,7 +69,7 @@ fn slot() -> impl Strategy<Value = PasswordSlot> {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: briarcrypt, Property 2: Envelope round trip
+    // Property test for FORMAT-1.
     #[test]
     fn envelope_round_trip(
         vault_id in any::<[u8; 16]>(),
@@ -91,7 +91,7 @@ proptest! {
         prop_assert_eq!(decode(&encoded).unwrap().envelope, input);
     }
 
-    // Feature: briarcrypt, Property 4: Structural rejection before key derivation
+    // Property test for FORMAT-1, FORMAT-2, FORMAT-3, FORMAT-8, FORMAT-9, and HW-8.
     #[test]
     fn malformed_framing_and_kdf_are_rejected(
         cut in 0..214usize,

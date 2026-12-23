@@ -15,7 +15,7 @@
 | [Password_Generator](generator.md) | built |
 | [Sync_Engine](sync.md) | planned |
 | [TUI](tui.md) | planned |
-| [Testing and correctness properties](testing.md) | partly-built |
+| [Testing](testing.md) | partly-built |
 | [Unlock_Agent (post-MLP)](unlock-agent.md) | planned |
 | [Vault service and core](vault.md) | partly-built |
 

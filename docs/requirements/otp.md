@@ -27,12 +27,16 @@ This lets Briarcrypt replace a separate authenticator app.
   Test: `otp::tests::parses_and_validates_otpauth_uris`
 - **OTP-6:** If an `otpauth://` URI or Base32 seed is malformed, the OTP engine MUST reject it with an error that does not contain the seed.
   Test: `otp::tests::malformed_uris_and_seeds_are_rejected_without_the_seed`
-- **OTP-7:** When a frontend displays a TOTP code, the frontend MUST show the remaining seconds in the current time step.
+- **OTP-7:** When a frontend displays a TOTP code, the frontend MUST show the seconds remaining in the current time step, `period - (t mod period)` for Unix time `t` in whole seconds, from 1 to the period.
+  Example: with a period of 30, `t = 60` shows 30 and `t = 89` shows 1.
   Test: `otp_shows_the_remaining_seconds_in_the_step`
 - **OTP-8:** When the current time crosses a time-step boundary, the OTP engine MUST return the code for the new step.
   Test: `otp::tests::totp_returns_the_new_code_after_a_step_boundary`
 - **OTP-9:** While a `login` record carries an embedded OTP credential, the OTP engine and the frontends MUST apply every requirement of this area to that embedded credential.
   Test: `otp::tests::embedded_login_credentials_follow_every_otp_rule`
+- **OTP-10:** When the OTP engine serializes an OTP credential as an `otpauth://` URI, the OTP engine MUST write every parameter into the URI, so that OTP-5 parses it back into a credential with the same seed, algorithm, digit count, period or counter, issuer, and account.
+  Test: `otp::tests::serialized_otpauth_uris_parse_back_into_the_same_credential`
+  Why: [otp-support](../decisions/otp-support.md)
 
 ## Non-goals
 
@@ -51,3 +55,4 @@ This lets Briarcrypt replace a separate authenticator app.
 
 - 2026-12-18: first recorded (#136).
 - 2026-12-22: OTP-4, OTP-7, and OTP-9 open in the EARS form, because Muniment's requirement-areas asks for it (#149); [the old text](https://github.com/vixygrey/briarcrypt/blob/48275b4325c62d4a6ad70af3072a0a6574593b84/docs/requirements/otp.md).
+- 2026-12-22: OTP-7 bounds the remaining seconds, and OTP-10 added, from the testing design's correctness properties, because the design's correctness properties move into the requirements (#151); [the old text](https://github.com/vixygrey/briarcrypt/blob/926768d60e99a340338a1c7839b3445a36ff6942/docs/requirements/otp.md).

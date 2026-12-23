@@ -21,7 +21,7 @@ The agent, KDBX, and recovery areas are post-MLP, and their decision records are
 | :--- | :--- | ---: | :--- |
 | [Optional unlock agent](agent.md) | AGENT | 14 | No |
 | [Platforms, performance, and development rules](build.md) | BUILD | 17 | No |
-| [CLI and configuration](cli.md) | CLI | 14 | No |
+| [CLI and configuration](cli.md) | CLI | 15 | No |
 | [Clipboard](clipboard.md) | CLIP | 9 | No |
 | [Vault format](format.md) | FORMAT | 10 | Yes |
 | [Password generation](generator.md) | GEN | 9 | Yes |
@@ -30,14 +30,14 @@ The agent, KDBX, and recovery areas are post-MLP, and their decision records are
 | [Import from other password managers](import.md) | IMPORT | 13 | No |
 | [KDBX export and sync target](kdbx.md) | KDBX | 15 | No |
 | [Managing and searching secrets](manage.md) | MANAGE | 8 | No |
-| [One-time passwords](otp.md) | OTP | 9 | No |
+| [One-time passwords](otp.md) | OTP | 10 | No |
 | [Passkeys](passkeys.md) | PASSKEY | 6 | No |
-| [Atomic persistence and recovery](persistence.md) | STORE | 14 | Yes |
+| [Atomic persistence and recovery](persistence.md) | STORE | 15 | Yes |
 | [Record model](records.md) | RECORD | 10 | Yes |
 | [Offline recovery key](recovery.md) | RECOVERY | 9 | No |
 | [Encrypted Git sync](sync.md) | SYNC | 14 | No |
 | [Interactive TUI](tui.md) | TUI | 7 | No |
-| [Unlock](unlock.md) | UNLOCK | 12 | Yes |
+| [Unlock](unlock.md) | UNLOCK | 14 | Yes |
 
 ## Former numbers
 

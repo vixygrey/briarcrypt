@@ -45,7 +45,7 @@ fn class(byte: u8) -> u8 {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: briarcrypt, Property 12: Generated passwords satisfy their request
+    // Property test for GEN-2, GEN-3, GEN-4, GEN-5, and GEN-9.
     #[test]
     fn passwords_cover_only_the_selected_nonempty_classes(
         seed in 1..=u64::MAX,
@@ -85,7 +85,7 @@ proptest! {
         }
     }
 
-    // Feature: briarcrypt, Property 23: Passphrases satisfy their request
+    // Property test for GEN-7 and GEN-9.
     #[test]
     fn passphrases_join_independent_words_with_the_exact_separator(
         draws in proptest::collection::vec(0..7776u16, 4..=32),

@@ -140,7 +140,7 @@ The slot list, the password slot, and the rules above do not depend on the proto
 All writes go through a `Filesystem` trait with `open_exclusive`, `write`, `sync_file`, `rename`, `rename_noreplace`, `sync_dir`, and `lock`.
 The real implementation uses the operating system.
 The test implementation records every call and can fail or "crash" after any call.
-This is what makes STORE-1 to STORE-14 testable (Properties 8 and 9).
+This is what makes STORE-1 to STORE-15 testable, including the property tests for STORE-8 and STORE-15.
 
 ### Crypto and the KDF policy
 
@@ -157,7 +157,7 @@ Tests inject a seeded RNG to get reproducible vectors, and one test asserts that
 `envelope::decode(bytes) -> Result<Envelope, FormatError>` validates in this order: total size bound, magic, version, `key_epoch >= 1`, header size bound, slot count, slot order and types, slot body lengths (132 bytes for password slots, 139 + credential ID length for hardware slots), Argon2id bounds on the password slot, declared payload length against remaining bytes, and no trailing bytes.
 It returns before any allocation sized by an untrusted field and before any key derivation.
 `envelope::encode` writes the exact layout of [hardware-unlock](../decisions/hardware-unlock.md).
-Property 2 states that `decode(encode(e)) == e`.
+FORMAT-1's property test checks that `decode(encode(e)) == e`.
 
 ### Record model and snapshot
 

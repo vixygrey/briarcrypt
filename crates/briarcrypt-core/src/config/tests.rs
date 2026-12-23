@@ -24,7 +24,7 @@ fn winning<T>(mask: u8, cli: T, env: T, file: T, default: T) -> (T, Source) {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
-    // Feature: briarcrypt, Property 17: Configuration precedence
+    // Property test for CLI-10 and CLI-11.
     #[test]
     fn every_setting_uses_its_own_precedence(
         masks in any::<[u8; 3]>(),

@@ -17,7 +17,7 @@ Working rules (from [CONVENTIONS.md](../CONVENTIONS.md)):
 - Post-MLP tasks 15, 18, and 19 depend on proposed decision records ([unlock-agent](decisions/unlock-agent.md), [kdbx-export-and-sync-target](decisions/kdbx-export-and-sync-target.md), and [offline-recovery-key](decisions/offline-recovery-key.md)), which must be Accepted before implementation starts (see the [decision records](decisions/README.md)).
 - Where a slice is larger than one pull request, file child issues and keep each pull request single-purpose.
 - Property tests use `proptest` with at least 100 cases.
-  Each carries the comment `Feature: briarcrypt, Property N: <title>`.
+  Each carries a comment naming the requirements it shows, and those requirements name it on their `Test:` lines ([testing](design/testing.md#property-tests)).
 
 The first beta (issue #23) is the first release that holds user data.
 Format version 1 is frozen at that tag (design: Key decisions, [record-schema](decisions/record-schema.md)).
@@ -38,46 +38,46 @@ Format version 1 is frozen at that tag (design: Key decisions, [record-schema](d
     - Pin `rust-version` in `Cargo.toml` and `rust-toolchain.toml`; add CI jobs for `cargo deny` (with `deny.toml`) and a build of `briarcrypt-core` alone.
     - _Requirements: TUI-6, BUILD-7, BUILD-8, BUILD-11, BUILD-13, BUILD-14, BUILD-15_
   - [x] 2.2 Implement the envelope codec with strict decoding, including `key_epoch`, the slot list, and the 132-byte password slot with its 32-byte key commitment (the hardware slot body is added in task 8.2)
-    - Write Property 2 (envelope round trip) and Property 4 (structural rejection before key derivation).
+    - Write the property tests for FORMAT-1 (envelope round trip) and FORMAT-1 to FORMAT-3, FORMAT-8, FORMAT-9, and HW-8 (structural rejection before key derivation).
     - Add golden vector files for the envelope.
     - _Requirements: FORMAT-1, FORMAT-2, FORMAT-3, FORMAT-8, HW-8_
   - [x] 2.3 Implement NFC password normalization, key derivation, HKDF key commitment and wrapping, AEAD, vault creation, unlock, password change (with optional KDF cost upgrade), `rekey`, and offline password-strength checking
     - Use the production `KdfPolicy` and a `test-kdf` policy for property tests.
-    - Write Property 3 (authenticated header, key commitment, and payload), Property 5 (fresh nonces), and Property 7 (password change and rekey preserve content).
+    - Write the property tests for UNLOCK-4, UNLOCK-5, and FORMAT-4 (authenticated header, key commitment, and payload), FORMAT-5 (fresh nonces), UNLOCK-12 (NUL bytes rejected), and UNLOCK-7, UNLOCK-10, UNLOCK-13, and UNLOCK-14 (password change and rekey preserve content).
     - Add the creation warning about password loss and the weak-password warning.
-    - _Requirements: UNLOCK-1, UNLOCK-2, UNLOCK-3, UNLOCK-4, UNLOCK-5, UNLOCK-6, UNLOCK-7, UNLOCK-8, UNLOCK-9, UNLOCK-10, UNLOCK-11, UNLOCK-12, FORMAT-4, FORMAT-5, FORMAT-10_
+    - _Requirements: UNLOCK-1, UNLOCK-2, UNLOCK-3, UNLOCK-4, UNLOCK-5, UNLOCK-6, UNLOCK-7, UNLOCK-8, UNLOCK-9, UNLOCK-10, UNLOCK-11, UNLOCK-12, UNLOCK-13, UNLOCK-14, FORMAT-4, FORMAT-5, FORMAT-10_
   - [x] 2.4 Implement the store: directory and file permissions, symlink refusal, advisory lock, encrypted backup, atomic publication, no-replace creation, and explicit recovery
-    - Write Property 8 (crash safety), Property 9 (failures never reported as success), and Property 6 (plaintext does not appear in any file) using the fault-injecting `Filesystem`.
+    - Write the property test for STORE-6 to STORE-8, STORE-15 (crash safety, and failures never reported as success), and STORE-13, UNLOCK-6, and FORMAT-6 (plaintext does not appear in any file) using the fault-injecting `Filesystem`.
     - Add example tests for permissions, symlinks, lock contention, first creation, recovery, and double failure.
-    - _Requirements: STORE-1, STORE-2, STORE-3, STORE-4, STORE-5, STORE-6, STORE-7, STORE-8, STORE-9, STORE-10, STORE-11, STORE-12, STORE-13, STORE-14, UNLOCK-6, FORMAT-6, BUILD-9_
+    - _Requirements: STORE-1, STORE-2, STORE-3, STORE-4, STORE-5, STORE-6, STORE-7, STORE-8, STORE-9, STORE-10, STORE-11, STORE-12, STORE-13, STORE-14, STORE-15, UNLOCK-6, FORMAT-6, BUILD-9_
   - [x] 2.5 Checkpoint: all tests pass; review the vault core for secret exposure and `unsafe` use
     - Ask the user if questions arise.
 
 - [x] 3. Records, search, and password generation (#11)
   - [x] 3.1 Implement the record model (all six kinds including `ssh_key`, separate 4 KiB `description` and 64 KiB `notes`, unique `custom_fields`, `group:` tag rule, login-attached `otp`, 20-entry `password_history` on `login` and `api_key`, and immutable 16-byte record IDs), validation, and snapshot (de)serialization with the authenticated `revision`
-    - Write Property 11 (invalid records change nothing).
+    - Write the property test for RECORD-4 and STORE-7 (invalid records change nothing).
     - Add golden vectors for each record kind and new field, plus a size-limit edge test.
     - _Requirements: FORMAT-6, FORMAT-7, RECORD-1, RECORD-2, RECORD-3, RECORD-4, RECORD-5, RECORD-6, RECORD-7, RECORD-8, RECORD-9, RECORD-10_
   - [x] 3.2 Implement `apply` for add, edit (with optimistic concurrency checks and 20-entry `password_history` on `login` and `api_key`), delete, name and hex-prefix record resolution, and NFC case-insensitive substring search (including `notes`)
-    - Write Property 1 (vault round trip) and Property 10 (store equals a reference model).
+    - Write the property tests for UNLOCK-4 and RECORD-6 (vault round trip) and MANAGE-2, MANAGE-3, MANAGE-5, MANAGE-6, and RECORD-10 (store equals a reference model).
     - _Requirements: RECORD-6, RECORD-9, RECORD-10, MANAGE-1, MANAGE-2, MANAGE-3, MANAGE-4, MANAGE-5, MANAGE-6, MANAGE-7_
   - [x] 3.3 Implement the Password_Generator with random-password and passphrase modes and the vendored EFF word list with attribution
-    - Write Property 12 (generated passwords satisfy their request), Property 23 (passphrases satisfy their request), an unbiased sampling example test, and a word list integrity test.
+    - Write the property tests for GEN-2 to GEN-5 and GEN-9 (generated passwords satisfy their request) and GEN-7 and GEN-9 (passphrases satisfy their request), an unbiased sampling example test, and a word list integrity test.
     - _Requirements: GEN-1, GEN-2, GEN-3, GEN-4, GEN-5, GEN-6, GEN-7, GEN-8, GEN-9_
   - [x] 3.4 Checkpoint: all tests pass
     - Ask the user if questions arise.
 
 - [ ] 4. Scriptable CLI (#12)
   - [x] 4.1 Implement the Config resolver with precedence and bounds
-    - Write Property 17 (configuration precedence).
+    - Write the property test for CLI-10 and CLI-11 (configuration precedence).
     - _Requirements: CLI-7, CLI-10, CLI-11, CLI-12, CLI-13, CLI-14_
   - [ ] 4.2 Implement `init`, `add`, `get` (with TTY guard and multi-record `--json` batch mode), `list`, `search`, `edit`, `rm`, `exec`, `gen`, `passwd`, `rekey`, and `recover` with secure input, single-stdin validation, and distinct exit codes
     - Cover password prompts, stdin, and file descriptor input; rejection of multiple stdin sources; the absence of any secret-in-argv option; stdout and stderr separation.
     - _Requirements: UNLOCK-10, UNLOCK-11, MANAGE-8, CLI-1, CLI-2, CLI-3, CLI-4, CLI-5, CLI-6, CLI-9, STORE-10, STORE-11_
   - [ ] 4.3 Implement the redacting `Secret<T>` wrapper everywhere and the versioned JSON output
-    - Write Property 18 (secrets are redacted) and Property 19 (JSON output round trip).
+    - Write the property tests for CLI-6 and HYGIENE-4 (secrets are redacted) and CLI-15 (JSON output round trip).
     - Disable core dumps where the platform allows it.
-    - _Requirements: MANAGE-8, CLI-4, CLI-6, HYGIENE-1, HYGIENE-2, HYGIENE-3, HYGIENE-4, HYGIENE-5, HYGIENE-6_
+    - _Requirements: MANAGE-8, CLI-4, CLI-6, CLI-15, HYGIENE-1, HYGIENE-2, HYGIENE-3, HYGIENE-4, HYGIENE-5, HYGIENE-6_
   - [ ] 4.4 Generate static shell completions (with no vault unlock or record-name completion) and the manual page; add `assert_cmd` integration tests for every command
     - _Requirements: CLI-8_
   - [ ] 4.5 Checkpoint: all tests pass; try the CLI end to end on Linux
@@ -85,7 +85,7 @@ Format version 1 is frozen at that tag (design: Key decisions, [record-schema](d
 
 - [ ] 5. Clipboard (#14)
   - [ ] 5.1 Implement the Clipboard_Service and `ClipboardBackend` trait with a fake backend
-    - Write Property 15 (clears only what it copied) and Property 16 (interval validation).
+    - Write the property tests for CLIP-2 and CLIP-3 (clears only what it copied) and CLIP-7 (interval validation).
     - _Requirements: CLIP-1, CLIP-2, CLIP-3, CLIP-7, CLIP-8_
   - [ ] 5.2 Implement the Linux X11/Wayland (zeroizing selection-owner watcher) backends
     - Add platform integration tests and record the per-platform limits for the README.
@@ -104,16 +104,17 @@ Format version 1 is frozen at that tag (design: Key decisions, [record-schema](d
 
 - [ ] 7. OTP and TOTP (#16)
   - [ ] 7.1 Implement the OTP_Engine, RFC test vectors, and `otpauth://` parsing and serialization
-    - Write Property 13 (TOTP time-step behavior) and Property 14 (`otpauth` round trip and safe rejection).
-    - _Requirements: OTP-1, OTP-2, OTP-3, OTP-5, OTP-6, OTP-7, OTP-8_
+    - Write the property tests for OTP-8 (TOTP time-step behavior) and OTP-5, OTP-6, and OTP-10 (`otpauth` round trip and safe rejection).
+    - _Requirements: OTP-1, OTP-2, OTP-3, OTP-5, OTP-6, OTP-7, OTP-8, OTP-10_
   - [ ] 7.2 Integrate OTP into the CLI and TUI (for both standalone `otp` records and `login` records with embedded `otp`), including HOTP counter persistence before display and remaining-time display
+    - Write the property test for OTP-7 (the remaining seconds run from 1 to the period).
     - _Requirements: OTP-4, OTP-7, OTP-9_
 
 - [ ] 8. Hardware credential unlock (#15)
   - [ ] 8.1 Prototype FIDO2 `hmac-secret` wrapping on real devices and confirm the provisional hardware-slot details in [hardware-unlock](decisions/hardware-unlock.md) (relying-party ID, user verification, credential ID size, CTAP library); update [vault-format.md](vault-format.md) and the record before the beta tag if anything changes (#31)
     - _Requirements: HW-1_
   - [ ] 8.2 Implement the hardware slot type, enrollment, unlock, and removal rules
-    - Write Property 22 (the password slot is never removed).
+    - Write the property test for HW-1, HW-4, and HW-7 (the password slot is never removed).
     - _Requirements: HW-1, HW-2, HW-3, HW-4, HW-5, HW-6, HW-7, HW-8_
   - [ ] 8.3 Add emulator-based integration tests and a manual hardware test checklist
     - _Requirements: HW-3, HW-5, HW-6_
@@ -126,7 +127,7 @@ Format version 1 is frozen at that tag (design: Key decisions, [record-schema](d
 
 - [ ] 10. Import (#18)
   - [ ] 10.1 Implement the `ImportPlan`, all-or-nothing application, duplicate detection, and dry run
-    - Write Property 20 (import is all or nothing).
+    - Write the property test for IMPORT-2, IMPORT-4, IMPORT-5, IMPORT-9, and IMPORT-10 (import is all or nothing).
     - _Requirements: IMPORT-2, IMPORT-3, IMPORT-4, IMPORT-5, IMPORT-9, IMPORT-10_
   - [ ] 10.2 Implement the Bitwarden (JSON and CSV), 1Password (`.1pux` and CSV), LastPass (CSV), and Apple Passwords (CSV) adapters (mapping custom fields, item `notes`, `password_history`, login-attached `otp`, and `ssh_key` records) with synthetic fixtures, strict CSV parsing, and bounded in-memory archive reading
     - _Requirements: IMPORT-1, IMPORT-6, IMPORT-7, IMPORT-11, IMPORT-12, IMPORT-13_
@@ -137,7 +138,7 @@ Format version 1 is frozen at that tag (design: Key decisions, [record-schema](d
   - [ ] 11.1 Define the `GitTransport` trait with the `GitCli` implementation and a fake, and add handling of the local `vault.rsk.base` under the store's lock and atomic path (#19)
     - _Requirements: SYNC-2, SYNC-3, SYNC-9, SYNC-11, SYNC-12_
   - [ ] 11.2 Implement opt-in sync and `sync clone` with authentication before use, `key_epoch` verification and rekey transitions, in-memory merge (including automatic HOTP counter merge and remote slot-list change notices), conflict reporting, and rollback warning (#20)
-    - Write Property 21 (sync authenticates first and never picks a winner), including the slot list merge, HOTP counter merge, and `key_epoch` handling.
+    - Write the property test for SYNC-4 to SYNC-7, SYNC-10, SYNC-13, and SYNC-14 (sync authenticates first and never picks a winner), including the slot list merge, HOTP counter merge, and `key_epoch` handling.
     - _Requirements: SYNC-1, SYNC-4, SYNC-5, SYNC-6, SYNC-7, SYNC-8, SYNC-10, SYNC-13, SYNC-14_
   - [ ] 11.3 Add integration tests with local bare repositories for second-machine clone, tampering, rollback, rekey across peers, and divergent edits
     - _Requirements: SYNC-4, SYNC-5, SYNC-6, SYNC-7, SYNC-13, SYNC-14_
