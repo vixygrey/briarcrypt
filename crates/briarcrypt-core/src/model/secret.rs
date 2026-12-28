@@ -153,3 +153,34 @@ impl<'de> Deserialize<'de> for SecretBytes {
             .map_err(|_| de::Error::custom("expected a canonical padded Base64 secret string"))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::SecretBytes;
+
+    #[test]
+    fn base64_secrets_match_rfc_4648_and_refuse_noncanonical_text() {
+        // RFC 4648, section 10.
+        for (plain, encoded) in [
+            ("", ""),
+            ("f", "Zg=="),
+            ("fo", "Zm8="),
+            ("foo", "Zm9v"),
+            ("foob", "Zm9vYg=="),
+            ("fooba", "Zm9vYmE="),
+            ("foobar", "Zm9vYmFy"),
+        ] {
+            let json = format!("\"{encoded}\"");
+            let secret = SecretBytes::new(plain.as_bytes().to_vec());
+            assert_eq!(serde_json::to_string(&secret).unwrap(), json);
+            let decoded: SecretBytes = serde_json::from_str(&json).unwrap();
+            assert_eq!(decoded.expose(), plain.as_bytes());
+        }
+        for noncanonical in ["\"Zh==\"", "\"Zg\"", "\"Zg=\"", "\"Zm9v\\n\"", "\"Zm-v\""] {
+            assert!(
+                serde_json::from_str::<SecretBytes>(noncanonical).is_err(),
+                "{noncanonical}"
+            );
+        }
+    }
+}
