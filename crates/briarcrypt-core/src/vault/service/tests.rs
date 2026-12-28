@@ -21,6 +21,70 @@ fn note_snapshot(revision: u64, body: &str) -> String {
     )
 }
 
+/// A vault sealed at production costs, before the crypto dependency upgrade (#160).
+const FIXTURE_VAULT: &[u8] = include_bytes!("../../../tests/fixtures/vault.rsk");
+const FIXTURE_PASSWORD: &str = "fixture briar passphrase";
+
+/// Deterministic bytes, so sealing the fixture again gives the same file.
+struct Counter(u8);
+
+impl CryptoRng for Counter {
+    type Error = std::convert::Infallible;
+
+    fn fill(&mut self, bytes: &mut [u8]) -> Result<(), Self::Error> {
+        for byte in bytes {
+            *byte = self.0;
+            self.0 = self.0.wrapping_add(1);
+        }
+        Ok(())
+    }
+}
+
+fn fixture_snapshot() -> serde_json::Value {
+    let records: Vec<serde_json::Value> = [
+        include_str!("../../../tests/fixtures/records/login.json"),
+        include_str!("../../../tests/fixtures/records/api_key.json"),
+        include_str!("../../../tests/fixtures/records/note.json"),
+        include_str!("../../../tests/fixtures/records/otp.json"),
+        include_str!("../../../tests/fixtures/records/passkey.json"),
+        include_str!("../../../tests/fixtures/records/ssh_key.json"),
+    ]
+    .into_iter()
+    .map(|golden| serde_json::from_str::<serde_json::Value>(golden).unwrap()["records"][0].take())
+    .collect();
+    serde_json::json!({"revision": 7, "records": records})
+}
+
+fn seal_fixture() -> Vec<u8> {
+    let mut vault = VaultCrypto::with_rng(Counter(0));
+    let vault_id = vault.random().unwrap();
+    let dek = vault.data_key().unwrap();
+    let context = SlotContext {
+        vault_id: &vault_id,
+        epoch: 1,
+    };
+    let slot = vault
+        .password_slot(&context, KdfParams::default(), FIXTURE_PASSWORD, &dek)
+        .unwrap();
+    let snapshot = serde_json::to_vec(&fixture_snapshot()).unwrap();
+    vault.seal(&context, &slot, None, &dek, &snapshot).unwrap()
+}
+
+#[test]
+fn the_fixture_vault_opens_with_every_golden_record() {
+    let unlocked = VaultCrypto::default()
+        .unlock(FIXTURE_VAULT, FIXTURE_PASSWORD)
+        .unwrap();
+    let actual: serde_json::Value =
+        serde_json::from_slice(&unlocked.snapshot().encode().unwrap()).unwrap();
+    assert_eq!(actual, fixture_snapshot());
+}
+
+#[test]
+fn sealing_the_fixture_again_gives_the_same_bytes() {
+    assert!(seal_fixture() == FIXTURE_VAULT, "the sealed vault changed");
+}
+
 #[test]
 fn production_unlock_normalizes_and_supports_rotation() {
     let mut vault = VaultCrypto::default();
