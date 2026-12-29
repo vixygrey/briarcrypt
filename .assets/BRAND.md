@@ -9,15 +9,15 @@ All of them share one palette, one type system, and one voice, set in the estate
 | | |
 | --- | --- |
 | **Name** | Briarcrypt |
-| **Room** | *the crypt* |
+| **Room** | *the strongroom* |
 | **Glyph** | 🗝️ |
 | **Hook** | A thorn-ringed vault for the terminal. |
 
 **Motif.**
-A stone crypt topped with a cross, with briar vines climbing its walls and a glowing crimson keyhole in the sealed door.
+A briar-wrapped iron door, with a glowing leaf-green keyhole.
 
 **Why.**
-Secrets go into the crypt and stay there.
+Secrets go into the strongroom and stay there.
 The keyhole is the one way in, which matches a single encrypted vault file.
 
 ## Assets
@@ -28,10 +28,19 @@ The artwork lives in `.assets/`.
 | --- | --- | --- |
 | `briarcrypt-masthead.png` | 2400×600 (4:1, 2× density) | Top of the README |
 | `briarcrypt-social-preview.png` | 1280×640 (2:1) | Repository settings, social preview |
-| `briarcrypt-masthead.svg`, `briarcrypt-social-preview.svg` | Sources | Editable artwork |
+| `briarcrypt-masthead.svg`, `briarcrypt-social-preview.svg` | Sources | What `frame` draws |
 
-Render the sources with `rsvg-convert -w 2400 -h 600 .assets/briarcrypt-masthead.svg -o .assets/briarcrypt-masthead.png` and `rsvg-convert -w 1280 -h 640 .assets/briarcrypt-social-preview.svg -o .assets/briarcrypt-social-preview.png`, with Liberation Serif and Liberation Sans installed.
-Use the PNGs, not the SVGs, in READMEs: SVG text depends on the viewer's installed fonts.
+[Gildframe](https://github.com/vixygrey/gildframe) draws them with `gildframe frame --motif briarcrypt`.
+Redraw them, from the repository's root, with:
+
+```sh
+gildframe frame --motif briarcrypt --name Briarcrypt --room "the strongroom" --tagline "A thorn-ringed vault for the terminal." > .assets/briarcrypt-masthead.svg
+gildframe frame --motif briarcrypt --name Briarcrypt --room "the strongroom" --tagline "A thorn-ringed vault for the terminal." --png > .assets/briarcrypt-masthead.png
+gildframe frame --size social --motif briarcrypt --name Briarcrypt --room "the strongroom" --tagline "A thorn-ringed vault for the terminal." > .assets/briarcrypt-social-preview.svg
+gildframe frame --size social --motif briarcrypt --name Briarcrypt --room "the strongroom" --tagline "A thorn-ringed vault for the terminal." --png > .assets/briarcrypt-social-preview.png
+```
+
+Use the PNGs, not the SVGs, in READMEs, because SVG text depends on the viewer's installed fonts.
 
 ## Voice
 
