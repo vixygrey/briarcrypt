@@ -73,7 +73,7 @@ Do not hold a long-lived branch open.
   A change that implements one adds the property test that the plan names, using `proptest` with at least 100 cases.
   Add example tests for the behavior that generated inputs do not cover.
 - **Updated documents.**
-  A change that alters behavior updates the requirements, the design, and the [plan](docs/tasks.md) in the same pull request.
+  A change that alters behavior updates the requirements and the design in the same pull request.
 - **A decision record for a new decision.**
   Add a dependency that handles key material, change a persisted format, or change a security-relevant default, and you need a record first.
   Copy [the template](docs/decisions/_template.md) to `docs/decisions/<topic>.md` and run `hedgewitch tend --index`; a changed decision is rewritten in place, as Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out.

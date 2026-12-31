@@ -64,7 +64,6 @@ jobs:
           test -f docs/design/README.md
           test -f docs/glossary.md
           test -f docs/specs/README.md
-          test -f docs/tasks.md
           test -f docs/threat-model.md
           test -f docs/formats/vault.md
           test -f docs/decisions/README.md

@@ -115,10 +115,10 @@ In-memory search matches a query by case-insensitive substring comparison after 
 - **Slot limits:** at most 8 slots in total.
 - Slot types beyond 1, 2, and reserved type 3 need a decision record before the beta tag, or a new format version after it.
 
-#### Confirmation by prototype (task 8.1, [#31](https://github.com/vixygrey/briarcrypt/issues/31))
+#### Confirmation by prototype ([#31](https://github.com/vixygrey/briarcrypt/issues/31))
 
 The slot structure and the password slot are fixed now so the envelope codec can be written.
-Details of type 2 that depend on real devices are provisional and are confirmed by a prototype before task 8.2: the relying-party ID string, the credential type and user-verification handling, the maximum credential ID size, and the choice of CTAP library (`ctap-hid-fido2` is the first candidate and is subject to the [dependency rules](../decisions/crate-structure-and-dependencies.md)).
+Details of type 2 that depend on real devices are provisional and are confirmed by a prototype before [#15](https://github.com/vixygrey/briarcrypt/issues/15): the relying-party ID string, the credential type and user-verification handling, the maximum credential ID size, and the choice of CTAP library (`ctap-hid-fido2` is the first candidate and is subject to the [dependency rules](../decisions/crate-structure-and-dependencies.md)).
 If the prototype changes any of these, update the [vault format](../formats/vault.md) and [hardware-unlock](../decisions/hardware-unlock.md) in a pull request before the beta tag.
 Only the type 2 body may change.
 The slot list, the password slot, and the rules above do not depend on the prototype.
