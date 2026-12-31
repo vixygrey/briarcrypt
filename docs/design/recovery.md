@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [offline-recovery-key]
-areas: [recovery]
+specs: [recovery]
 ---
 
 # Offline Recovery Key (post-MLP)

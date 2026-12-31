@@ -1,12 +1,12 @@
 ---
-area: hardware
+spec: hardware
 paths: [crates/briarcrypt-core/src/vault/service.rs, crates/briarcrypt-core/src/vault/envelope.rs]
 anchored: false
 ---
 
 # Hardware credential unlock
 
-Requirements for unlocking the vault with a hardware security key through its own wrapping slot, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for unlocking the vault with a hardware security key through its own wrapping slot, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

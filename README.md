@@ -63,7 +63,7 @@ Both reject ambiguous selectors and concurrent modifications.
   Only the encrypted vault file travels, using the system `git` executable in the first release.
   The remote is untrusted: Briarcrypt authenticates what it fetches, provides a second-machine clone flow, reports conflicts instead of picking a winner, and warns when a remote looks older than what it has seen.
 
-The full list of planned behavior, as testable requirements by area, is in the [requirements](docs/requirements/README.md).
+The full list of planned behavior, as testable requirements by spec, is in the [specs](docs/specs/README.md).
 
 ## Behind the thorns
 
@@ -116,7 +116,7 @@ Network filesystems are not supported by the durability guarantees.
 | Document                              | What it answers                                                                                          |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | [Vision](docs/vision.md)             | Why Briarcrypt exists, who it is for, what the first release includes, and what it will not do               |
-| [Requirements](docs/requirements/README.md) | What must be true, as testable requirements by area, each naming its test                         |
+| [Specs](docs/specs/README.md)               | What must be true, as testable requirements by spec, each naming its test                         |
 | [Design](docs/design/README.md)             | How the requirements are met: components, data models, error handling, and tests                         |
 | [Tasks](docs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
 | [Threat model](docs/threat-model.md) | Assets, adversaries, protections, and known limits                                                       |

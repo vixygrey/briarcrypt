@@ -5,7 +5,7 @@ reviewed: 2026-12-25
 # Threat Model: Briarcrypt
 
 This document states what Briarcrypt protects, from whom, and what it does not protect.
-It satisfies HYGIENE-7 to HYGIENE-14 in the [hygiene](requirements/hygiene.md) area, and the README's limitations section points here for the full list.
+It satisfies HYGIENE-7 to HYGIENE-14 in the [hygiene](specs/hygiene.md) spec, and the README's limitations section points here for the full list.
 It describes version 1, whose first beta release is the [minimum lovable product](vision.md#minimum-lovable-product) (MLP), and marks the post-MLP features it covers; it updates as the Review section sets out.
 Each threat has a plain ID, the requirements that counter it, and how strong that protection is; a threat with no requirement to counter it is an accepted risk.
 A threat's type is security when a secret could reach someone it shouldn't, or the vault could be changed, privacy when what leaks is metadata rather than a secret, and safety when a crash, a torn or truncated file, or the user's own loss could cost them the vault, whoever causes it.

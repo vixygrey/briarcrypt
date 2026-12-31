@@ -1,12 +1,12 @@
 ---
-area: clipboard
+spec: clipboard
 paths: [crates/briarcrypt-core/src/clipboard.rs]
 anchored: false
 ---
 
 # Clipboard
 
-Requirements for copying secrets to the system clipboard and clearing them, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for copying secrets to the system clipboard and clearing them, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

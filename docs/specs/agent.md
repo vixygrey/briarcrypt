@@ -1,12 +1,12 @@
 ---
-area: agent
+spec: agent
 paths: [crates/briarcrypt/src/agent/*.rs]
 anchored: false
 ---
 
 # Optional unlock agent
 
-Requirements for the optional unlock agent that holds the data-encryption key between commands, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the optional unlock agent that holds the data-encryption key between commands, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

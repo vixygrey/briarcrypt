@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [cli-input-sessions-and-config]
-areas: [cli, manage]
+specs: [cli, manage]
 ---
 
 # Configuration and CLI

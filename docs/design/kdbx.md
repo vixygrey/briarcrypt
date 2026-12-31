@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [kdbx-export-and-sync-target]
-areas: [kdbx]
+specs: [kdbx]
 ---
 
 # KDBX_Bridge (post-MLP)

@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [passkey-scope]
-areas: [passkeys]
+specs: [passkeys]
 ---
 
 # Passkey_Manager

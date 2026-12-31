@@ -1,12 +1,12 @@
 ---
-area: manage
+spec: manage
 paths: [crates/briarcrypt-core/src/model/change.rs, crates/briarcrypt-core/src/model/lookup.rs]
 anchored: false
 ---
 
 # Managing and searching secrets
 
-Requirements for adding, viewing, editing, deleting, and searching records, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for adding, viewing, editing, deleting, and searching records, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

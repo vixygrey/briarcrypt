@@ -1,12 +1,12 @@
 ---
-area: hygiene
+spec: hygiene
 paths: [crates/briarcrypt-core/src/model/secret.rs, docs/threat-model.md]
 anchored: false
 ---
 
 # Secret hygiene and security boundaries
 
-Requirements for keeping secrets out of logs, errors, and memory, and for documenting what Briarcrypt does and does not protect, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for keeping secrets out of logs, errors, and memory, and for documenting what Briarcrypt does and does not protect, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

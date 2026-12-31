@@ -1,12 +1,12 @@
 ---
-area: kdbx
+spec: kdbx
 paths: [crates/briarcrypt-core/src/kdbx/*.rs]
 anchored: false
 ---
 
 # KDBX export and sync target
 
-Requirements for writing and reading a KeePass KDBX 4 file as an export and sync target, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for writing and reading a KeePass KDBX 4 file as an export and sync target, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

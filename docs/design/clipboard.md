@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [clipboard-clearing]
-areas: [clipboard]
+specs: [clipboard]
 ---
 
 # Clipboard_Service

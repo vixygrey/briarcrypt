@@ -1,12 +1,12 @@
 ---
-area: format
+spec: format
 paths: [crates/briarcrypt-core/src/vault/envelope.rs, crates/briarcrypt-core/tests/envelope.rs]
 anchored: true
 ---
 
 # Vault format
 
-Requirements for the encrypted vault file: its envelope, what it reveals, and how it rejects tampering, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the encrypted vault file: its envelope, what it reveals, and how it rejects tampering, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

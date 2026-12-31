@@ -23,8 +23,8 @@ The merge commit leaves the branch's commits as they are, so each signed, atomic
 
 ## Specifications and decisions
 
-Product intent lives in `docs/`: [vision](docs/vision.md), [requirements](docs/requirements/README.md), [design](docs/design/README.md), [tasks](docs/tasks.md), and the [threat model](docs/threat-model.md).
-Requirements live in areas in `docs/requirements/`, each with an ID such as `STORE-6`.
+Product intent lives in `docs/`: [vision](docs/vision.md), [specs](docs/specs/README.md), [design](docs/design/README.md), [tasks](docs/tasks.md), and the [threat model](docs/threat-model.md).
+Requirements live in specs in `docs/specs/`, each with an ID such as `STORE-6`.
 Every issue and pull request cites the requirement IDs it satisfies.
 A change that alters behavior updates the requirement, the design, and the plan in the same pull request.
 

@@ -1,12 +1,12 @@
 ---
-area: unlock
+spec: unlock
 paths: [crates/briarcrypt-core/src/vault/crypto.rs, crates/briarcrypt-core/src/vault/service.rs]
 anchored: true
 ---
 
 # Unlock
 
-Requirements for creating a vault, unlocking it with the master password, changing that password, and rekeying the vault, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for creating a vault, unlocking it with the master password, changing that password, and rekeying the vault, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

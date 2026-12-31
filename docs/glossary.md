@@ -1,6 +1,6 @@
 # Glossary
 
-The terms the design, the [requirement areas](requirements/README.md), and the decision records use.
+The terms the design, the [specs](specs/README.md), and the decision records use.
 
 - **Briarcrypt**: The application as a whole: the CLI, the TUI, and the Core library.
 - **Core**: The Rust library that implements vault operations, cryptography, record models, and import normalization.

@@ -1,12 +1,12 @@
 ---
-area: records
+spec: records
 paths: [crates/briarcrypt-core/src/model/record.rs, crates/briarcrypt-core/src/model/data.rs, crates/briarcrypt-core/src/model/snapshot.rs, crates/briarcrypt-core/tests/record.rs, crates/briarcrypt-core/tests/snapshot.rs]
 anchored: true
 ---
 
 # Record model
 
-Requirements for the secret record model shared by every kind of secret, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the secret record model shared by every kind of secret, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

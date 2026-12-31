@@ -1,7 +1,7 @@
 ---
 status: built
 decisions: [password-generation]
-areas: [generator]
+specs: [generator]
 ---
 
 # Password_Generator

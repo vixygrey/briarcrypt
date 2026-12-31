@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [otp-support]
-areas: [otp]
+specs: [otp]
 ---
 
 # OTP_Engine

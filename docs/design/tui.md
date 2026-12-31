@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [tui-estate-palette]
-areas: [tui]
+specs: [tui]
 ---
 
 # TUI

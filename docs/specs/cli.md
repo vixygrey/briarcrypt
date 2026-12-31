@@ -1,12 +1,12 @@
 ---
-area: cli
+spec: cli
 paths: [crates/briarcrypt/src/main.rs, crates/briarcrypt/src/unix.rs, crates/briarcrypt/src/unix/*.rs, crates/briarcrypt/tests/*.rs, crates/briarcrypt-core/src/config.rs, crates/briarcrypt-core/src/config/*.rs]
 anchored: false
 ---
 
 # CLI and configuration
 
-Requirements for the scriptable command-line interface and the configuration both frontends read, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the scriptable command-line interface and the configuration both frontends read, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

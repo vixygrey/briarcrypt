@@ -1,12 +1,12 @@
 ---
-area: generator
+spec: generator
 paths: [crates/briarcrypt-core/src/generator.rs, crates/briarcrypt-core/src/generator/tests.rs]
 anchored: true
 ---
 
 # Password generation
 
-Requirements for the password and passphrase generator, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the password and passphrase generator, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [unlock-agent]
-areas: [agent]
+specs: [agent]
 ---
 
 # Unlock_Agent (post-MLP)
