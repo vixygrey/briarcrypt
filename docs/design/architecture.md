@@ -139,14 +139,13 @@ sequenceDiagram
 
 #### Publication rules
 
-Keep the active encrypted snapshot in `vault.rsk` inside a user-selected local vault directory.
-Create the directory with owner-only access (0700 on Unix), the vault and all temporary and backup files with owner-only access (0600), and refuse symlinks or unexpected file types at these paths.
-The directory must be a local filesystem with same-directory atomic rename and working file and directory synchronization; network filesystems and incompatible platforms are not supported by the v1 durability promise.
-Do not write plaintext temporary files or leave plaintext in Git.
+The active encrypted snapshot lives in `vault.rsk` inside a user-selected local vault directory.
+The directory has owner-only access (0700 on Unix), and the vault and every temporary and backup file have owner-only access (0600) (STORE-1); a symlink or unexpected file type at these paths is refused (STORE-2).
+The v1 durability promise covers a local filesystem with same-directory atomic rename and working file and directory synchronization; network filesystems and incompatible platforms are outside it ([atomic-vault-updates](../decisions/atomic-vault-updates.md)), and the README states this assumption for each platform (BUILD-6).
+No temporary file holds plaintext (STORE-13), and sync moves no plaintext to Git (SYNC-3).
 
-Serialize local writers using an exclusive advisory lock on a stable, owner-only `vault.lock` in that directory.
-Hold it across reading and authenticating the current snapshot, applying changes, and publishing a replacement.
-Every operation that modifies the vault, including rotation, migration, and Git integration, must use the same lock.
+An exclusive advisory lock on a stable, owner-only `vault.lock` in that directory serializes local writers.
+It is held across reading and authenticating the current snapshot, applying changes, and publishing a replacement, by every operation that modifies the vault, including rotation, migration, and Git integration (STORE-3).
 A lock does not prevent a malicious or noncooperating process from changing files; verify the source snapshot before creating any backup or write, and report unexpected external changes instead of overwriting them.
 
 Under the lock, authenticate and read the latest active generation, apply the requested change to that state, validate size and structure, then serialize and encrypt the new snapshot in memory with a fresh payload nonce.
@@ -156,25 +155,24 @@ Publish in this order:
 
 1. If an active vault exists, authenticate it.
    Copy its **encrypted bytes** into an unpredictable same-directory backup temporary file opened exclusively (no symlink following); synchronize the temporary file, rename it to `vault.rsk.bak`, then synchronize the directory.
-   Never overwrite the backup when the active file fails authentication.
+   An active file that fails authentication is never copied over the backup (STORE-5).
 2. Write the complete new encrypted bytes to a distinct unpredictable same-directory temporary file opened exclusively; synchronize the file and check every write and close error.
-   Rename it over `vault.rsk` and synchronize the directory before reporting success.
+   Rename it over `vault.rsk` and synchronize the directory before reporting success (STORE-6).
 3. Remove abandoned temporary files only after identifying them as owned by this operation or after an explicit recovery review.
-   Do not remove the backup as part of ordinary success.
+   Ordinary success leaves the backup in place (STORE-14).
 
-For first creation, skip the backup and use an atomic no-replace operation after writing and syncing the temporary file; if the platform cannot provide one, fail rather than risk replacing an existing vault.
-A failed update before replacement leaves the old active snapshot.
-A failure after replacement can leave either old or new snapshot after a crash, but each must be a complete authenticated generation on supported filesystems.
-Treat an uncertain synchronization result as failure and inspect the active file before retrying; never report a write successful before durable publication.
+For first creation, skip the backup and use an atomic no-replace operation after writing and syncing the temporary file; if the platform cannot provide one, creation fails rather than risk replacing an existing vault (STORE-9).
+A failed update before replacement leaves the old active snapshot (STORE-7).
+A failure after replacement can leave either the old or the new snapshot after a crash, and on supported filesystems each is a complete authenticated generation (STORE-15).
+An uncertain synchronization result counts as a failure, so the active file is inspected before retrying, and a write is reported successful only after durable publication (STORE-8).
 
 #### Recovery
 
 On startup validate the active snapshot first.
-If absent, truncated, or unauthentic, report an error and offer **explicit** recovery from the locally retained `vault.rsk.bak` only after authenticating it with the user's unlock method.
-Show that restoring it can lose the most recent changes and may replay old data; do not silently roll back or overwrite the corrupted file.
-Preserve a copy of the failed encrypted snapshot for diagnosis before an explicit restore.
-If both generations fail, do not attempt to invent or reset secrets.
-A previous valid backup remains encrypted and is never pushed automatically by Git sync.
+If it is absent, truncated, or unauthentic, the error is reported, and **explicit** recovery from the locally retained `vault.rsk.bak` is offered only after the backup authenticates with the user's unlock method (STORE-10).
+The restore prompt shows that restoring can lose the most recent changes and may replay old data, and a copy of the failed encrypted snapshot is kept for diagnosis before the restore, so nothing rolls back or overwrites the corrupted file silently (STORE-11).
+If both generations fail, the failure is reported and no secret is invented or reset (STORE-12).
+A previous valid backup remains encrypted, and Git sync never transfers it (SYNC-3).
 
 An advisory lock handles two local cooperating writers, not two Git clones or remote commits.
 A remote snapshot is authenticated and its conflicts resolved before the local atomic publication path ([Sync_Engine](sync.md#sync_engine)).
