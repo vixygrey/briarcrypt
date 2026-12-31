@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [encrypted-vault-format, password-key-wrapping, atomic-vault-updates, record-schema, crate-structure-and-dependencies, hardware-unlock, vault-rekeying]
-areas: [format, persistence, records, unlock, hardware, hygiene, manage]
+specs: [format, persistence, records, unlock, hardware, hygiene, manage]
 ---
 
 # Vault service and core

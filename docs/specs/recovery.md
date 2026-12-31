@@ -1,12 +1,12 @@
 ---
-area: recovery
+spec: recovery
 paths: [crates/briarcrypt-core/src/vault/recovery.rs]
 anchored: false
 ---
 
 # Offline recovery key
 
-Requirements for the opt-in offline recovery key that resets a forgotten master password, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the opt-in offline recovery key that resets a forgotten master password, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

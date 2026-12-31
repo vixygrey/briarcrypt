@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: []
-areas: [unlock, format, persistence, records, manage, generator, otp, clipboard, cli, hygiene, import, sync, hardware, build, tui]
+specs: [unlock, format, persistence, records, manage, generator, otp, clipboard, cli, hygiene, import, sync, hardware, build, tui]
 ---
 
 # Testing

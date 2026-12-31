@@ -1,23 +1,23 @@
-# Requirements
+# Specs
 
-What Briarcrypt must do, in testable form, as requirement areas in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+What Briarcrypt must do, in testable form, as specs in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 [Vision](../vision.md) explains why.
 [Design](../design/README.md) explains how, and the [glossary](../glossary.md) defines the terms.
 [Tasks](../tasks.md) sequences the work.
 [Decision records](../decisions/README.md) record the decisions the design depends on, and [vault-format.md](../vault-format.md) specifies the persisted format.
 
-Each area governs the code its `paths` name, and each requirement has an ID such as `STORE-6` and names its `Test:` or `Check:`.
+Each spec governs the code its `paths` name, and each requirement has an ID such as `STORE-6` and names its `Test:` or `Check:`.
 Design sections, tests, decision records, and GitHub Issues cite requirements by ID.
 An ID is never reused: a requirement that is no longer wanted is removed, and its number isn't given to another.
-In an anchored area, `hedgewitch tend` fails a test name that `cargo test --workspace --locked --features test-kdf -- --list` doesn't print, and a pull request that changes the area's paths without the area.
-A requirement that isn't built yet names the test its task will add, so its area is anchored once it is built and tested.
+In an anchored spec, `hedgewitch tend` fails a test name that `cargo test --workspace --locked --features test-kdf -- --list` doesn't print, and a pull request that changes the spec's paths without the spec.
+A requirement that isn't built yet names the test its task will add, so its spec is anchored once it is built and tested.
 
 Scope for the first release (the minimum lovable product, MLP) is defined in the [vision](../vision.md#minimum-lovable-product).
-The agent, KDBX, and recovery areas are post-MLP, and their decision records are proposed.
+The agent, KDBX, and recovery specs are post-MLP, and their decision records are proposed.
 
-## Areas
+## Specs
 
-| Area | Prefix | Requirements | Anchored |
+| Spec | Prefix | Requirements | Anchored |
 | :--- | :--- | ---: | :--- |
 | [Optional unlock agent](agent.md) | AGENT | 14 | No |
 | [Platforms, performance, and development rules](build.md) | BUILD | 17 | No |

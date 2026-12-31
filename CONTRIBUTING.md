@@ -7,7 +7,7 @@ This page is the short version for people; [AGENTS.md](AGENTS.md) has the full r
 ## Before you start
 
 - Read the [vision](docs/vision.md) to see what Briarcrypt will and will not do.
-- Skim the [requirement area](docs/requirements/README.md) and the [design](docs/design/README.md) for the part you want to change.
+- Skim the [spec](docs/specs/README.md) and the [design](docs/design/README.md) for the part you want to change.
 - Check the [decision records](docs/decisions/README.md).
   An accepted record is binding.
   A proposed record is open for discussion and must be accepted before code depends on it ([decision-gates](docs/decisions/decision-gates.md)).

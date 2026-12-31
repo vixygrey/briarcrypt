@@ -1,12 +1,12 @@
 ---
-area: otp
+spec: otp
 paths: [crates/briarcrypt-core/src/otp.rs]
 anchored: false
 ---
 
 # One-time passwords
 
-Requirements for storing one-time-password seeds and computing HOTP and TOTP codes, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for storing one-time-password seeds and computing HOTP and TOTP codes, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [import-adapters]
-areas: [import]
+specs: [import]
 ---
 
 # Import_Adapters

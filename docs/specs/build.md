@@ -1,12 +1,12 @@
 ---
-area: build
+spec: build
 paths: [Cargo.toml, Cargo.lock, deny.toml, rust-toolchain.toml, .github/workflows/ci.yml]
 anchored: false
 ---
 
 # Platforms, performance, and development rules
 
-Requirements for performance measurement, supported platforms, the build and release, and the rules development follows, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for performance measurement, supported platforms, the build and release, and the rules development follows, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

@@ -1,12 +1,12 @@
 ---
-area: passkeys
+spec: passkeys
 paths: [crates/briarcrypt-core/src/passkey.rs]
 anchored: false
 ---
 
 # Passkeys
 
-Requirements for storing and managing passkey records, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for storing and managing passkey records, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

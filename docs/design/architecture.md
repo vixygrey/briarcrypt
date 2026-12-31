@@ -1,14 +1,14 @@
 ---
 status: partly-built
 decisions: [atomic-vault-updates, encrypted-vault-format, crate-structure-and-dependencies, linux-first, decision-gates]
-areas: [persistence, format]
+specs: [persistence, format]
 ---
 
 # Architecture
 
 ## Overview
 
-This document describes how Briarcrypt satisfies the [requirements](../requirements/README.md).
+This document describes how Briarcrypt satisfies the [requirements](../specs/README.md).
 All MLP architecture decisions are settled in accepted [decision records](../decisions/README.md) and are summarized here rather than repeated, and the persisted format is specified in [vault-format.md](../vault-format.md); only post-MLP [unlock-agent](../decisions/unlock-agent.md), [kdbx-export-and-sync-target](../decisions/kdbx-export-and-sync-target.md), and [offline-recovery-key](../decisions/offline-recovery-key.md) remain Proposed.
 The threat model is in [threat-model.md](../threat-model.md).
 

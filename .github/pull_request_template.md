@@ -7,7 +7,7 @@ Closes #
 
 ## Requirements
 
-<!-- Requirement IDs from docs/requirements/ that this change satisfies, or why none apply. -->
+<!-- Requirement IDs from docs/specs/ that this change satisfies, or why none apply. -->
 
 ## Decision records affected
 

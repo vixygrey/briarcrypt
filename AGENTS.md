@@ -19,8 +19,8 @@ Update this section as soon as that stops being true.
 | :--- | :--- |
 | Anything | The index in [docs/decisions/](docs/decisions/), and the estate-wide rules in [Muniment's decision records](https://github.com/vixygrey/muniment/tree/main/docs/decisions) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
-| Behavior or a command | The area in [docs/requirements/](docs/requirements/README.md) that governs it, and the [design](docs/design/README.md) |
-| Code an anchored requirement area's `paths` name | That area: change it in the same pull request, as [docs/requirements/](docs/requirements/README.md) describes |
+| Behavior or a command | The spec in [docs/specs/](docs/specs/README.md) that governs it, and the [design](docs/design/README.md) |
+| Code an anchored spec's `paths` name | That spec: change it in the same pull request, as [docs/specs/](docs/specs/README.md) describes |
 | The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/vault-format.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
 | Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
 | Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
@@ -36,7 +36,7 @@ Documents are layered; derived documents must never contradict their sources.
 1. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out.
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    Format version 1 stays open until the beta tag ([encrypted-vault-format](docs/decisions/encrypted-vault-format.md)), and [decision-gates](docs/decisions/decision-gates.md) sets when a record is needed and when implementation may start.
-2. [`docs/requirements/<area>.md`](docs/requirements/README.md): testable requirements with IDs such as `STORE-6`, each naming its test, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out, settled by the decisions.
+2. [`docs/specs/<spec>.md`](docs/specs/README.md): testable requirements with IDs such as `STORE-6`, each naming its test, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out, settled by the decisions.
 3. [`docs/vault-format.md`](docs/vault-format.md), [`docs/design/README.md`](docs/design/README.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
 4. [`docs/tasks.md`](docs/tasks.md), then everything else: the plan, the other documents, and the code.
 
@@ -228,7 +228,7 @@ cargo test --workspace --locked --features test-kdf -- --list | hedgewitch tend 
 
 Run them all before every pull request; the CI workflow in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`, with workflow lint and the document layout check.
 The `test-kdf` feature makes key derivation cheap in tests only.
-The last command checks the decision records and requirement areas against Muniment's formats, with the Hedgewitch release the CI workflow pins (Muniment's [ci](https://github.com/vixygrey/muniment/blob/main/docs/decisions/ci.md)).
+The last command checks the decision records and specs against Muniment's formats, with the Hedgewitch release the CI workflow pins (Muniment's [ci](https://github.com/vixygrey/muniment/blob/main/docs/decisions/ci.md)).
 `rumdl check .` lints the Markdown with the estate's shared rules in `.markdownlint.jsonc`, every rule but line length (Muniment's [linting-and-formatting](https://github.com/vixygrey/muniment/blob/main/docs/decisions/linting-and-formatting.md)); install the rumdl release the CI workflow names.
 
 - Rust 2024 edition.

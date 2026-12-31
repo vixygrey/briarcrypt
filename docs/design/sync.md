@@ -1,7 +1,7 @@
 ---
 status: planned
 decisions: [git-sync, vault-rekeying]
-areas: [sync]
+specs: [sync]
 ---
 
 # Sync_Engine

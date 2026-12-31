@@ -1,12 +1,12 @@
 ---
-area: persistence
+spec: persistence
 paths: [crates/briarcrypt-core/src/vault/store.rs, crates/briarcrypt-core/src/fsx.rs, crates/briarcrypt-core/src/fsx/unix.rs, crates/briarcrypt-core/tests/store.rs]
 anchored: true
 ---
 
 # Atomic persistence and recovery
 
-Requirements for publishing each encrypted generation of the vault atomically and recovering from the backup file, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for publishing each encrypted generation of the vault atomically and recovering from the backup file, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 
