@@ -4,7 +4,7 @@ What Briarcrypt must do, in testable form, as specs in the format Muniment's [sp
 [Vision](../vision.md) explains why.
 [Design](../design/README.md) explains how, and the [glossary](../glossary.md) defines the terms.
 [Tasks](../tasks.md) sequences the work.
-[Decision records](../decisions/README.md) record the decisions the design depends on, and [vault-format.md](../vault-format.md) specifies the persisted format.
+[Decision records](../decisions/README.md) record the decisions the design depends on, and [formats/vault.md](../formats/vault.md) specifies the persisted format.
 
 Each spec governs the code its `paths` name, and each requirement has an ID such as `STORE-6` and names its `Test:` or `Check:`.
 Design sections, tests, decision records, and GitHub Issues cite requirements by ID.

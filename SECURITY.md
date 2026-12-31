@@ -44,7 +44,7 @@ If you hear nothing after 7 days, please follow up on the advisory.
 
 In scope:
 
-- weaknesses in the vault format, key derivation, key wrapping, or encryption ([vault format](docs/vault-format.md))
+- weaknesses in the vault format, key derivation, key wrapping, or encryption ([vault format](docs/formats/vault.md))
 - loss, corruption, or exposure of vault data through the save and recovery path ([atomic-vault-updates](docs/decisions/atomic-vault-updates.md))
 - secrets reaching logs, error messages, arguments, environment variables, temporary files, or Git
 - clipboard handling that clears the wrong value or leaves a value behind unexpectedly

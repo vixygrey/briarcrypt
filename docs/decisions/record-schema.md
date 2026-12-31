@@ -10,7 +10,7 @@ Format version 1 defines every record kind and field before the beta tag and fre
 
 ## Decision
 
-- The snapshot holds an authenticated `revision` counter and the records, as [vault-format.md](../vault-format.md#snapshot) specifies.
+- The snapshot holds an authenticated `revision` counter and the records, as [formats/vault.md](../formats/vault.md#snapshot) specifies.
 - The six kinds are `login`, `api_key`, `note`, `otp`, `passkey`, and `ssh_key`.
 - Parsing is strict: unknown fields and kinds are errors.
 - Record IDs are random, permanent, and never reused.

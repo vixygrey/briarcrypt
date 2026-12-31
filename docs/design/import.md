@@ -26,11 +26,11 @@ A dry run stops after producing the plan.
   The adapters report passkey items as unsupported.
   Passkey records enter the vault through the JSON add path of [Passkey_Manager](passkeys.md#passkey_manager).
 - `.1pux` is a ZIP archive.
-  The adapter opens it in memory, reads only the single expected data entry, enforces a compressed and an uncompressed size cap (the uncompressed cap is the 64 MiB snapshot limit of [vault-format.md](../vault-format.md#snapshot)), rejects nested archives and entries with unexpected paths, and never writes entries to disk.
+  The adapter opens it in memory, reads only the single expected data entry, enforces a compressed and an uncompressed size cap (the uncompressed cap is the 64 MiB snapshot limit of the [vault format](../formats/vault.md#snapshot)), rejects nested archives and entries with unexpected paths, and never writes entries to disk.
 - CSV parsing is strict: required columns must be present, every row is checked, and a row with the wrong column count rejects the file.
 - `otpauth-migration://` URIs from authenticator apps are not in the MLP.
   They are a candidate post-MLP import source.
-- Mapping targets the record kinds in [vault-format.md](../vault-format.md#snapshot).
+- Mapping targets the record kinds in the [vault format](../formats/vault.md#snapshot).
   Provider items that have no matching kind (for example credit cards, identities) are reported as unsupported, with counts and field names but no values.
 - Duplicate rule: same kind, name, and username.
   Duplicates are reported and not overwritten (IMPORT-9).

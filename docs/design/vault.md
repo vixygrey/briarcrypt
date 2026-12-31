@@ -56,7 +56,7 @@ The libraries each concern uses, and the rules for adding one ([crate-structure-
 - `briarcrypt-core` uses `#![forbid(unsafe_code)]` with no exceptions.
   Platform hardening that may need `unsafe` (for example disabling core dumps, HYGIENE-5) lives in one module of the `briarcrypt` binary crate, which uses `#![deny(unsafe_code)]` and allows it only in that module, each block with a justification comment.
   Prefer a safe wrapper crate when one is maintained.
-- Briarcrypt validates Argon2id parameters against the bounds in [vault-format.md](../vault-format.md#password-slot-key-derivation) before calling the library, so an untrusted file cannot request unbounded work whatever the library accepts.
+- Briarcrypt validates Argon2id parameters against the bounds in the [vault format](../formats/vault.md#password-slot-key-derivation) before calling the library, so an untrusted file cannot request unbounded work whatever the library accepts.
 - Commit `Cargo.lock`.
   CI uses `--locked`.
 
@@ -110,7 +110,7 @@ In-memory search matches a query by case-insensitive substring comparison after 
 - **Lost or stolen key:** unlock with the password and remove the lost slot.
   Because removing a slot keeps the same DEK, someone who holds the lost key, its PIN, and any older snapshot (from a backup or Git remote) can recover that DEK and read **past and future** snapshots encrypted under that epoch, or forge snapshots.
   Therefore, whenever a hardware key may have been stolen or exposed alongside any snapshot, run `briarcrypt rekey` to generate a fresh DEK, increment `key_epoch`, and re-enroll remaining hardware keys, and rotate secrets stored in the vault.
-- **No recovery key in the MLP:** version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) so an opt-in offline recovery key ([vault format](../vault-format.md#recovery-slot-type-3-reserved)) can be added after the beta without a format version 2 migration.
+- **No recovery key in the MLP:** version 1 reserves slot type 3 (120-byte body: 16-byte salt, 32-byte HKDF key commitment, 24-byte wrap nonce, 48-byte wrapped DEK) so an opt-in offline recovery key ([vault format](../formats/vault.md#recovery-slot-type-3-reserved)) can be added after the beta without a format version 2 migration.
   Nothing in the MLP writes a type 3 slot.
 - **Slot limits:** at most 8 slots in total.
 - Slot types beyond 1, 2, and reserved type 3 need a decision record before the beta tag, or a new format version after it.
@@ -119,7 +119,7 @@ In-memory search matches a query by case-insensitive substring comparison after 
 
 The slot structure and the password slot are fixed now so the envelope codec can be written.
 Details of type 2 that depend on real devices are provisional and are confirmed by a prototype before task 8.2: the relying-party ID string, the credential type and user-verification handling, the maximum credential ID size, and the choice of CTAP library (`ctap-hid-fido2` is the first candidate and is subject to the [dependency rules](../decisions/crate-structure-and-dependencies.md)).
-If the prototype changes any of these, update [vault-format.md](../vault-format.md) and [hardware-unlock](../decisions/hardware-unlock.md) in a pull request before the beta tag.
+If the prototype changes any of these, update the [vault format](../formats/vault.md) and [hardware-unlock](../decisions/hardware-unlock.md) in a pull request before the beta tag.
 Only the type 2 body may change.
 The slot list, the password slot, and the rules above do not depend on the prototype.
 
@@ -167,7 +167,7 @@ It runs before every publication so an invalid record never reaches disk.
 
 ## Data Models
 
-The snapshot, its record fields by kind, the vault directory, and the envelope are specified in [vault-format.md](../vault-format.md).
+The snapshot, its record fields by kind, the vault directory, and the envelope are specified in the [vault format](../formats/vault.md).
 
 ### Error model
 

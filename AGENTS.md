@@ -21,7 +21,7 @@ Update this section as soon as that stops being true.
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
 | Behavior or a command | The spec in [docs/specs/](docs/specs/README.md) that governs it, and the [design](docs/design/README.md) |
 | Code an anchored spec's `paths` name | That spec: change it in the same pull request, as [docs/specs/](docs/specs/README.md) describes |
-| The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/vault-format.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
+| The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/formats/vault.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
 | Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
 | Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
 | The plan, or a task in a group issue | [docs/tasks.md](docs/tasks.md) |
@@ -37,7 +37,7 @@ Documents are layered; derived documents must never contradict their sources.
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    Format version 1 stays open until the beta tag ([encrypted-vault-format](docs/decisions/encrypted-vault-format.md)), and [decision-gates](docs/decisions/decision-gates.md) sets when a record is needed and when implementation may start.
 2. [`docs/specs/<spec>.md`](docs/specs/README.md): testable requirements with IDs such as `STORE-6`, each naming its test, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out, settled by the decisions.
-3. [`docs/vault-format.md`](docs/vault-format.md), [`docs/design/README.md`](docs/design/README.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
+3. [`docs/formats/vault.md`](docs/formats/vault.md), [`docs/design/README.md`](docs/design/README.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
 4. [`docs/tasks.md`](docs/tasks.md), then everything else: the plan, the other documents, and the code.
 
 Behavior changes start in the documents.

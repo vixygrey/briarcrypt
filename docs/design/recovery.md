@@ -23,7 +23,7 @@ Reserve slot type 3 in format version 1 before the beta freeze ([hardware-unlock
 
 ### Slot type 3 layout
 
-The reserved slot is specified in [vault-format.md](../vault-format.md#recovery-slot-type-3-reserved).
+The reserved slot is specified in the [vault format](../formats/vault.md#recovery-slot-type-3-reserved).
 
 ### Lifecycle and commands
 

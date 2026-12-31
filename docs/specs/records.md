@@ -11,7 +11,7 @@ Requirements for the secret record model shared by every kind of secret, in the 
 ## Purpose
 
 Every kind of secret is described one consistent way, so a user can organize and find them.
-The field limits are in the [snapshot section of the vault format](../vault-format.md#snapshot).
+The field limits are in the [snapshot section of the vault format](../formats/vault.md#snapshot).
 
 ## Requirements
 

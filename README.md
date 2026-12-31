@@ -19,7 +19,7 @@ Do not put the password in command-line arguments.
 
 `briarcrypt add --kind note --from-json - --password-fd 3` reads a piped record document and a password from an already-open descriptor 3.
 For a note, the document has the shape `{"name":"Example","data":{"body":"example text"}}`.
-Other kinds use their [kind-specific data fields](docs/vault-format.md#snapshot).
+Other kinds use their [kind-specific data fields](docs/formats/vault.md#snapshot).
 Optional metadata keys are `tags`, `description`, `notes`, `custom_fields`, and `expires_at`.
 Briarcrypt assigns the ID and timestamps, and prints only the ID on success.
 Use `--from-json FILE` or `--record-fd N` to keep stdin available for the password.
@@ -78,7 +78,7 @@ The design uses well-known building blocks and no custom cryptography.
 | Crashes and power loss | A lock, an encrypted backup of the previous version, a temporary file, `fsync`, and an atomic rename                               |
 | Secrets in memory      | Zeroizing containers, redacted debug output, no secrets in logs or arguments                                                       |
 
-The formats and parameters are fixed in the [vault format](docs/vault-format.md), and the reasons in the [decision records](docs/decisions/README.md).
+The formats and parameters are fixed in the [vault format](docs/formats/vault.md), and the reasons in the [decision records](docs/decisions/README.md).
 
 The name change does not change the v1 vault format.
 Its legacy magic bytes and cryptographic labels stay fixed.
@@ -120,7 +120,7 @@ Network filesystems are not supported by the durability guarantees.
 | [Design](docs/design/README.md)             | How the requirements are met: components, data models, error handling, and tests                         |
 | [Tasks](docs/tasks.md)               | The ordered plan, mapped to GitHub Issues, requirements, and decisions                                   |
 | [Threat model](docs/threat-model.md) | Assets, adversaries, protections, and known limits                                                       |
-| [Vault format](docs/vault-format.md)       | The persisted format version 1: directory, envelope, key derivation, and snapshot                        |
+| [Vault format](docs/formats/vault.md)       | The persisted format version 1: directory, envelope, key derivation, and snapshot                        |
 | [Decision records](docs/decisions/README.md) | Each design decision, its status, and its reasoning                                                    |
 
 ## Development

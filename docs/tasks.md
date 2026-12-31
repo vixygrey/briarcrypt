@@ -110,7 +110,7 @@ Format version 1 is frozen at that tag (design: Key decisions, [record-schema](d
     - _Requirements: OTP-4, OTP-7, OTP-9_
 
 - [ ] 8. Hardware credential unlock (#15)
-  - [ ] 8.1 Prototype FIDO2 `hmac-secret` wrapping on real devices and confirm the provisional hardware-slot details in [hardware-unlock](decisions/hardware-unlock.md) (relying-party ID, user verification, credential ID size, CTAP library); update [vault-format.md](vault-format.md) and the record before the beta tag if anything changes (#31)
+  - [ ] 8.1 Prototype FIDO2 `hmac-secret` wrapping on real devices and confirm the provisional hardware-slot details in [hardware-unlock](decisions/hardware-unlock.md) (relying-party ID, user verification, credential ID size, CTAP library); update the [vault format](formats/vault.md) and the record before the beta tag if anything changes (#31)
     - _Requirements: HW-1_
   - [ ] 8.2 Implement the hardware slot type, enrollment, unlock, and removal rules
     - Write the property test for HW-1, HW-4, and HW-7 (the password slot is never removed).
