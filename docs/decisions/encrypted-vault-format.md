@@ -10,7 +10,7 @@ A vault is one encrypted snapshot behind a strict binary envelope, rather than a
 
 ## Decision
 
-- The file is a binary envelope and one authenticated XChaCha20-Poly1305 ciphertext of a UTF-8 JSON snapshot, laid out in [vault-format.md](../vault-format.md).
+- The file is a binary envelope and one authenticated XChaCha20-Poly1305 ciphertext of a UTF-8 JSON snapshot, laid out in [formats/vault.md](../formats/vault.md).
 - The envelope reveals only the version, a random vault ID, the key epoch, slot types, KDF cost, approximate size, and that the file is a vault.
 - Every header byte is authenticated before any JSON is parsed, and sizes and KDF costs are bounded before allocating or deriving.
 - Readers dispatch on the explicit version; a change to persisted structure needs a new version and a migration.

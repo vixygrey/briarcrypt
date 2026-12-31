@@ -16,7 +16,7 @@ A random data-encryption key encrypts each vault, and the master password wraps 
 - Only maintained implementations of these primitives, and the OS RNG, are used.
 - At creation, `passwd`, and `rekey`, a password scoring below 3 of 4 in an offline estimate, such as `zxcvbn`, needs confirmation, or `--allow-weak-password` when not interactive.
 - There is no passwordless reset: the password slot can't be removed.
-- The exact parameters, bounds, and `info` strings are in [vault-format.md](../vault-format.md#password-slot-key-derivation).
+- The exact parameters, bounds, and `info` strings are in [formats/vault.md](../formats/vault.md#password-slot-key-derivation).
 
 ## Options considered
 

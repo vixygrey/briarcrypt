@@ -1,13 +1,13 @@
 # Vault format, version 1
 
 The persisted format of a Briarcrypt vault: its directory, the envelope, the wrapping slots, key derivation and wrapping, the payload, and the snapshot inside it.
-Code, tests, and golden vectors are checked against this document, and the [decision records](decisions/README.md) say why it is this way: [encrypted-vault-format](decisions/encrypted-vault-format.md), [password-key-wrapping](decisions/password-key-wrapping.md), [hardware-unlock](decisions/hardware-unlock.md), [vault-rekeying](decisions/vault-rekeying.md), [record-schema](decisions/record-schema.md), [atomic-vault-updates](decisions/atomic-vault-updates.md), [git-sync](decisions/git-sync.md), and [offline-recovery-key](decisions/offline-recovery-key.md).
+Code, tests, and golden vectors are checked against this document, and the [decision records](../decisions/README.md) say why it is this way: [encrypted-vault-format](../decisions/encrypted-vault-format.md), [password-key-wrapping](../decisions/password-key-wrapping.md), [hardware-unlock](../decisions/hardware-unlock.md), [vault-rekeying](../decisions/vault-rekeying.md), [record-schema](../decisions/record-schema.md), [atomic-vault-updates](../decisions/atomic-vault-updates.md), [git-sync](../decisions/git-sync.md), and [offline-recovery-key](../decisions/offline-recovery-key.md).
 
 ## Status of version 1
 
 Version 1 stays open until the beta tag.
 Before the tag, this format may change by pull request, and development vaults are disposable.
-At the tag, version 1 is frozen and the golden vector files are committed ([design: Testing Strategy](design/testing.md#testing-strategy)).
+At the tag, version 1 is frozen and the golden vector files are committed ([design: Testing Strategy](../design/testing.md#testing-strategy)).
 After it, any change to persisted structure needs a new format version and a migration (see [Versioning and migration](#versioning-and-migration)).
 
 ## Vault directory
@@ -25,7 +25,7 @@ The directory must be on a local filesystem with same-directory atomic rename an
 | Temporary files | Unpredictable same-directory names, opened exclusively, holding encrypted bytes only |
 
 No plaintext is ever written to the directory, and only `vault.rsk` is ever pushed by Git sync.
-How files are published is in [design: Publication sequence](design/architecture.md#publication-sequence-every-change).
+How files are published is in [design: Publication sequence](../design/architecture.md#publication-sequence-every-change).
 
 ## Envelope
 
@@ -98,7 +98,7 @@ Slot types beyond 1, 2, and 3 need a decision before the beta tag, or a new form
 - Its associated data is ASCII `ruskey-vault-v1` followed by every envelope byte through the payload ciphertext length.
 - Authentication succeeds before any JSON is parsed or any secret exposed.
 - A wrong password, a key-commitment mismatch, corrupted wrapping metadata, and a failed payload authentication all give the same `UnlockFailure`.
-- `key_epoch` names the DEK's generation: `passwd`, enrolling, and removing a slot keep the DEK and `key_epoch`; `rekey` draws a fresh DEK, adds 1 to `key_epoch` (failing rather than overflow `u32::MAX`), and keeps only a new password slot ([vault-rekeying](decisions/vault-rekeying.md)).
+- `key_epoch` names the DEK's generation: `passwd`, enrolling, and removing a slot keep the DEK and `key_epoch`; `rekey` draws a fresh DEK, adds 1 to `key_epoch` (failing rather than overflow `u32::MAX`), and keeps only a new password slot ([vault-rekeying](../decisions/vault-rekeying.md)).
 
 ## Snapshot
 

@@ -9,9 +9,7 @@ Briarcrypt is a local-first password and secret manager for the terminal, writte
 It keeps passwords, API keys, secret notes, one-time codes, passkey records, and SSH keys in one encrypted file per vault, with a scriptable CLI, a keyboard-driven TUI, and optional Git sync that moves only the encrypted file.
 
 **Current status: early development.**
-`briarcrypt init`, `add`, `get`, `list`, `search`, `edit`, and `rm` work with development vaults; everything else is specified in [docs/](docs/) and not built yet.
-Nobody should store real secrets with it yet.
-Update this section as soon as that stops being true.
+The [README](README.md) says what works and what is still to come.
 
 ## Read before you change anything
 
@@ -21,7 +19,7 @@ Update this section as soon as that stops being true.
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/) |
 | Behavior or a command | The spec in [docs/specs/](docs/specs/README.md) that governs it, and the [design](docs/design/README.md) |
 | Code an anchored spec's `paths` name | That spec: change it in the same pull request, as [docs/specs/](docs/specs/README.md) describes |
-| The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/vault-format.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
+| The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/formats/vault.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
 | Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
 | Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
 | The plan, or a task in a group issue | [docs/tasks.md](docs/tasks.md) |
@@ -37,7 +35,7 @@ Documents are layered; derived documents must never contradict their sources.
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    Format version 1 stays open until the beta tag ([encrypted-vault-format](docs/decisions/encrypted-vault-format.md)), and [decision-gates](docs/decisions/decision-gates.md) sets when a record is needed and when implementation may start.
 2. [`docs/specs/<spec>.md`](docs/specs/README.md): testable requirements with IDs such as `STORE-6`, each naming its test, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out, settled by the decisions.
-3. [`docs/vault-format.md`](docs/vault-format.md), [`docs/design/README.md`](docs/design/README.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
+3. [`docs/formats/vault.md`](docs/formats/vault.md), [`docs/design/README.md`](docs/design/README.md), and the [threat model](docs/threat-model.md): the persisted format, how the requirements are met, and what is and isn't protected.
 4. [`docs/tasks.md`](docs/tasks.md), then everything else: the plan, the other documents, and the code.
 
 Behavior changes start in the documents.
@@ -185,8 +183,9 @@ Refs: #<issue>
 ### Pull requests
 
 - **Title:** a Conventional Commit summary.
-- **Body:** `Closes #N`; what changed and why; the requirement IDs it satisfies; the decision records affected; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened.
-  The pull request template has a heading for each.
+- **Body:** `Closes #N`; what changed and why; the decision records affected; the requirements affected, including the requirement IDs it satisfies; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened.
+  The pull request template has a heading for each, `## Decision records affected` and `## Requirements affected` among them.
+  A pull request's body follows the template, with "None." under a heading rather than deleting it.
 - **Size:** small enough to review in one sitting.
 - **Land** with GitHub's **Create a merge commit** button, the only merge method the repository allows:
   1. Rebase the branch on the current `main`, so the merge commit holds the same files CI tested.

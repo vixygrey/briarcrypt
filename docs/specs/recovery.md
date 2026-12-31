@@ -12,7 +12,7 @@ Requirements for the opt-in offline recovery key that resets a forgotten master 
 
 A user who wants a backup against forgetting the master password, without buying a hardware key, can enroll an opt-in offline recovery key to print and store in a safe.
 This area is post-MLP and not built yet, and its decision, [offline-recovery-key](../decisions/offline-recovery-key.md), is proposed.
-Format version 1 reserves slot type 3 ([vault-format.md](../vault-format.md)), so the feature needs no format migration.
+Format version 1 reserves slot type 3 ([formats/vault.md](../formats/vault.md)), so the feature needs no format migration.
 
 ## Requirements
 

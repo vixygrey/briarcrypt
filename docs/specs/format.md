@@ -15,13 +15,13 @@ A stolen or modified vault file must not expose or corrupt secrets.
 
 ## Requirements
 
-- **FORMAT-1:** The vault service MUST write and read the version 1 envelope exactly as [vault-format.md](../vault-format.md) specifies, including `key_epoch` and per-slot key commitments, with no trailing bytes.
+- **FORMAT-1:** The vault service MUST write and read the version 1 envelope exactly as [formats/vault.md](../formats/vault.md) specifies, including `key_epoch` and per-slot key commitments, with no trailing bytes.
   Test: `golden_wire_layout_and_original_header`, `envelope_round_trip`, `malformed_framing_and_kdf_are_rejected`
-- **FORMAT-2:** If a vault file has a truncated field, a trailing byte, an unexpected format version, a `key_epoch` of zero, or a length beyond the limit documented in [vault-format.md](../vault-format.md), the vault service MUST reject it before allocating payload memory or deriving a key.
+- **FORMAT-2:** If a vault file has a truncated field, a trailing byte, an unexpected format version, a `key_epoch` of zero, or a length beyond the limit documented in [formats/vault.md](../formats/vault.md), the vault service MUST reject it before allocating payload memory or deriving a key.
   Test: `malformed_framing_and_kdf_are_rejected`, `rejects_invalid_slot_lists_and_lengths`
 - **FORMAT-3:** If the stored Argon2id parameters fall outside the bounds in [password-key-wrapping](../decisions/password-key-wrapping.md), the vault service MUST reject the vault file before key derivation and MUST NOT lower the stored parameters.
   Test: `malformed_framing_and_kdf_are_rejected`, `encoder_refuses_invalid_input`, `vault::service::tests::fast::counters_and_kdf_downgrades_are_rejected`
-- **FORMAT-4:** The vault service MUST authenticate every envelope byte that precedes the payload ciphertext, as laid out in [vault-format.md](../vault-format.md), as associated data of the payload.
+- **FORMAT-4:** The vault service MUST authenticate every envelope byte that precedes the payload ciphertext, as laid out in [formats/vault.md](../formats/vault.md), as associated data of the payload.
   Test: `vault::service::tests::fast::authentication_does_not_reveal_failure_stage`, `golden_wire_layout_and_original_header`
 - **FORMAT-5:** When the vault service writes a snapshot, the vault service MUST use a fresh random payload nonce for that write.
   Test: `vault::service::tests::fast::identical_snapshots_use_fresh_nonces`
@@ -40,7 +40,7 @@ A stolen or modified vault file must not expose or corrupt secrets.
 
 - Key derivation, unlock, and rekeying, which the unlock area covers.
 - Atomic publication and backup recovery, which the persistence area covers.
-- Hiding the vault ID, the key epoch, the wrapping slot list, or the payload length, which the envelope stores outside the ciphertext ([vault-format.md](../vault-format.md)).
+- Hiding the vault ID, the key epoch, the wrapping slot list, or the payload length, which the envelope stores outside the ciphertext ([formats/vault.md](../formats/vault.md)).
 
 ## Related decisions
 
