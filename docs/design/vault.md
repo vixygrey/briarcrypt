@@ -191,23 +191,23 @@ No variant carries secret data, and none formats one.
 
 ## Error Handling
 
-| Situation                                                  | Behavior                                     | Requirements  |
-| ---------------------------------------------------------- | -------------------------------------------- | ------------- |
-| Wrong password, bad wrap, bad payload tag                  | `UnlockFailure`, no detail                   | UNLOCK-5           |
-| Truncated, trailing, bad version, bad length, bad KDF cost | `Format` or `UnsupportedVersion`, before KDF | FORMAT-2, FORMAT-3, FORMAT-8 |
-| Existing vault on create                                   | Refuse, file unchanged                       | UNLOCK-3           |
-| Lock held by another writer                                | `Lock`, nothing modified                     | STORE-4           |
-| Failed or uncertain fsync, write, close, rename            | `Io`, never report saved                     | STORE-8           |
-| Failure before rename                                      | Old file intact                              | STORE-7           |
-| Active file invalid                                        | Offer backup recovery after authentication   | STORE-10          |
-| Both generations invalid                                   | Report, no reset                             | STORE-12          |
-| Invalid record                                             | `Validation`, vault unchanged                | RECORD-4           |
-| Snapshot would exceed 64 MiB                               | `SizeLimit`, vault unchanged                 | FORMAT-7           |
-| Missing platform primitive                                 | `Platform`, name the primitive, no fallback  | BUILD-9          |
-| Clipboard unavailable                                      | Error, never print the secret                | CLIP-6           |
-| Bad import                                                 | Reject whole import, vault unchanged         | IMPORT-4          |
-| Remote fails authentication                                | Reject, local unchanged                      | SYNC-7          |
-| Conflict                                                   | Return both sides, no winner                 | SYNC-5          |
+| Situation | Behavior |
+| :--- | :--- |
+| Wrong password, bad wrap, bad payload tag | `UnlockFailure`, no detail (UNLOCK-5) |
+| Truncated, trailing, bad version, bad length, bad KDF cost | `Format` or `UnsupportedVersion`, before KDF (FORMAT-2, FORMAT-3, FORMAT-8) |
+| Existing vault on create | Refuse, file unchanged (UNLOCK-3) |
+| Lock held by another writer | `Lock`, nothing modified (STORE-4) |
+| Failed or uncertain fsync, write, close, rename | `Io`, never report saved (STORE-8) |
+| Failure before rename | Old file intact (STORE-7) |
+| Active file invalid | Offer backup recovery after authentication (STORE-10) |
+| Both generations invalid | Report, no reset (STORE-12) |
+| Invalid record | `Validation`, vault unchanged (RECORD-4) |
+| Snapshot would exceed 64 MiB | `SizeLimit`, vault unchanged (FORMAT-7) |
+| Missing platform primitive | `Platform`, name the primitive, no fallback (BUILD-9) |
+| Clipboard unavailable | Error, never print the secret (CLIP-6) |
+| Bad import | Reject whole import, vault unchanged (IMPORT-4) |
+| Remote fails authentication | Reject, local unchanged (SYNC-7) |
+| Conflict | Return both sides, no winner (SYNC-5) |
 
 Error text goes through a single renderer that takes only the error variant, never a record or password, so it cannot contain a secret (CLI-6).
 
