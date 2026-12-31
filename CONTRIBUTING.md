@@ -69,8 +69,8 @@ Do not hold a long-lived branch open.
 ## What a good change includes
 
 - **Tests that match the design.**
-  The [testing design](docs/design/testing.md#property-tests) shows which property test covers which requirements.
-  A change that implements one adds the property test that the plan names, using `proptest` with at least 100 cases.
+  Each requirement's `Test:` line in the [specs](docs/specs/README.md) names the test that shows it, and the [testing design](docs/design/testing.md) says how each kind of test works.
+  A change that implements a requirement adds the test its `Test:` line names, as a property test using `proptest` with at least 100 cases where the requirement holds for every input.
   Add example tests for the behavior that generated inputs do not cover.
 - **Updated documents.**
   A change that alters behavior updates the requirements and the design in the same pull request.
