@@ -9,9 +9,7 @@ Briarcrypt is a local-first password and secret manager for the terminal, writte
 It keeps passwords, API keys, secret notes, one-time codes, passkey records, and SSH keys in one encrypted file per vault, with a scriptable CLI, a keyboard-driven TUI, and optional Git sync that moves only the encrypted file.
 
 **Current status: early development.**
-`briarcrypt init`, `add`, `get`, `list`, `search`, `edit`, and `rm` work with development vaults; everything else is specified in [docs/](docs/) and not built yet.
-Nobody should store real secrets with it yet.
-Update this section as soon as that stops being true.
+The [README](README.md) says what works and what is still to come.
 
 ## Read before you change anything
 
@@ -185,8 +183,9 @@ Refs: #<issue>
 ### Pull requests
 
 - **Title:** a Conventional Commit summary.
-- **Body:** `Closes #N`; what changed and why; the requirement IDs it satisfies; the decision records affected; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened.
-  The pull request template has a heading for each.
+- **Body:** `Closes #N`; what changed and why; the decision records affected; the requirements affected, including the requirement IDs it satisfies; how it was verified (tests, lint, manual checks); whether an AI tool helped; any follow-up issues opened.
+  The pull request template has a heading for each, `## Decision records affected` and `## Requirements affected` among them.
+  A pull request's body follows the template, with "None." under a heading rather than deleting it.
 - **Size:** small enough to review in one sitting.
 - **Land** with GitHub's **Create a merge commit** button, the only merge method the repository allows:
   1. Rebase the branch on the current `main`, so the merge commit holds the same files CI tested.

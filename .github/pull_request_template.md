@@ -5,17 +5,13 @@ Closes #
 
 ## What changed and why
 
-## Requirements
-
-<!-- Requirement IDs from docs/specs/ that this change satisfies, or why none apply. -->
-
 ## Decision records affected
 
 <!-- Link spec and decision record updates in docs/, or explain why none are needed. -->
 
 ## Requirements affected
 
-<!-- Requirement and threat IDs added, changed, or retired, new test vectors, and the cold-read note. Write None. rather than deleting this heading. -->
+<!-- Requirement IDs from docs/specs/ that this change satisfies; requirement and threat IDs added, changed, or retired; new test vectors; and the cold-read note. Write None. rather than deleting this heading. -->
 
 ## Verification
 
