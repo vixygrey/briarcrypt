@@ -23,10 +23,11 @@ The merge commit leaves the branch's commits as they are, so each signed, atomic
 
 ## Specifications and decisions
 
-Product intent lives in `docs/`: [vision](docs/vision.md), [specs](docs/specs/README.md), [design](docs/design/README.md), [tasks](docs/tasks.md), and the [threat model](docs/threat-model.md).
+Product intent lives in `docs/`: [vision](docs/vision.md), [specs](docs/specs/README.md), [design](docs/design/README.md), and the [threat model](docs/threat-model.md).
+The plan lives in GitHub Issues and [milestones](https://github.com/vixygrey/briarcrypt/milestones).
 Requirements live in specs in `docs/specs/`, each with an ID such as `STORE-6`.
 Every issue and pull request cites the requirement IDs it satisfies.
-A change that alters behavior updates the requirement, the design, and the plan in the same pull request.
+A change that alters behavior updates the requirement and the design in the same pull request.
 
 Design decisions are recorded as topic files in `docs/decisions/`, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out, and listed in the [index](docs/decisions/README.md).
 An implementation issue names the records it depends on and starts only after each is accepted ([decision-gates](docs/decisions/decision-gates.md)).

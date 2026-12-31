@@ -14,7 +14,7 @@ A FIDO2 `hmac-secret` credential unlocks the vault through its own wrapping slot
 - The password slot is always slot 0 and can't be removed, so there is no hardware-only vault.
 - A vault holds at most 8 slots; slot type 3 is reserved for the [offline recovery key](offline-recovery-key.md).
 - After a hardware key may have been exposed with any snapshot, `rekey` ([vault-rekeying](vault-rekeying.md)) is the remedy, not slot removal.
-- Details of the type 2 body that depend on real devices are provisional until the task 8.1 prototype, and may change only before the beta tag.
+- Details of the type 2 body that depend on real devices are provisional until the [#31](https://github.com/vixygrey/briarcrypt/issues/31) prototype, and may change only before the beta tag.
 - The layout is in [formats/vault.md](../formats/vault.md#envelope), and enrollment, unlock, and removal are in [design: Hardware slots](../design/vault.md#hardware-slots).
 
 ## Options considered

@@ -134,7 +134,7 @@ These are documented so users are not misled; the threats above cite them by num
 
 ## Review
 
-Review this document when any decision record that affects a protection changes, when a new interface that handles secrets lands, and before each release ([task 12.1](tasks.md)).
+Review this document when any decision record that affects a protection changes, when a new interface that handles secrets lands, and before each release ([#21](https://github.com/vixygrey/briarcrypt/issues/21)).
 
 ## History
 

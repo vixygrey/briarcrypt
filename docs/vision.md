@@ -132,4 +132,4 @@ Each criterion maps to requirements that make it testable.
 
 ## Related documents
 
-[Specs](specs/README.md), [Design](design/README.md), [Tasks](tasks.md), [Threat model](threat-model.md), [Vault format](formats/vault.md), [Decision records](decisions/README.md).
+[Specs](specs/README.md), [Design](design/README.md), [Milestones](https://github.com/vixygrey/briarcrypt/milestones), [Threat model](threat-model.md), [Vault format](formats/vault.md), [Decision records](decisions/README.md).
