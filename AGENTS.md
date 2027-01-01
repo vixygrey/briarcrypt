@@ -22,6 +22,7 @@ The [README](README.md) says what works and what is still to come.
 | The vault file, its envelope, key derivation, or the snapshot schema | The [vault format](docs/formats/vault.md), [encrypted-vault-format](docs/decisions/encrypted-vault-format.md), and [record-schema](docs/decisions/record-schema.md) |
 | Which changes need a decision record first | [decision-gates](docs/decisions/decision-gates.md) |
 | What Briarcrypt reads, stores, or sends, or where, for how long, or to whom | The [data inventory](docs/data-inventory.md): update it in the same pull request (Muniment's [data-inventory](https://github.com/vixygrey/muniment/blob/main/docs/decisions/data-inventory.md)) |
+| The release workflow, or how a release is cut | [Releasing](#releasing), and Muniment's [releases](https://github.com/vixygrey/muniment/blob/main/docs/decisions/releases.md), [release-evidence](https://github.com/vixygrey/muniment/blob/main/docs/decisions/release-evidence.md), and [defect-traceability](https://github.com/vixygrey/muniment/blob/main/docs/decisions/defect-traceability.md) records |
 | Anything that handles secrets, keys, the vault file, or untrusted input | The [threat model](docs/threat-model.md), [crate-structure-and-dependencies](docs/decisions/crate-structure-and-dependencies.md), and the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code) |
 | The plan, or a task in a group issue | That issue, and its [milestone](https://github.com/vixygrey/briarcrypt/milestones) |
 | Any user-facing text, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
@@ -240,6 +241,23 @@ The last command checks the decision records and specs against Muniment's format
 - An `#[allow(...)]` needs a comment explaining why the lint is wrong in that exact place.
 - Where the project works with git, shell out to `git` for anything git decides, so it agrees with the user's git ([git-sync](docs/decisions/git-sync.md)).
 - Code that handles secrets follows the rules for security-sensitive code in [CONTRIBUTING.md](CONTRIBUTING.md#rules-for-security-sensitive-code): no `unsafe` in `briarcrypt-core`, secrets only in the redacting type, malformed input rejected before allocating or deriving a key, and an uncertain write reported as a failure.
+
+## Releasing
+
+1. In a pull request, set `version` in `Cargo.toml`'s `[workspace.package]` to the new version, and run `cargo check` so `Cargo.lock` follows.
+   A version with a pre-release part, such as `0.1.0-beta.1`, is published as a prerelease.
+2. Once it has landed, check out the merge commit on `main` (`git switch --detach <commit>`) and write the release notes to a file, as Muniment's [releases](https://github.com/vixygrey/muniment/blob/main/docs/decisions/releases.md) record sets out:
+   at least one line on what changed for users, or that nothing did;
+   a blank line, then `Known issues:` with one `#N title` line for each open `bug` issue (`gh issue list --label bug --state open`), or `Known issues: none.` ([defect-traceability](https://github.com/vixygrey/muniment/blob/main/docs/decisions/defect-traceability.md));
+   a blank line, then the output of `hedgewitch tend --history >> <file>`, unedited, from the Hedgewitch release the CI workflow pins.
+3. Tag that commit with a signed, annotated tag whose message is the file: `git tag --sign --cleanup=verbatim -F <file> v<version> <commit>`.
+4. Push the tag alone: `git push origin v<version>`.
+   `.github/workflows/release.yml` checks that GitHub verified the tag's signature, that the commit is on `main`, that the tag names `Cargo.toml`'s version, that the notes end with `Known issues:` and `tend --history`'s output, and that no release has the tag.
+   It runs the tests and `tend`, builds the Linux x86-64 binary, and publishes the release with the evidence Muniment's [release-evidence](https://github.com/vixygrey/muniment/blob/main/docs/decisions/release-evidence.md) record asks for: the archive, `junit.xml`, `tend.txt`, `matrix.md`, `briarcrypt.cdx.json`, and `SHA256SUMS` over all of them.
+   Build provenance and SBOM attestations for every one of those files stay in GitHub's attestation store; check one with `gh attestation verify <file> --repo vixygrey/briarcrypt`.
+
+A tag the workflow refuses publishes nothing: delete it (`git push origin :refs/tags/v<version>`, then `git tag -d v<version>`), fix what it named, and tag again.
+A published release and its assets are never deleted or replaced; a mistake in one is fixed by the next version.
 
 ## When you're unsure
 

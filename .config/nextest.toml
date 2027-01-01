@@ -1,0 +1,9 @@
+# The release workflow runs the tests with cargo-nextest under the `release` profile, to
+# write the JUnit XML report each release carries (Muniment's release-evidence record).
+# The report lands in target/nextest/release/junit.xml.
+[profile.release]
+# Every test runs, so the report lists each one, not only those before a failure.
+fail-fast = false
+
+[profile.release.junit]
+path = "junit.xml"
