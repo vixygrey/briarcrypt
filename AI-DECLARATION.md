@@ -16,6 +16,7 @@ The goal is for readers to know what they are looking at and who stands behind i
 | --- | --- |
 | An AI coding assistant in the Kiro IDE | Drafting and revising the documents in `docs/`, and exploring the repository |
 | OMP (Oh My Pi) coding agent | Planning, drafting, and reviewing documents, tests, and code. It runs with local models served through llama.cpp, and with hosted GPT and Anthropic models |
+| Claude Code, Anthropic's coding agent, running Claude Opus models | Drafting and revising documents, tests, code, and workflows, and opening the pull requests that carry them. Each commit it wrote carries a `Co-Authored-By:` trailer naming it |
 
 This list changes as tools change.
 The git history and pull requests are the record of what was done.
@@ -24,12 +25,16 @@ The git history and pull requests are the record of what was done.
 
 The vision, requirements, design, task plan, threat model, and architecture decision records in `docs/` were drafted with an AI assistant.
 The maintainer chose the direction and settled each architecture decision, and reviews the result.
-The Rust code in the repository is currently a placeholder that prints its version.
+AI coding agents have also helped write the Rust code and tests in `crates/`, which so far cover the vault format, atomic persistence, the record model, password generation, and the `init`, `add`, `get`, `list`, `search`, `edit`, and `rm` commands.
+Each pull request's AI assistance section says which tools helped with it and how, and each commit an agent wrote names the agent in a `Co-Authored-By:` trailer.
 
 ## Human accountability
 
 - The maintainer reads, understands, and approves every change before it merges.
   Nobody merges AI output unreviewed.
+- The maintainer's merge is the approval, and GitHub records it.
+- The maintainer's own changes, with or without AI help, have no second reviewer.
+  Briarcrypt has one maintainer, so nobody else reviews them before they merge.
 - A passing test suite does not replace review.
   Tests written by an AI tool are checked for whether they test the right thing.
 - Decisions that shape the product, the security model, or a persisted format are made by a person and recorded in a decision record with the reasoning.
