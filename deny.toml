@@ -12,8 +12,11 @@ allow = [
   "BSD-2-Clause",
   "BSD-3-Clause",
   "ISC",
+  "Zlib",
   "Unicode-3.0",
-  "CC0-1.0",
+  "MPL-2.0",
+  "BlueOak-1.0.0",
+  "CDLA-Permissive-2.0",
 ]
 
 [bans]
