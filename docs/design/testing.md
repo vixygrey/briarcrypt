@@ -20,7 +20,7 @@ specs: [unlock, format, persistence, records, manage, generator, otp, clipboard,
 | TUI             | `ratatui` test backend                                                | Rendering, masking, key handling                                     |
 | Platform        | CI on Linux                                                           | Clipboard, locking, rename and fsync behavior                        |
 | Sync            | Local bare Git repositories                                           | Tamper, rollback, and divergent edits                                |
-| Benchmarks      | `criterion`                                                           | BUILD-1 and BUILD-2                                                      |
+| Benchmarks      | `criterion`                                                           | PERF-1 and PERF-2                                                       |
 | Fuzz            | `cargo-fuzz` on `envelope::decode`, import parsers, `otpauth` parsing | Crash and allocation bugs on untrusted input                         |
 
 A requirement that must hold for every input, not only for chosen examples, is shown by a property test, named on the requirement's `Test:` line like any other test.

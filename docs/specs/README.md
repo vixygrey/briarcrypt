@@ -20,7 +20,7 @@ The agent, KDBX, and recovery specs are post-MLP, and their decision records are
 | Spec | Prefix | Requirements | Anchored |
 | :--- | :--- | ---: | :--- |
 | [Optional unlock agent](agent.md) | AGENT | 14 | No |
-| [Platforms, performance, and development rules](build.md) | BUILD | 17 | No |
+| [Platforms, build, and development rules](build.md) | BUILD | 13 | No |
 | [CLI and configuration](cli.md) | CLI | 15 | No |
 | [Clipboard](clipboard.md) | CLIP | 9 | No |
 | [Vault format](format.md) | FORMAT | 10 | Yes |
@@ -32,6 +32,7 @@ The agent, KDBX, and recovery specs are post-MLP, and their decision records are
 | [Managing and searching secrets](manage.md) | MANAGE | 8 | No |
 | [One-time passwords](otp.md) | OTP | 10 | No |
 | [Passkeys](passkeys.md) | PASSKEY | 6 | No |
+| [Performance measurement](performance.md) | PERF | 4 | No |
 | [Atomic persistence and recovery](persistence.md) | STORE | 15 | Yes |
 | [Record model](records.md) | RECORD | 10 | Yes |
 | [Offline recovery key](recovery.md) | RECOVERY | 9 | No |
@@ -61,7 +62,7 @@ Each old requirement's criteria map, in order, onto one run of IDs: `N.M` is the
 | 13. Import from other password managers | `13.1` to `13.13` | [import](import.md): IMPORT-1 to IMPORT-13 |
 | 14. Encrypted Git synchronization | `14.1` to `14.14` | [sync](sync.md): SYNC-1 to SYNC-14 |
 | 15. Secret hygiene | `15.1` to `15.6` | [hygiene](hygiene.md): HYGIENE-1 to HYGIENE-6 |
-| 16. Performance measurement | `16.1` to `16.4` | [build](build.md): BUILD-1 to BUILD-4 |
+| 16. Performance measurement | `16.1` to `16.4` | [performance](performance.md): PERF-1 to PERF-4 |
 | 17. Platform support and build | `17.1` to `17.8` | [build](build.md): BUILD-5 to BUILD-12 |
 | 18. Configuration | `18.1` to `18.5` | [cli](cli.md): CLI-10 to CLI-14 |
 | 19. Documented security boundaries | `19.1` to `19.8` | [hygiene](hygiene.md): HYGIENE-7 to HYGIENE-14 |

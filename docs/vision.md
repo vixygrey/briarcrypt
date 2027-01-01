@@ -93,7 +93,7 @@ Each criterion maps to requirements that make it testable.
 | Migration is safe                 | An import is all or nothing and leaves no plaintext copy                                                                        | IMPORT-1 to IMPORT-13           |
 | Sync does not trust the remote    | A tampered, rolled-back, or divergent remote never overwrites local data silently                                               | SYNC-1 to SYNC-14           |
 | Limits are visible                | Every limit listed in the threat model is stated in the README                                                                  | HYGIENE-7 to HYGIENE-14           |
-| Routine use is quick              | Local list, search, add, and save times are measured at 100, 1,000, and 10,000 records, with key derivation reported separately | BUILD-1 to BUILD-4           |
+| Routine use is quick              | Local list, search, add, and save times are measured at 100, 1,000, and 10,000 records, with key derivation reported separately | PERF-1 to PERF-4             |
 
 ## Constraints
 
