@@ -46,6 +46,7 @@ Settings resolve predictably, so Briarcrypt behaves the same in scripts and inte
   Why: [cli-input-sessions-and-config](../decisions/cli-input-sessions-and-config.md)
 - **CLI-8:** The CLI MUST provide shell completions and a manual page generated statically from the command definitions, and shell completions MUST NOT unlock the vault or complete record names, tags, or IDs.
   Test: `completions_and_manual_page_are_static_and_never_unlock`
+  Why: [interface-conventions](../decisions/interface-conventions.md)
 - **CLI-9:** When a user runs `exec` with one or more environment-variable mappings and a command, the CLI MUST unlock the vault once, resolve the requested fields, and spawn the child process directly with those environment variables set only for that child. It MUST zeroize its own secret buffers before waiting and exit with the child's status.
   Test: `exec_sets_secrets_only_for_the_child_and_returns_its_status`
   Type: security

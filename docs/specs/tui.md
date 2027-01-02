@@ -21,6 +21,7 @@ The TUI lets a user browse and edit secrets quickly from the keyboard without le
   Why: [cli-input-sessions-and-config](../decisions/cli-input-sessions-and-config.md)
 - **TUI-2:** While the vault is unlocked, the TUI MUST support keyboard-only browsing, searching, viewing, adding, editing, deleting, and copying of records.
   Test: `tui::tests::keyboard_alone_browses_searches_views_adds_edits_deletes_and_copies`
+  Why: [interface-conventions](../decisions/interface-conventions.md)
 - **TUI-3:** While the TUI displays a record, the TUI MUST mask secret values until the user explicitly reveals them.
   Test: `tui::tests::secret_values_stay_masked_until_revealed`
   Type: security
@@ -33,11 +34,13 @@ The TUI lets a user browse and edit secrets quickly from the keyboard without le
   Why: [cli-input-sessions-and-config](../decisions/cli-input-sessions-and-config.md)
 - **TUI-5:** When the TUI exits normally or through a panic, the TUI MUST restore the terminal to its prior mode.
   Test: `tui::tests::normal_exit_and_panic_restore_the_terminal`
+  Why: [interface-conventions](../decisions/interface-conventions.md)
 - **TUI-6:** The TUI MUST perform every vault change through the same vault service operations as the CLI.
   Test: `tui::tests::every_change_goes_through_vault_service_apply`
   Why: [crate-structure-and-dependencies](../decisions/crate-structure-and-dependencies.md)
 - **TUI-7:** When the terminal is resized, the TUI MUST redraw without losing unsaved input.
   Test: `tui::tests::resize_redraws_and_keeps_the_draft`
+  Why: [interface-conventions](../decisions/interface-conventions.md)
 
 ## Non-goals
 

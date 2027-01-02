@@ -31,6 +31,7 @@ Users also need a published account of what Briarcrypt does and does not protect
   Why: [record-schema](../decisions/record-schema.md)
 - **HYGIENE-5:** The Briarcrypt processes MUST each disable their own core dumps at startup, on each platform that supports disabling them.
   Test: `disables_core_dumps_at_startup`
+  Why: [core-dumps](../decisions/core-dumps.md)
 - **HYGIENE-6:** The core MUST compare authentication tags and secret values only with constant-time comparison.
   Check: inspection shows every such comparison uses `subtle::ConstantTimeEq` (`model/secret.rs`, `model/change.rs`, `vault/crypto.rs`) and none uses `==` on the bytes.
   Why: [password-key-wrapping](../decisions/password-key-wrapping.md)
