@@ -1,7 +1,7 @@
 #![cfg(any(target_os = "linux", target_os = "macos"))]
 
 use std::{
-    io::Write,
+    io::{self, Write},
     path::Path,
     process::{Command, Output, Stdio},
 };
@@ -29,12 +29,9 @@ fn get(dir: &Path, password: &str, args: &[&str]) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(password.as_bytes())
-        .unwrap();
+    if let Err(error) = child.stdin.take().unwrap().write_all(password.as_bytes()) {
+        assert_eq!(error.kind(), io::ErrorKind::BrokenPipe);
+    }
     child.wait_with_output().unwrap()
 }
 
