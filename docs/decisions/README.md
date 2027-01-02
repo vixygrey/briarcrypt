@@ -9,6 +9,7 @@ To add one, copy [_template.md](_template.md) to `<topic>.md`, then run `hedgewi
 | Topic | Area | Scope | Status |
 | :--- | :--- | :--- | :--- |
 | [Atomic vault updates](atomic-vault-updates.md) | persistence | repo | Accepted |
+| [Audited](audited.md) | process | repo | Accepted |
 | [CLI input, sessions, and configuration](cli-input-sessions-and-config.md) | cli | repo | Accepted |
 | [Clipboard clearing](clipboard-clearing.md) | clipboard | repo | Accepted |
 | [Core dumps](core-dumps.md) | hygiene | repo | Accepted |
