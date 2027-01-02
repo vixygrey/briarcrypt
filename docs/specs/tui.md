@@ -1,5 +1,7 @@
 ---
 spec: tui
+type: functional
+sources: [the maintainer]
 paths: [crates/briarcrypt/src/tui/*.rs]
 anchored: false
 ---
@@ -16,16 +18,24 @@ The TUI lets a user browse and edit secrets quickly from the keyboard without le
 
 - **TUI-1:** When the TUI starts, the TUI MUST prompt for unlock and, on success, show the record list.
   Test: `tui::tests::unlock_then_shows_the_record_list`
+  Why: [cli-input-sessions-and-config](../decisions/cli-input-sessions-and-config.md)
 - **TUI-2:** While the vault is unlocked, the TUI MUST support keyboard-only browsing, searching, viewing, adding, editing, deleting, and copying of records.
   Test: `tui::tests::keyboard_alone_browses_searches_views_adds_edits_deletes_and_copies`
 - **TUI-3:** While the TUI displays a record, the TUI MUST mask secret values until the user explicitly reveals them.
   Test: `tui::tests::secret_values_stay_masked_until_revealed`
+  Type: security
+  Source: EU Cyber Resilience Act, OWASP ASVS 5.0
+  Why: [record-schema](../decisions/record-schema.md)
 - **TUI-4:** When the user quits or the idle time exceeds the auto-lock timeout, the TUI MUST discard the unlocked keys and plaintext and clear the screen.
   Test: `tui::tests::quit_and_auto_lock_discard_keys_and_clear_the_screen`
+  Type: security
+  Source: EU Cyber Resilience Act, OWASP ASVS 5.0
+  Why: [cli-input-sessions-and-config](../decisions/cli-input-sessions-and-config.md)
 - **TUI-5:** When the TUI exits normally or through a panic, the TUI MUST restore the terminal to its prior mode.
   Test: `tui::tests::normal_exit_and_panic_restore_the_terminal`
 - **TUI-6:** The TUI MUST perform every vault change through the same vault service operations as the CLI.
   Test: `tui::tests::every_change_goes_through_vault_service_apply`
+  Why: [crate-structure-and-dependencies](../decisions/crate-structure-and-dependencies.md)
 - **TUI-7:** When the terminal is resized, the TUI MUST redraw without losing unsaved input.
   Test: `tui::tests::resize_redraws_and_keeps_the_draft`
 
