@@ -33,6 +33,7 @@ Users need to know which platforms work and to trust a reproducible build, and d
   Why: [ci](https://github.com/vixygrey/muniment/blob/main/docs/decisions/ci.md)
 - **BUILD-9:** When a platform lacks a primitive the vault service requires, the vault service MUST fail with an error naming the missing primitive and MUST NOT fall back to a weaker behavior.
   Test: `vault::service::tests::missing_platform_primitive_fails_without_fallback`
+  Why: [no-weaker-fallback](../decisions/no-weaker-fallback.md)
 - **BUILD-10:** The project MUST run its tests in CI on Linux before the beta release.
   Check: inspection shows the `Checks` job in `.github/workflows/ci.yml` runs `cargo test` on `ubuntu-latest`.
   Type: functional
